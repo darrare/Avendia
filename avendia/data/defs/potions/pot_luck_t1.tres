@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PotionDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/PotionDef.gd" id="1_p0gaq"]
+
+[resource]
+script = ExtResource("1_p0gaq")
+id = &"pot_luck_t1"
+display_name = "Four-Leaf Tincture"
+duration_seconds = 600.0
+stat_bonuses = Dictionary[StringName, float]({
+&"LUCK": 15.0
+})
+craft_cost = Dictionary[StringName, int]({
+&"mat_amber_honey": 10,
+&"mat_dewcap_shroom": 40
+})

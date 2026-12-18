@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_aqhx6"]
+
+[resource]
+script = ExtResource("1_aqhx6")
+id = &"skill_warrior_cleave"
+display_name = "Earthshatter"
+description = "220x100 px frontal shockwave for 210% STR Physical + 35% knockback. Cast mid-air to fast-fall straight down (1400 px/s) and slam on landing."
+resource_delta = -25.0
+damage_coeff = 2.1
+damage_type = &"PHYSICAL"
+hitbox_size = Vector2(220, 100)
+hitbox_offset = Vector2(126, -50)
+modifier_node_ids = Array[StringName]([&"mod_cleave_tremor", &"mod_cleave_execute"])
+lock_duration = 0.42
+strike_time = 0.12
+hud_glyph = "ES"
+hud_color = Color(0.85, 0.45, 0.2, 1)
+params = Dictionary[StringName, float]({
+&"fast_fall_speed": 1400.0,
+&"knockback": 0.35,
+&"slam_recovery": 0.18
+})

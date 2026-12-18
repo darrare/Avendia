@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_cybyt"]
+
+[resource]
+script = ExtResource("1_cybyt")
+id = &"leg_mag_mana_window"
+display_name = "Arcane Equilibrium"
+is_legendary_efficiency = true
+description = "Mage: spells cast above 75% Mana deal +30% damage; spells cast below 25% Mana refund 35% of their cost."
+required_archetype = &"class_mage"
+params = Dictionary[StringName, float]({
+&"damage_bonus": 0.3,
+&"high_ratio": 0.75,
+&"low_ratio": 0.25,
+&"refund": 0.35
+})

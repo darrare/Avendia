@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_0ixfj"]
+
+[resource]
+script = ExtResource("1_0ixfj")
+id = &"item_z1_offhand_shield"
+display_name = "Ironbark Buckler"
+slot_type = &"slot_offhand"
+required_archetype = &"class_warrior"
+base_stat_type = &"ARMOR"
+base_max = 16.0
+craft_cost = Dictionary[StringName, int]({
+&"mat_slime_gel": 3,
+&"mat_treated_plank": 5
+})
+craft_gold = 50
+masterwork_reagent_id = &"mat_treated_plank"

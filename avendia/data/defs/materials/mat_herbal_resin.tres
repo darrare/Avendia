@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_vg2ny"]
+
+[resource]
+script = ExtResource("1_vg2ny")
+id = &"mat_herbal_resin"
+display_name = "Herbal Resin"
+description = "Refined Zone 1 reagent for crafting and Masterworking."

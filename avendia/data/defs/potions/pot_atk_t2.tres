@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PotionDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/PotionDef.gd" id="1_4c562"]
+
+[resource]
+script = ExtResource("1_4c562")
+id = &"pot_atk_t2"
+display_name = "Concentrated Sunpetal Elixir"
+rank = 2
+stat_bonuses = Dictionary[StringName, float]({
+&"FLAT_ATK": 18.0
+})
+craft_cost = Dictionary[StringName, int]({
+&"mat_pollen_dust": 20,
+&"mat_sunpetal": 150
+})

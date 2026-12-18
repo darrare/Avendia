@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_ogacs"]
+
+[resource]
+script = ExtResource("1_ogacs")
+id = &"pas_war_bloodlust"
+display_name = "Bloodlust"
+description = "+0.10/0.20/0.30% Physical Damage per 1 current Rage (up to +30% at 100 Rage)."
+node_type = &"BRIDGE_PASSIVE"
+max_rank = 3
+ui_grid_pos = Vector2i(0, 1)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"PHYSICAL_DMG_PER_RAGE": 0.001
+})

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_nhisw"]
+
+[resource]
+script = ExtResource("1_nhisw")
+id = &"affix_crit_dmg"
+display_name = "Crit Damage"
+stat_key = &"CRIT_DMG"
+tier1_min = 0.08
+tier1_max = 0.18
+allowed_slots = Array[StringName]([&"slot_mainhand", &"slot_offhand", &"slot_gloves", &"slot_amulet"])

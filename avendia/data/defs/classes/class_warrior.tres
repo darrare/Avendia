@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ClassJobDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_0scqq"]
+[ext_resource type="Resource" path="res://data/defs/skills/warrior/skill_warrior_cleave.tres" id="2_7reb8"]
+[ext_resource type="Resource" path="res://data/defs/skills/warrior/skill_warrior_charge.tres" id="3_tap1h"]
+[ext_resource type="Resource" path="res://data/defs/skills/warrior/skill_warrior_whirlwind.tres" id="4_v567n"]
+[ext_resource type="Resource" path="res://data/defs/skills/warrior/skill_warrior_banner.tres" id="5_1wc6c"]
+[ext_resource type="Resource" path="res://data/defs/skills/warrior/skill_warrior_basic.tres" id="6_vfude"]
+[ext_resource type="Script" path="res://data/defs/ClassJobDef.gd" id="7_ea7qs"]
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="8_sah2w"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_cleave_tremor.tres" id="9_04bvx"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_cleave_execute.tres" id="10_qa2ra"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_rush_upward.tres" id="11_7ksyi"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_rush_charges.tres" id="12_4l62a"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_tempest_pull.tres" id="13_mqbg1"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_tempest_deflect.tres" id="14_d7clk"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_cry_heal.tres" id="15_n4d8v"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/mod_cry_rage.tres" id="16_eohaa"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/pas_war_bloodlust.tres" id="17_dj53h"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/pas_war_str.tres" id="18_wme35"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/pas_war_vit.tres" id="19_rc5pb"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/warrior/pas_war_gather.tres" id="20_7rdla"]
+
+[resource]
+script = ExtResource("7_ea7qs")
+id = &"class_warrior"
+display_name = "Warrior"
+primary_damage_stat = &"STR"
+resource_type = &"RAGE"
+decay_per_sec = 8.0
+basic_skill = ExtResource("6_vfude")
+active_skills = Array[ExtResource("1_0scqq")]([ExtResource("2_7reb8"), ExtResource("3_tap1h"), ExtResource("4_v567n"), ExtResource("5_1wc6c")])
+tree_nodes = Array[ExtResource("8_sah2w")]([ExtResource("9_04bvx"), ExtResource("10_qa2ra"), ExtResource("11_7ksyi"), ExtResource("12_4l62a"), ExtResource("13_mqbg1"), ExtResource("14_d7clk"), ExtResource("15_n4d8v"), ExtResource("16_eohaa"), ExtResource("17_dj53h"), ExtResource("18_wme35"), ExtResource("19_rc5pb"), ExtResource("20_7rdla")])
+decay_delay = 4.0
+resource_on_damage_taken = 8.0
+resource_on_damage_taken_icd = 0.5
+starting_core_stats = Dictionary[StringName, int]({
+&"DEX": 8,
+&"INT": 4,
+&"STR": 14,
+&"VIT": 12,
+&"WIS": 6
+})
+hud_color = Color(0.78, 0.26, 0.22, 1)
+resource_color = Color(0.95, 0.35, 0.18, 1)

@@ -1,0 +1,81 @@
+class_name VanguardRushBehavior
+extends SkillBehavior
+## Warrior Skill 2: 360 px horizontal dash (96 px tall). Passes through enemies,
+## stops at solid walls, ignores gravity (crosses small gaps). 145% to everything
+## passed through + 20% Damage Reduction for 1.5 s. Generates +15 Rage on cast.
+## Modifiers:
+## - Skybreaker Leap (SKYBREAKER_LEAP): holding Up leaps diagonally (320 px up,
+##   220 px forward) through one-way platforms.
+## - Relentless March (RELENTLESS_MARCH): 2 charges and +8 Rage (node params),
+##   +25% Move Speed for 2 s after dashing.
+
+const SKYBREAKER: StringName = &"SKYBREAKER_LEAP"
+const MARCH: StringName = &"RELENTLESS_MARCH"
+
+var _velocity: Vector2 = Vector2.ZERO
+var _start: Vector2 = Vector2.ZERO
+var _leaping: bool = false
+var _already_hit: Array[Hurtbox] = []
+
+
+## The dash itself is a fixed-time movement, not scaled by Attack Speed.
+func get_lock_duration() -> float:
+	if _wants_leap():
+		return tag_param(SKYBREAKER, &"leap_duration", 0.24)
+	return get_param(&"dash_duration", 0.18)
+
+
+func on_begin() -> void:
+	var direction: float = player.facing
+	_leaping = _wants_leap()
+	if _leaping:
+		var travel: Vector2 = Vector2(direction * tag_param(SKYBREAKER, &"leap_forward", 220.0), -tag_param(SKYBREAKER, &"leap_up", 320.0))
+		_velocity = travel / maxf(_lock, 0.01)
+		player.pass_through_one_way(_lock + 0.05)
+	else:
+		_velocity = Vector2(direction * get_param(&"dash_distance", 360.0) / maxf(_lock, 0.01), 0.0)
+	_start = player.global_position
+	_already_hit.clear()
+	var dr: Dictionary[StringName, float] = {StatIds.DAMAGE_REDUCTION: get_param(&"dr_pct", 0.2)}
+	get_combat().add_buff(TimedBuff.create(&"buff_vanguard_rush", "Vanguard Rush", get_param(&"dr_duration", 1.5), dr))
+	player.visuals.play_dash()
+
+
+func update(delta: float) -> bool:
+	_elapsed += delta
+	var previous: Vector2 = player.global_position
+	player.velocity = _velocity
+	player.move()
+	_sweep(previous, player.global_position)
+	var blocked: bool = player.is_on_wall() or (_leaping and player.is_on_ceiling())
+	if blocked or _elapsed >= _lock:
+		_finish()
+		return true
+	return false
+
+
+func _finish() -> void:
+	var travel: Vector2 = player.global_position - _start
+	var center: Vector2 = (_start + player.global_position) * 0.5 + Vector2(0.0, skill.hitbox_offset.y)
+	AreaFlash.spawn(player.get_parent(), center, Vector2(absf(travel.x) + 48.0, absf(travel.y) + skill.hitbox_size.y), skill.hud_color, 0.25)
+	if _leaping:
+		player.velocity = Vector2(signf(_velocity.x) * player.get_run_speed() * 0.6, 0.0)
+	else:
+		player.velocity.x = signf(_velocity.x) * player.get_run_speed()
+	if has_tag(MARCH):
+		var haste: Dictionary[StringName, float] = {StatIds.MOVE_SPEED: tag_param(MARCH, &"move_speed_pct", 0.25)}
+		get_combat().add_buff(TimedBuff.create(&"buff_relentless_march", "Relentless March", tag_param(MARCH, &"move_speed_duration", 2.0), haste))
+
+
+func _wants_leap() -> bool:
+	return has_tag(SKYBREAKER) and player.get_input_y() < -0.5
+
+
+func _sweep(from: Vector2, to: Vector2) -> void:
+	var center: Vector2 = (from + to) * 0.5 + Vector2(0.0, skill.hitbox_offset.y)
+	var size: Vector2 = Vector2(absf(to.x - from.x) + 48.0, absf(to.y - from.y) + skill.hitbox_size.y)
+	for hurtbox: Hurtbox in CombatQuery.hurtboxes_in_rect(player.get_world_2d(), center, size):
+		if _already_hit.has(hurtbox):
+			continue
+		_already_hit.append(hurtbox)
+		deliver_hit(hurtbox, make_hit(skill.damage_coeff))

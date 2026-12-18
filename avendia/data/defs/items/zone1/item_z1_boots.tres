@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_0ardd"]
+
+[resource]
+script = ExtResource("1_0ardd")
+id = &"item_z1_boots"
+display_name = "Dewstep Boots"
+slot_type = &"slot_boots"
+base_stat_type = &"ARMOR"
+base_max = 15.0
+craft_cost = Dictionary[StringName, int]({
+&"mat_herbal_resin": 4,
+&"mat_slime_gel": 4
+})
+craft_gold = 50
+masterwork_reagent_id = &"mat_herbal_resin"

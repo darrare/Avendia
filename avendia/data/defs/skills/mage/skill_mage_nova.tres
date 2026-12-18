@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_g2ijf"]
+
+[resource]
+script = ExtResource("1_g2ijf")
+id = &"skill_mage_nova"
+display_name = "Frost Ring"
+description = "300x140 px ring centred on the Mage for 180% INT Magical + Chill (50% Slow) for 2.5s. Castable mid-air; halts downward fall for 0.25s."
+resource_delta = -32.0
+damage_coeff = 1.8
+damage_type = &"MAGICAL"
+hitbox_size = Vector2(300, 140)
+hitbox_offset = Vector2(0, -48)
+modifier_node_ids = Array[StringName]([&"mod_nova_lance", &"mod_nova_barrier"])
+lock_duration = 0.3
+strike_time = 0.06
+hud_glyph = "FR"
+hud_color = Color(0.55, 0.85, 1, 1)
+params = Dictionary[StringName, float]({
+&"fall_halt": 0.25,
+&"slow_duration": 2.5,
+&"slow_pct": 0.5
+})

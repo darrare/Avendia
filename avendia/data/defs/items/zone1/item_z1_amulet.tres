@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_cgxpl"]
+
+[resource]
+script = ExtResource("1_cgxpl")
+id = &"item_z1_amulet"
+display_name = "Amberleaf Pendant"
+slot_type = &"slot_amulet"
+base_stat_type = &"ALL_STATS"
+base_min = 3.0
+base_max = 6.0
+gem_sockets = 2
+craft_cost = Dictionary[StringName, int]({
+&"cat_verdant_essence": 1,
+&"mat_herbal_resin": 3
+})
+craft_gold = 50
+masterwork_reagent_id = &"mat_herbal_resin"

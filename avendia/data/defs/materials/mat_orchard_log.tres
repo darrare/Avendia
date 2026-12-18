@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_lk7fw"]
+
+[resource]
+script = ExtResource("1_lk7fw")
+id = &"mat_orchard_log"
+display_name = "Orchard Log"
+category = &"TIMBER_PLANKS"
+description = "Sturdy fruitwood log."

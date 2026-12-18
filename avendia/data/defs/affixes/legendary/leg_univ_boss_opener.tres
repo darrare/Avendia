@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_vnwqo"]
+
+[resource]
+script = ExtResource("1_vnwqo")
+id = &"leg_univ_boss_opener"
+display_name = "Vanguard's Opening"
+is_legendary_efficiency = true
+description = "Your first skill hit against a Boss or Elite deals +45% damage and applies 10% vulnerability for 5.0s."
+params = Dictionary[StringName, float]({
+&"bonus": 0.45,
+&"vuln_duration": 5.0,
+&"vulnerability": 0.1
+})

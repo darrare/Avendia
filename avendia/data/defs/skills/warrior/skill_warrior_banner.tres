@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_e7yua"]
+
+[resource]
+script = ExtResource("1_e7yua")
+id = &"skill_warrior_banner"
+display_name = "Warlord's Cry"
+description = "420x240 px aura burst for 160% STR Physical + 25% Attack Speed and 15% Crit Damage for 6s. Castable mid-air with zero animation lock."
+resource_delta = -30.0
+cooldown = 14.0
+damage_coeff = 1.6
+damage_type = &"PHYSICAL"
+hitbox_size = Vector2(420, 240)
+hitbox_offset = Vector2(0, -60)
+modifier_node_ids = Array[StringName]([&"mod_cry_heal", &"mod_cry_rage"])
+hud_glyph = "WC"
+hud_color = Color(1, 0.3, 0.25, 1)
+params = Dictionary[StringName, float]({
+&"attack_speed_pct": 0.25,
+&"buff_duration": 6.0,
+&"crit_damage_pct": 0.15
+})

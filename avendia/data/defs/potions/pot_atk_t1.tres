@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PotionDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/PotionDef.gd" id="1_7fvb7"]
+
+[resource]
+script = ExtResource("1_7fvb7")
+id = &"pot_atk_t1"
+display_name = "Sunpetal Draught"
+stat_bonuses = Dictionary[StringName, float]({
+&"FLAT_ATK": 6.0
+})
+craft_cost = Dictionary[StringName, int]({
+&"mat_slime_gel": 5,
+&"mat_sunpetal": 30
+})

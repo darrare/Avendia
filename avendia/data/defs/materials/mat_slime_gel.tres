@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_vu431"]
+
+[resource]
+script = ExtResource("1_vu431")
+id = &"mat_slime_gel"
+display_name = "Slime Gel"
+category = &"MONSTER_DROPS"
+description = "Wobbly gel dropped by meadow slimes."

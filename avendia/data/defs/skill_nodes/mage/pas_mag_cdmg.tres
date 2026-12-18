@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_5702c"]
+
+[resource]
+script = ExtResource("1_5702c")
+id = &"pas_mag_cdmg"
+display_name = "Shattering Focus"
+description = "+10/20/30% Crit Damage."
+node_type = &"BRIDGE_PASSIVE"
+max_rank = 3
+ui_grid_pos = Vector2i(4, 1)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"CRIT_DMG": 0.1
+})

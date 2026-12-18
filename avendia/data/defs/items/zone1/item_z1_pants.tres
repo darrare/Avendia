@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_xobg0"]
+
+[resource]
+script = ExtResource("1_xobg0")
+id = &"item_z1_pants"
+display_name = "Orchardweave Leggings"
+slot_type = &"slot_pants"
+base_stat_type = &"ARMOR"
+base_min = 15.0
+base_max = 22.0
+craft_cost = Dictionary[StringName, int]({
+&"mat_herbal_resin": 5,
+&"mat_treated_plank": 3
+})
+craft_gold = 50
+masterwork_reagent_id = &"mat_herbal_resin"

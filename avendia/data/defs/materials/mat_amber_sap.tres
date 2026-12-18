@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_j2jiy"]
+
+[resource]
+script = ExtResource("1_j2jiy")
+id = &"mat_amber_sap"
+display_name = "Amber Sap"
+category = &"TIMBER_PLANKS"
+description = "Sticky golden sap tapped from orchard trees."

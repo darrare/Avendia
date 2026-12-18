@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_q23s5"]
+
+[resource]
+script = ExtResource("1_q23s5")
+id = &"leg_univ_execute"
+display_name = "Reaper's Momentum"
+is_legendary_efficiency = true
+description = "Killing an enemy below 30% HP grants +20% Move Speed and +15% Attack/Cast Speed for 3.0s."
+params = Dictionary[StringName, float]({
+&"attack_speed": 0.15,
+&"duration": 3.0,
+&"move_speed": 0.2
+})

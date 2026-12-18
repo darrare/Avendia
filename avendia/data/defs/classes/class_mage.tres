@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ClassJobDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_dff07"]
+[ext_resource type="Resource" path="res://data/defs/skills/mage/skill_mage_fireball.tres" id="2_4qkfh"]
+[ext_resource type="Resource" path="res://data/defs/skills/mage/skill_mage_nova.tres" id="3_pe3cr"]
+[ext_resource type="Resource" path="res://data/defs/skills/mage/skill_mage_blink.tres" id="4_fdn73"]
+[ext_resource type="Resource" path="res://data/defs/skills/mage/skill_mage_siphon.tres" id="5_6ycmj"]
+[ext_resource type="Resource" path="res://data/defs/skills/mage/skill_mage_basic.tres" id="6_dbmmt"]
+[ext_resource type="Script" path="res://data/defs/ClassJobDef.gd" id="7_rwkdk"]
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="8_ge8c2"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_orb_split.tres" id="9_875ri"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_orb_efficient.tres" id="10_j5xnm"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_nova_lance.tres" id="11_vuhit"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_nova_barrier.tres" id="12_1g37u"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_blink_free.tres" id="13_ib5i8"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_blink_blast.tres" id="14_appbe"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_siphon_nova.tres" id="15_mxgm6"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/mod_siphon_empower.tres" id="16_wf8jn"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/pas_mag_int.tres" id="17_y6j3n"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/pas_mag_wis.tres" id="18_saqs5"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/pas_mag_cdmg.tres" id="19_2f87t"]
+[ext_resource type="Resource" path="res://data/defs/skill_nodes/mage/pas_mag_gather.tres" id="20_1q2lv"]
+
+[resource]
+script = ExtResource("7_rwkdk")
+id = &"class_mage"
+display_name = "Mage"
+primary_damage_stat = &"INT"
+resource_type = &"MANA"
+starting_resource = 100.0
+passive_regen_per_sec = 3.33
+basic_skill = ExtResource("6_dbmmt")
+active_skills = Array[ExtResource("1_dff07")]([ExtResource("2_4qkfh"), ExtResource("4_fdn73"), ExtResource("3_pe3cr"), ExtResource("5_6ycmj")])
+tree_nodes = Array[ExtResource("8_ge8c2")]([ExtResource("9_875ri"), ExtResource("10_j5xnm"), ExtResource("11_vuhit"), ExtResource("12_1g37u"), ExtResource("13_ib5i8"), ExtResource("14_appbe"), ExtResource("15_mxgm6"), ExtResource("16_wf8jn"), ExtResource("17_y6j3n"), ExtResource("18_saqs5"), ExtResource("19_2f87t"), ExtResource("20_1q2lv")])
+starting_core_stats = Dictionary[StringName, int]({
+&"DEX": 8,
+&"INT": 14,
+&"STR": 4,
+&"VIT": 8,
+&"WIS": 10
+})
+hud_color = Color(0.5, 0.36, 0.9, 1)
+resource_color = Color(0.3, 0.55, 1, 1)

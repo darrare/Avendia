@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_4p34k"]
+
+[resource]
+script = ExtResource("1_4p34k")
+id = &"pas_war_gather"
+display_name = "Lumberjack's Might"
+description = "+10/20/30% Gathering Yield %."
+node_type = &"BRIDGE_PASSIVE"
+max_rank = 3
+ui_grid_pos = Vector2i(6, 1)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"GATHER_YIELD_PCT": 0.1
+})

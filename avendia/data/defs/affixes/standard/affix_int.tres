@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_6prtn"]
+
+[resource]
+script = ExtResource("1_6prtn")
+id = &"affix_int"
+display_name = "Intelligence"
+stat_key = &"INT"
+tier1_min = 4.0
+tier1_max = 10.0

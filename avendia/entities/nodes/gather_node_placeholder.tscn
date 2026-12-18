@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://entities/nodes/gather_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/nodes/gather_node_visuals.gd" id="2_visuals"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(120, 110)
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font_size = 22
+outline_size = 6
+outline_color = Color(0.05, 0.1, 0.05, 1)
+
+[node name="GatherNode" type="Area2D"]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_node")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -55)
+shape = SubResource("RectangleShape2D_area")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="Shape" type="Node2D" parent="Visuals"]
+
+[node name="Mound" type="Polygon2D" parent="Visuals/Shape"]
+color = Color(0.3, 0.52, 0.24, 1)
+polygon = PackedVector2Array(-56, 0, 56, 0, 40, -30, 0, -44, -40, -30)
+
+[node name="Bloom" type="Polygon2D" parent="Visuals/Shape"]
+color = Color(0.98, 0.84, 0.3, 1)
+polygon = PackedVector2Array(0, -96, 16, -72, 40, -66, 20, -50, 24, -26, 0, -38, -24, -26, -20, -50, -40, -66, -16, -72)
+
+[node name="Core" type="Polygon2D" parent="Visuals/Shape"]
+color = Color(0.95, 0.55, 0.2, 1)
+polygon = PackedVector2Array(-8, -68, 8, -68, 8, -52, -8, -52)
+
+[node name="Nameplate" type="Label" parent="Visuals"]
+offset_left = -160.0
+offset_top = -140.0
+offset_right = 160.0
+offset_bottom = -108.0
+mouse_filter = 2
+text = "Gather Node"
+label_settings = SubResource("LabelSettings_name")
+horizontal_alignment = 1

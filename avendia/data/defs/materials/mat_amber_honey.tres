@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_wrsux"]
+
+[resource]
+script = ExtResource("1_wrsux")
+id = &"mat_amber_honey"
+display_name = "Amber Honey"
+category = &"MONSTER_DROPS"
+description = "Thick honey carried by orchard bees."

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_d5ca3"]
+
+[resource]
+script = ExtResource("1_d5ca3")
+id = &"skill_mage_fireball"
+display_name = "Meteorite Orb"
+description = "480 px projectile that explodes into a 180x180 px blast on impact for 220% INT Magical, hitting across stacked thin platforms."
+resource_delta = -28.0
+damage_coeff = 2.2
+damage_type = &"MAGICAL"
+hitbox_size = Vector2(180, 180)
+hitbox_offset = Vector2(40, -56)
+modifier_node_ids = Array[StringName]([&"mod_orb_split", &"mod_orb_efficient"])
+lock_duration = 0.42
+strike_time = 0.14
+hud_glyph = "MO"
+hud_color = Color(1, 0.5, 0.18, 1)
+params = Dictionary[StringName, float]({
+&"projectile_speed": 950.0,
+&"range": 480.0
+})

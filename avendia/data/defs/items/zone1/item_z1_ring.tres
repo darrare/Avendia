@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_yxxyw"]
+
+[resource]
+script = ExtResource("1_yxxyw")
+id = &"item_z1_ring"
+display_name = "Sunpetal Band"
+slot_type = &"slot_ring"
+base_stat_type = &"CRIT_CHANCE"
+base_min = 0.02
+base_max = 0.05
+gem_sockets = 1
+craft_cost = Dictionary[StringName, int]({
+&"mat_amber_honey": 2,
+&"mat_treated_plank": 3
+})
+craft_gold = 50
+masterwork_reagent_id = &"mat_treated_plank"

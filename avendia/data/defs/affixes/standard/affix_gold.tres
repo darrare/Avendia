@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_qnh3j"]
+
+[resource]
+script = ExtResource("1_qnh3j")
+id = &"affix_gold"
+display_name = "Gold Find"
+stat_key = &"GOLD_FIND"
+tier1_min = 0.06
+tier1_max = 0.15
+allowed_slots = Array[StringName]([&"slot_chest", &"slot_pants", &"slot_boots", &"slot_ring"])

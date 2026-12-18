@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_juer2"]
+
+[resource]
+script = ExtResource("1_juer2")
+id = &"mod_orb_efficient"
+display_name = "Condensed Core"
+description = "Reduces Mana cost from 28 to 18 and increases projectile speed by +40%."
+node_type = &"MODIFIER"
+target_skill_id = &"skill_mage_fireball"
+exclusive_group_id = &"grp_skill_mage_fireball"
+ui_grid_pos = Vector2i(1, 0)
+ability_tag_unlocks = Array[StringName]([&"CONDENSED_CORE"])
+params = Dictionary[StringName, float]({
+&"resource_delta": -18.0,
+&"speed_pct": 0.4
+})

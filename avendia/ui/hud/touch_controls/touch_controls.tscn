@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/touch_controls/touch_controls.gd" id="1_touch"]
+[ext_resource type="Script" path="res://ui/hud/touch_controls/touch_joystick.gd" id="2_stick"]
+[ext_resource type="Script" path="res://ui/hud/touch_controls/touch_button_visuals.gd" id="3_vis"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Basic"]
+radius = 84.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Skill1"]
+radius = 60.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Skill2"]
+radius = 60.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Skill3"]
+radius = 60.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Skill4"]
+radius = 60.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Jump"]
+radius = 70.0
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_touch")
+
+[node name="Joystick" type="Node2D" parent="."]
+position = Vector2(250, 840)
+script = ExtResource("2_stick")
+
+[node name="Basic" type="TouchScreenButton" parent="."]
+position = Vector2(1745, 925)
+shape = SubResource("CircleShape2D_Basic")
+passby_press = true
+action = "attack_basic"
+
+[node name="Visuals" type="Node2D" parent="Basic"]
+script = ExtResource("3_vis")
+radius = 84.0
+glyph = "ATK"
+font_size = 34
+
+[node name="Skill1" type="TouchScreenButton" parent="."]
+position = Vector2(1524, 845)
+shape = SubResource("CircleShape2D_Skill1")
+passby_press = true
+action = "skill_1"
+
+[node name="Visuals" type="Node2D" parent="Skill1"]
+script = ExtResource("3_vis")
+radius = 60.0
+glyph = "S1"
+font_size = 28
+
+[node name="Skill2" type="TouchScreenButton" parent="."]
+position = Vector2(1600, 740)
+shape = SubResource("CircleShape2D_Skill2")
+passby_press = true
+action = "skill_2"
+
+[node name="Visuals" type="Node2D" parent="Skill2"]
+script = ExtResource("3_vis")
+radius = 60.0
+glyph = "S2"
+font_size = 28
+
+[node name="Skill3" type="TouchScreenButton" parent="."]
+position = Vector2(1720, 691)
+shape = SubResource("CircleShape2D_Skill3")
+passby_press = true
+action = "skill_3"
+
+[node name="Visuals" type="Node2D" parent="Skill3"]
+script = ExtResource("3_vis")
+radius = 60.0
+glyph = "S3"
+font_size = 28
+
+[node name="Skill4" type="TouchScreenButton" parent="."]
+position = Vector2(1848, 714)
+shape = SubResource("CircleShape2D_Skill4")
+passby_press = true
+action = "skill_4"
+
+[node name="Visuals" type="Node2D" parent="Skill4"]
+script = ExtResource("3_vis")
+radius = 60.0
+glyph = "S4"
+font_size = 28
+
+[node name="Jump" type="TouchScreenButton" parent="."]
+position = Vector2(1545, 985)
+shape = SubResource("CircleShape2D_Jump")
+passby_press = true
+action = "jump"
+
+[node name="Visuals" type="Node2D" parent="Jump"]
+script = ExtResource("3_vis")
+radius = 70.0
+glyph = "JUMP"
+font_size = 26

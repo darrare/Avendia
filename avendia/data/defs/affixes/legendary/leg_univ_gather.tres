@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_ltq50"]
+
+[resource]
+script = ExtResource("1_ltq50")
+id = &"leg_univ_gather"
+display_name = "Prospector's Instinct"
+is_legendary_efficiency = true
+description = "In Gather Mode, every 5th gather tick yields +100% materials. (Gather Mode arrives in Phase 5A.)"
+params = Dictionary[StringName, float]({
+&"bonus_yield": 1.0,
+&"every_n_ticks": 5.0
+})

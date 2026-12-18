@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_lm8x1"]
+
+[resource]
+script = ExtResource("1_lm8x1")
+id = &"mat_dewcap_shroom"
+display_name = "Dewcap Mushroom"
+description = "Damp-loving mushroom used in study tonics."

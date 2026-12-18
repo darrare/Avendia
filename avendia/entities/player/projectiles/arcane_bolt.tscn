@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/player/projectiles/player_projectile.gd" id="1_proj"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bolt"]
+size = Vector2(44, 26)
+
+[node name="ArcaneBolt" type="Area2D"]
+collision_layer = 0
+collision_mask = 33
+script = ExtResource("1_proj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_bolt")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Trail" type="Polygon2D" parent="Visuals"]
+color = Color(0.55, 0.45, 1, 0.45)
+polygon = PackedVector2Array(-44, -6, 0, -10, 0, 10, -44, 6)
+
+[node name="Core" type="Polygon2D" parent="Visuals"]
+color = Color(0.78, 0.9, 1, 1)
+polygon = PackedVector2Array(24, 0, 4, -12, -12, 0, 4, 12)

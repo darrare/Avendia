@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_1w4s4"]
+
+[resource]
+script = ExtResource("1_1w4s4")
+id = &"mat_pollen_dust"
+display_name = "Pollen Dust"
+category = &"MONSTER_DROPS"
+description = "Shimmering pollen shaken from bloom sprites."

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_phron"]
+
+[resource]
+script = ExtResource("1_phron")
+id = &"mod_orb_split"
+display_name = "Twin Comets"
+description = "Fires 2 slightly angled orbs (70% damage each): 140% single-target or wider platform coverage."
+node_type = &"MODIFIER"
+target_skill_id = &"skill_mage_fireball"
+exclusive_group_id = &"grp_skill_mage_fireball"
+ability_tag_unlocks = Array[StringName]([&"TWIN_COMETS"])
+params = Dictionary[StringName, float]({
+&"spread_degrees": 6.0,
+&"damage_pct": 0.7
+})

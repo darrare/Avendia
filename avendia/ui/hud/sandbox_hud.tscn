@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/sandbox_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.07, 0.12, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_body"]
+font_size = 17
+
+[node name="SandboxHud" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_hud")
+
+[node name="Margin" type="MarginContainer" parent="."]
+offset_top = 250.0
+offset_right = 620.0
+offset_bottom = 700.0
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+
+[node name="Panel" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Toggle" type="Button" parent="Margin/Panel"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 20
+text = "Debug"
+
+[node name="Body" type="VBoxContainer" parent="Margin/Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Controls" type="Label" parent="Margin/Panel/Body"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_panel")
+text = "Move Arrows  Jump Alt  Air jump: Jump again (Up = double jump)
+Down+Jump drop · Up/Down ladders
+Basic Shift · Main Ctrl · Dash X · Skills A / D · hold to repeat
+K skill tree · I inventory · F6 level up · F7 boss fight (locks respec) · F8 loot burst
+F1 touch controls · F2 overcrit · F3 take 30 dmg (from nearest dummy) · F4 next character · 1-4 roster slots"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="Status" type="Label" parent="Margin/Panel/Body"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_panel")
+label_settings = SubResource("LabelSettings_body")

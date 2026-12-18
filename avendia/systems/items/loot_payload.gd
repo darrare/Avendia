@@ -1,0 +1,66 @@
+class_name LootPayload
+extends RefCounted
+## What a physical ground drop holds: one gear piece, a material/potion stack, or gold.
+
+enum Kind { GEAR, STACK, GOLD }
+
+var kind: Kind = Kind.GOLD
+var item: ItemInstance
+var stack_id: StringName = &""
+var amount: int = 0
+
+
+static func gear(new_item: ItemInstance) -> LootPayload:
+	var payload: LootPayload = LootPayload.new()
+	payload.kind = Kind.GEAR
+	payload.item = new_item
+	payload.amount = 1
+	return payload
+
+
+static func stack(new_stack_id: StringName, new_amount: int) -> LootPayload:
+	var payload: LootPayload = LootPayload.new()
+	payload.kind = Kind.STACK
+	payload.stack_id = new_stack_id
+	payload.amount = new_amount
+	return payload
+
+
+static func gold(new_amount: int) -> LootPayload:
+	var payload: LootPayload = LootPayload.new()
+	payload.kind = Kind.GOLD
+	payload.amount = new_amount
+	return payload
+
+
+func get_label() -> String:
+	match kind:
+		Kind.GEAR:
+			var def: ItemDef = ItemCatalog.get_item(item.def_id)
+			return def.display_name if def != null else String(item.def_id)
+		Kind.STACK:
+			return "%s x%d" % [ItemCatalog.get_stack_name(stack_id), amount]
+	return "%d Gold" % amount
+
+
+func get_color() -> Color:
+	match kind:
+		Kind.GEAR:
+			return ItemInstance.get_rarity_color(item.rarity)
+		Kind.STACK:
+			var material: MaterialDef = ItemCatalog.get_material(stack_id)
+			if material != null and material.is_catalyst:
+				return Color(0.45, 1.0, 0.6)
+			return Color(0.6, 0.85, 1.0) if ItemCatalog.is_potion(stack_id) else Color(0.9, 0.85, 0.7)
+	return Color(1.0, 0.85, 0.25)
+
+
+## Moves the payload into the account. Returns false if the bag has no room.
+func collect(account: AccountData) -> bool:
+	match kind:
+		Kind.GEAR:
+			return account.bag.add_item(item)
+		Kind.STACK:
+			return account.bag.add_stack(stack_id, amount)
+	account.add_gold(amount)
+	return true

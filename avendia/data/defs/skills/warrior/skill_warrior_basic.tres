@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_e3rkt"]
+
+[resource]
+script = ExtResource("1_e3rkt")
+id = &"skill_warrior_basic"
+display_name = "Heavy Slash"
+description = "140x90 px frontal arc for 100% STR Physical. Every 3rd swing cleaves 180x110 px for 135%. +12 Rage on hit (+18 on Crit/Mega-Crit). Usable mid-air without halting momentum."
+is_basic = true
+resource_delta = 12.0
+damage_type = &"PHYSICAL"
+hitbox_size = Vector2(140, 90)
+hitbox_offset = Vector2(88, -48)
+lock_duration = 0.34
+strike_time = 0.08
+hud_glyph = "HS"
+hud_color = Color(0.95, 0.5, 0.28, 1)
+params = Dictionary[StringName, float]({
+&"cleave_coeff": 1.35,
+&"cleave_every": 3.0,
+&"cleave_height": 110.0,
+&"cleave_width": 180.0,
+&"combo_reset_time": 1.5,
+&"crit_bonus_resource": 6.0,
+&"gain_on_hit": 1.0
+})

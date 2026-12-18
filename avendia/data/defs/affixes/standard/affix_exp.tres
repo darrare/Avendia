@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_vft4x"]
+
+[resource]
+script = ExtResource("1_vft4x")
+id = &"affix_exp"
+display_name = "EXP Gain"
+stat_key = &"EXP_GAIN"
+tier1_min = 0.04
+tier1_max = 0.1
+zone_scaling_mode = &"TEMPO"
+allowed_slots = Array[StringName]([&"slot_helmet", &"slot_amulet", &"slot_ring"])

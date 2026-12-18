@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_achyh"]
+
+[resource]
+script = ExtResource("1_achyh")
+id = &"item_z1_staff"
+display_name = "Sunpetal Conduit Staff"
+slot_type = &"slot_mainhand"
+required_archetype = &"class_mage"
+base_stat_type = &"WEAPON_ATK"
+base_min = 17.0
+base_max = 26.0
+craft_cost = Dictionary[StringName, int]({
+&"mat_pollen_dust": 4,
+&"mat_treated_plank": 5
+})
+craft_gold = 50
+masterwork_reagent_id = &"mat_treated_plank"

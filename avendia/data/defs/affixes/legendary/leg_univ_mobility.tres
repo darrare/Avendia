@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_ews4d"]
+
+[resource]
+script = ExtResource("1_ews4d")
+id = &"leg_univ_mobility"
+display_name = "Fleetfoot Rhythm"
+is_legendary_efficiency = true
+description = "Using your mobility skill reduces all other active cooldowns by 1.2s."
+params = Dictionary[StringName, float]({
+&"cdr_seconds": 1.2
+})

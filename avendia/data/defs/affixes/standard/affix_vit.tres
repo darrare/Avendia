@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_and2l"]
+
+[resource]
+script = ExtResource("1_and2l")
+id = &"affix_vit"
+display_name = "Vitality"
+stat_key = &"VIT"
+tier1_min = 6.0
+tier1_max = 14.0

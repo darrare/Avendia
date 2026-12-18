@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_2vstn"]
+
+[resource]
+script = ExtResource("1_2vstn")
+id = &"affix_dmg_red"
+display_name = "Damage Reduction"
+stat_key = &"DAMAGE_REDUCTION"
+tier1_min = 0.02
+tier1_max = 0.05
+zone_scaling_mode = &"TEMPO"
+allowed_slots = Array[StringName]([&"slot_chest", &"slot_pants", &"slot_helmet", &"slot_offhand"])

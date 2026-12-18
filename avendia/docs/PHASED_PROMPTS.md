@@ -1,0 +1,43 @@
+# 8-Phase Vertical-Slice Implementation Plan (`PHASED_PROMPTS.md`)
+
+**Instructions**: Place `MASTER_SPEC.md` in your Godot project root and feed it to Claude first. Then run each prompt below **one phase at a time**, testing each playable build in Godot before moving to the next phase. Feed the modular `CONTENT_*.md` packs only in the phases indicated.
+
+---
+
+## Phase 1 — Core Movement, Combat & Graybox Sandbox
+> Read `MASTER_SPEC.md`. Set up the project folder architecture (`autoloads/`, `data/defs/`, `data/models/`, `entities/`, `systems/`, `ui/`), `InputMap`, and `1920x1080` landscape scaling (`canvas_items` + `expand`). Build Phase 1: a multi-tiered training map with one-way platforms, a ladder, safe-platform gather node placeholders, a `Player` scene using a clean state machine (`Idle`, `Run`, `Jump`, `Fall`, `Climb`, `Attack`) and isolated graybox `Polygon2D` `Visuals`, crisp *MapleStory*-style movement (run, jump, double/flash-jump, `Down + Jump` platform drop-through using `position.y += 2.0` + `0.15s` mask timer), melee/ranged hitboxes, floating damage/crit/mega-crit numbers, and respawning training dummies.
+
+---
+
+## Phase 2A — Clean 2-Line Universal Stats, Combat Math & Vertical-Slice Classes (Warrior & Mage)
+> Read `MASTER_SPEC.md` and `CONTENT_CLASSES.md`. Build Phase 2A: implement `CombatCalculator.gd` with the 5 clean 2-line universal core stats (`STR` physical damage/armor + gather yield, `DEX` attack/cast speed + gather speed, `INT` magical damage/crit chance + rare drop chance, `WIS` resource regen/haste + bonus gather proc, `VIT` pure max HP), multiplicative Armor/Res/Haste/DR caps, the incoming damage formula, and >100% Overcrit/Mega-Crit (`+100%` flat crit damage bonus). Create immutable `ClassJobDef`, `SkillDef`, and `SkillNodeDef` resources plus runtime `CharacterData` models (with `to_dict()` / `from_dict()` serialization) for **Warrior (Rage)** and **Mage (Mana)** with 1 basic attack + 4 active skills each, and build the ergonomic HUD with collapsible top-bar icons and `TouchScreenButton` 5-button thumb-arc controls (96x96 px minimum, PC debug toggle).
+
+---
+
+## Phase 2B — Compact 12-Node Cluster Skill Tree UI
+> Read `MASTER_SPEC.md` and `CONTENT_CLASSES.md`. Build Phase 2B: implement the **12-Node Compact Cluster Skill Tree UI** for **Warrior** and **Mage** supporting 4 core ability clusters per class with **2 mutually exclusive Modifier Nodes** per ability (picking 1 locks out the other) plus 4 shared bridge passive nodes (designed using `SkillNodeDef` so expanding to 26 nodes later requires zero UI code changes). Include anywhere free respecs outside boss fights and **2 free Spec Loadout Slots** persisted in `CharacterData`.
+
+---
+
+## Phase 3 — 10-Slot Gear, GW2 Material Storage, Auto-Potion Belt, Masterworking & Salvage
+> Read `MASTER_SPEC.md` and `CONTENT_ITEMS_AFFIXES.md`. Build Phase 3: implement immutable `ItemDef`, `AffixDef`, and `PotionDef` resources plus mutable `ItemInstance` models (with explicit `to_dict()` / `from_dict()` JSON serialization) inside `AccountManager`. Add physical ground drops rolling base stats on a Luck-adjusted right-skewed bell curve plus up to 5 stat affixes and 1 Legendary Efficiency Affix. Build the symmetrical 10-slot Character Paper-Doll (`4 Left / 4 Right / 2 Bottom`), the **2-slot Auto-Potion Belt** (with 3rd unlockable slot), Shared Account Bag with a **1-click "Deposit All Materials"** button into a categorized **Material Storage Bank**, the unified Crafting Anvil (capped at 75th percentile until Boss Crafting Augments unlock 76th–100th), exponential Masterworking (`+1` to `+20` with `+5/+10/+15/+20` affix spikes using `cat_verdant_essence` and non-refundable milestone reroll catalysts), and 75%–100% base-material Salvage refunds.
+
+---
+
+## Phase 4A — Fast Roster Switching & JSON Save Persistence
+> Read `MASTER_SPEC.md`. Build Phase 4A: implement `SaveManager.gd` for clean JSON serialization (`save_data.json`) using `to_dict()` and `from_dict()` on all account-bound inventories, Material Storage, Auto-Potion Belts, currencies, and per-character `CharacterData`. Implement multi-character roster creation (**Warrior** and **Mage** slots for the vertical slice, structured for future classes) and the collapsible **1-click Quick-Swap Roster Bar** so players can switch seamlessly between characters while sharing stash, materials, and gear.
+
+---
+
+## Phase 4B — Rule-Evaluator Auto-AI & Offline Login Loot Fountain
+> Read `MASTER_SPEC.md`. Build Phase 4B: implement the modular `Condition -> Action` Rule-Evaluator AI (~75% efficiency, auto-hides mobile `TouchScreenButton` controls when active) with class default presets and a dedicated **Combat Mode vs. Gather Mode** toggle (endless *IdleOn*-style harvesting on safe-platform nodes). Implement `GameClock.gd` offline AFK progression (`10%` base rate, 24h cap, `last_verified_utc` clamping, and 60-second chunked simulation that also auto-consumes equipped Auto-Potion Belt stacks) that triggers a physical **Loot Fountain** drop burst and summary banner whenever logging into a character with banked offline time.
+
+---
+
+## Phase 5A — Zone 1: Greenhollow Meadows (Town, 5 Maps, Quests, Overkill & Cauldrons)
+> Read `MASTER_SPEC.md` and `CONTENT_ZONE1.md`. Build Phase 5A: implement **Zone 1: Greenhollow Meadows** (`Greenhollow Village Town -> Maps 1..5`: Sunlit Pasture, Whispering Orchard, Dewcap Glade, Bramblewood Hollow, Amber Hive Overlook) with World Map Quick-Teleport, the diegetic Lv. 1–10 linear onboarding quest chain (gradually unlocking HUD features via gameplay beats), **Orange/Yellow/Blue quests**, **Overkill / Multi-Kill** drop scaling, safe-platform Herbalism & Logging nodes (`node_z1_sunpetal`, `node_z1_orchard`, `node_z1_dewcap`), and upgradeable **Greenhollow Brewing Cauldrons** in town (including tiered Rank I/II potions and upward material transmutation).
+
+---
+
+## Phase 5B — Zone 1 Core Gatekeeper Boss: Sylvanus & Vertical Slice Polish
+> Read `MASTER_SPEC.md` and `CONTENT_ZONE1.md`. Build Phase 5B: implement Zone 1's **Core Gatekeeper Boss: Sylvanus, Corrupted Grove Guardian** at the end of Map 5 (`boss_z1_core`) with telegraphed 2D platformer mechanics (*Overgrowth Surge*, *Sunbeam Sweep*, *Heartwood Exposed* `<30%` HP phase), curated target-farm loot table, **Zone 1 Crafting Augment** drop (unlocking 76th–100th percentile Anvil crafting), and the Zone 2 Mountain Pass unlock flag. Verify end-to-end playthrough from Lv. 1 tutorial to defeating Sylvanus across both Warrior and Mage.
