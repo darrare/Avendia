@@ -62,3 +62,17 @@ Before finishing any implementation phase:
 - `docs/referenceAssets/` is a **read-only raw asset library** ignored by Godot. Never reference `docs/referenceAssets/` paths in `.tscn` or `.tres` files.
 - Whenever selecting an asset to use in the game, **copy** only the required image file(s) into `res://assets/<category>/` (`ui/`, `tilesets/`, `characters/`, `enemies/`, `icons/`, `etc/`) first, then reference the `res://assets/` path.
 - Before inspecting large image folders, list filenames/dimensions via script rather than opening every image visually so context stays lightweight.
+- **Folder layout & quirks (`docs/referenceAssets/`, quote paths with spaces)**:
+  - `Backgrounds/` — `Sky.png`, `Clouds.png`, `Grass Mountains.png`, `Rock Mountains.png` (all `320x320`). Copy to `res://assets/backgrounds/` (or `res://assets/tilesets/`).
+  - `Tilesets/Grass/` — `GrassInside.png` (`352x160`), `GrassOutside.png` (`352x160`), `Trees.png` (`128x96`).
+  - `Characters/{Knight,Mage}/` — root preview (`knight.png` / `mage.png`, `128x128`) + animation subfolders (all individual frames are `128x128`, **except** `Death/` is `256x256` and `Mage/Fire/` is `32x32`; `Mage/Fire_Extra/` is `128x128`).
+    - On copy to `res://assets/characters/`, **sort frames numerically first** (not alphabetically) and **zero-pad** frame numbers to 2 digits (e.g., `idle_01.png`..`idle_14.png`) so Godot imports and orders them cleanly.
+    - Indexing quirks: `Knight/Attack/` skips `attack3` (`attack0,1,2,4`); `Mage/Attack_Extra/` starts at `0` while `Mage/Attack/` starts at `1`.
+  - `Monsters/<name>/` — 12 packs: `cactus`, `crab`, `cyclops`, `fire_imp`, `frog`, `haunted_sword`, `mimic`, `mole`, `owl`, `rat`, `sandworm`, `scorpion`.
+    - **Prefer horizontal strips** (`<name>_<anim>_strip.png`, height `128`, frame size `128x128`, `hframes = width / 128`) for `attack`, `death`, `hit`, `idle`, and `move`. Copy to `res://assets/enemies/<name>/`.
+    - Fall back to `<name>_sheet.png` + `<name>_sheet.json` (TexturePacker atlas; widths vary: `768`, `896`, or `1024` × `640`) or `<anim>/frame_XX.png` only if a strip cannot be used.
+  - `UI Elements/MediavelUiSheet.png` (`256x128`; note spelling `Mediavel`) -> `res://assets/ui/`.
+  - `UI Elements/itemicons/` — 350 icons, all `48x48`, named `<prefix>_<series><variant>.png` (e.g., `sword_01a.png`, `potion_02c.png`). Always filter filenames by prefix first (e.g., `sword_`, `staff_`, `bow_`, `arrow_`, `shield_`, `armor_`, `helmet_`, `hat_`, `gloves_`, `boots_`, `ring_`, `necklace_`, `potion_`, `spellbook_`, `book_`, `scroll_`, `coin_`, `gem_`, `crystal_`, `shard_`, `key_`, `ingot_`, `wood_`, `plank_`, `stoneblock_`, `leaf_`, `flower_`, `fruit_`, `fish_`, `bone`, `skull_`). Watch for typos: `bone01a.png`, `bow_01cc.png`, `bow_02cc.png`, `staff_02ab.png`. Visually inspect only shortlisted candidates (or a temporary contact sheet in scratch space) to choose color/tier variants.
+  - `Mockups/Mockup.jpg` (`1344x756`) — visual style target only; never copy into `res://assets/`.
+- **Stand-in selection**: When a requested entity/item has no exact filename match (e.g., Zone 1 enemies in `docs/CONTENT_ZONE1.md`), automatically pick the closest thematic stand-in from `docs/referenceAssets/`, copy it to `res://assets/<category>/`, and note the substitution in your summary.
+- **Reporting**: Whenever copying assets, briefly list `source -> res://assets/...` paths, dimensions/`hframes`, any stand-in used, and scale/offset adjustments (e.g., `256x256` death frames).
