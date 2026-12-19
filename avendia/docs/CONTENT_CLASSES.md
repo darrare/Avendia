@@ -1,7 +1,7 @@
 # Modular Class & Skill Content Specification (`CONTENT_CLASSES.md`)
 
 ## 0. Global Combat & Schema Conventions (`ClassJobDef`, `SkillDef`, `SkillNodeDef`)
-* **Vertical Slice Scope**: Implements **Warrior** and **Mage** with **12-Node Compact Cluster Skill Trees** (`4` Active Skills + `2` mutually exclusive Modifiers per skill + `4` Shared Bridge Passives). **Rogue** and **Archer** (plus 26-node tree expansions) are archived in `FUTURE_EXPANSION.md`.
+* **Vertical Slice Scope**: Implements **Warrior** and **Mage** with **12-Node Compact Cluster Skill Trees** (`4` Active Skills + `2` mutually exclusive Modifiers per skill + `4` Shared Bridge Passives). **Rogue** and **Archer** (plus 26-node tree expansions) are archived in `../Future/FUTURE_EXPANSION.md`.
 * **Universal Stat Equality**: No class has hidden multipliers on `STR`, `DEX`, `INT`, `WIS`, or `VIT`. Every class uses identical base stat formulas in `CombatCalculator.gd`:
   * **STR**: Physical Damage & Toughness (Armor %) + Gathering Yield %
   * **DEX**: Attack & Cast Speed % + Gathering Speed %
@@ -10,7 +10,7 @@
   * **VIT**: Pure Max HP
 * **Platformer Hitbox Units**: Measured in pixels at `1920x1080` base resolution (assuming a standard player graybox collision height of `96 px` and width of `48 px`).
 * **Cooldown Philosophy (MapleStory-style fluid combat)**: Resource-spending damage abilities have **no cooldown** (`0.0s`); they are gated only by the class resource pool (Rage / Mana) and Attack/Cast Speed animation locks. Cooldowns are reserved for **mobility** and **buff/regen** skills.
-* **Skill Slot Convention & Default PC Keys** (MapleStory layout; arrow keys move, `Alt` jumps): Basic = `Shift`, Skill 1 (main attack) = `Ctrl`, Skill 2 (mobility) = `X`, Skill 3 = `A`, Skill 4 = `D`. Every class places its mobility skill in Skill 2.
+* **Skill Slot Convention & Default PC Keys** (MapleStory layout; arrow keys move, `Alt` or `Space` jumps): Basic = `Shift`, Skill 1 (main attack) = `Ctrl`, Skill 2 (mobility) = `X`, Skill 3 = `A`, Skill 4 = `D`. Every class places its mobility skill in Skill 2.
 * **Skill Tree Point Economy (Vertical Slice Lv. 1–20)**: Players earn `1` Skill Point per level (`19` points by Lv. 20) plus up to `2` points from Zone 1 Yellow Side Quests (`21` total). **Starter iteration**: every node rank costs `1` point, so maxing a 12-node tree costs `16` points (`4` modifier picks + `4` passives × `3` ranks) and a tree is fully maxed by Lv. 17. Larger trees (26 nodes) will restore the "can't max everything" constraint.
 * **Spec Loadouts & Respec**: Each character has `2` free Spec Loadout Slots; each loadout spends the character's full point budget independently, and switching applies the other build instantly. Refunding a rank, resetting a loadout, and switching loadouts are free anywhere **except during an active boss fight**; spending unspent points is always allowed.
 * **Modifier Tuning Data**: Modifier numbers live in each `SkillNodeDef`'s `params` (Runtime Extras). Generic keys `resource_delta` (replaces the target skill's cost/generation) and `charges` apply to any skill; other keys are read by that skill's behavior.
@@ -48,7 +48,7 @@
   * `mod_cry_heal` (**Second Wind**): Instantly heals `18%` Max HP and increases Life on Hit by `+2%` Max HP for `6.0s`.
   * `mod_cry_rage` (**Berserk Roar**): Costs `0` Rage; instead generates `50` Rage instantly and increases Rage cap to `125` for `6.0s`.
 * **Shared Bridge Passives (`4` Nodes, Ranks 1–3)**:
-  1. `pas_war_bloodlust` (**Bloodlust**): Gain `+0.10%/0.20%/0.30%` Physical Damage per `1` current Rage (up to `+30%` at `100` Rage).
+  1. `pas_war_bloodlust` (**Bloodlust**): Gain `+0.10%/0.20%/0.30%` Physical Damage per `1` current Rage (`+30%` at `100` Rage; scales up to `+37.5%` at `125` Rage during Berserk Roar).
   2. `pas_war_str` (**Titan's Grip**): `+4%/8%/12%` STR.
   3. `pas_war_vit` (**Iron Constitution**): `+5%/10%/15%` Max HP.
   4. `pas_war_gather` (**Lumberjack's Might**): `+10%/20%/30%` Gathering Yield %.
@@ -94,62 +94,9 @@
 
 ---
 
-## 3. Godot `.tres` Resource Mapping Reference (`ClassJobDef`, `SkillDef`, `SkillNodeDef`)
-```gdscript
-# res://data/defs/ClassJobDef.gd
-class_name ClassJobDef
-extends Resource
-
-@export var id: StringName # e.g., &"class_warrior"
-@export var display_name: String
-@export var tier: int = 1 # 1 = Base (Launch), 2 = 2nd Job (Future), 3 = 3rd Job (Future)
-@export var parent_job_id: StringName = &""
-@export var primary_damage_stat: StringName # &"STR" or &"INT"
-@export var resource_type: StringName # &"RAGE", &"MANA", &"COMBO", &"FOCUS"
-@export var max_resource: float = 100.0
-@export var starting_resource: float = 0.0 # 0 for Warrior, 100 for Mage
-@export var passive_regen_per_sec: float = 0.0 # 0.0 Warrior, 3.33 Mage
-@export var decay_per_sec: float = 0.0 # 8.0 Warrior out-of-combat, 0.0 Mage
-@export var basic_skill: SkillDef
-@export var active_skills: Array[SkillDef] = []
-@export var tree_nodes: Array[SkillNodeDef] = []
-@export var advancement_job_ids: Array[StringName] = [] # Empty at launch
-```
-
-```gdscript
-# res://data/defs/SkillDef.gd
-class_name SkillDef
-extends Resource
-
-@export var id: StringName # e.g., &"skill_warrior_cleave"
-@export var display_name: String
-@export var description: String
-@export var is_basic: bool = false
-@export var is_finisher: bool = false
-@export var resource_delta: float = 0.0 # Negative = cost, Positive = generation
-@export var cooldown: float = 0.0
-@export var damage_coeff: float = 1.0 # 0.0 for non-damaging utility skills like Aether Surge
-@export var damage_type: StringName # &"PHYSICAL" or &"MAGICAL"
-@export var hitbox_size: Vector2 = Vector2(120, 80)
-@export var hitbox_offset: Vector2 = Vector2(60, 0)
-@export var usable_midair: bool = true
-@export var modifier_node_ids: Array[StringName] = [] # 2 mutually exclusive modifiers in VS (expandable to 3)
-```
-
-```gdscript
-# res://data/defs/SkillNodeDef.gd
-class_name SkillNodeDef
-extends Resource
-
-@export var id: StringName # e.g., &"mod_cleave_tremor" or &"pas_war_str"
-@export var display_name: String
-@export var description: String
-@export var node_type: StringName # &"MODIFIER" or &"BRIDGE_PASSIVE"
-@export var target_skill_id: StringName = &"" # Set for MODIFIER nodes
-@export var exclusive_group_id: StringName = &"" # Nodes sharing a group ID lock each other out
-@export var max_rank: int = 1 # 1 for MODIFIER, 3 for BRIDGE_PASSIVE
-@export var prerequisite_node_ids: Array[StringName] = []
-@export var ui_grid_pos: Vector2i = Vector2i.ZERO # Layout position in Cluster Skill Tree UI
-@export var stat_modifiers_per_rank: Dictionary = {} # e.g., { "STR_PCT": 0.04, "GATHER_YIELD_PCT": 0.10 }
-@export var ability_tag_unlocks: Array[StringName] = [] # e.g., [&"TREMOR_GROUND", &"TWIN_COMETS"]
-```
+## 3. Godot `.tres` Resource Scripts (Canonical Source of Truth)
+Do not duplicate resource schemas here—read the actual typed scripts directly so this doc does not drift:
+* `res://data/defs/ClassJobDef.gd` — Core class template + `@export_group("Runtime Extras")` (`decay_delay`, `resource_on_damage_taken`, `resource_on_damage_taken_icd`, `starting_core_stats: Dictionary[StringName, int]`, `hud_color`, `resource_color`) and `get_skill_for_slot()`.
+* `res://data/defs/SkillDef.gd` — Skill template + `Runtime Extras` (`lock_duration`, `strike_time`, `hud_glyph`, `hud_color`, `stack_damage_numbers`, `params: Dictionary[StringName, float]`).
+* `res://data/defs/SkillNodeDef.gd` — Skill-tree node template with `stat_modifiers_per_rank: Dictionary[StringName, float]` + `Runtime Extras` (`params: Dictionary[StringName, float]`, supporting generic `resource_delta` and `charges` overrides).
+* Concrete `.tres` assets live under `res://data/defs/classes/`, `res://data/defs/skills/`, and `res://data/defs/skill_nodes/`.

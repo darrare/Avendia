@@ -50,7 +50,7 @@
 | Node ID | Name | Location | Gather Skill | Base Tick Time | Yield & Drops |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `node_z1_sunpetal` | **Sunpetal Patch** | Map 2, Map 4 | Herbalism (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.0s` (`~30/min` base) | `1–2 Sunpetal` (`8%` chance for `1 Dewcap Mushroom`) |
-| `node_z1_orchard` | **Orchard Pine Tree** | Map 3, Map 4 | Logging (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.5s` | `1–2 Orchard Log` (`5%` chance for `1 Amber Sap`) |
+| `node_z1_orchard` | **Orchard Pine Tree** | Map 3, Map 4 | Logging (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.5s` | `1–2 Orchard Log` (`5%` chance for `1 Amber Sap` *(reserved for future recipes)*) |
 | `node_z1_dewcap` | **Glowing Toadstool** | Map 3, Map 5 | Herbalism (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.5s` | `1–2 Dewcap Mushroom` (`4%` chance for `1 Verdant Essence`) |
 | `node_z1_dormant_mine` | **Mossy Copper Vein** *(Dormant)* | Map 3, Map 5 | Mining *(Unlocked in Zone 2 Ironpeak Crags)* | `3.5s` | Retroactively activates once Zone 2 Ironpeak Smelting Furnaces are built. |
 | `node_z1_dormant_hunt` | **Meadow Stag Trail** *(Dormant)* | Map 4 | Hunting *(Unlocked in Zone 3 Skywatch Highlands)* | `4.0s` | Retroactively activates once Zone 3 Skywatch Tanning Racks are built. |
@@ -82,9 +82,9 @@
 4. `quest_z1_o4` (**Bubbling Beginnings** — *Lv. 7*): Gather `8` Orchard Logs in Dewcap Glade (Map 3) and brew `4` Herbal Resins in Greenhollow's Cauldron.
    * *Unlocks*: **Greenhollow Cauldron Bay 1**, **Unified Crafting Anvil**, & **Skill 4** slot.
 5. `quest_z1_o5` (**Artisan's Touch** — *Lv. 9*): Craft `1` T1 Weapon at the Anvil and Masterwork it to **`+2`**.
-   * *Unlocks*: **2nd Character Roster Slot** & Quick-Swap Roster Bar.
+   * *Unlocks*: **2nd Character Roster Slot** (`RosterData.DEFAULT_SLOTS_UNLOCKED = 1`; every extra slot is unlocked via progression/quests) & Quick-Swap Roster Bar.
 6. `quest_z1_o6` (**Guardian of the Pass** — *Lv. 18*): Defeat **Sylvanus, Corrupted Grove Guardian** (Zone 1 Core Gatekeeper Boss).
-   * *Unlocks*: **Zone 1 Crafting Augment** (76th–100th percentile Anvil crafting) & the **Zone 2: Ironpeak Crags Mountain Pass**.
+   * *Unlocks*: **Zone 1 Crafting Augment** (raises Anvil ceiling from 75th to 100th percentile) & the **Zone 2: Ironpeak Crags Mountain Pass**.
 
 ### Yellow One-Time Side Quests (Permanent Account & Build Rewards)
 * `quest_z1_y1` (**Toadstool Terrace Ambush** — *Map 3*): Clear the upper canopy ambush (`15` Mossy Stumpkins). -> **Reward**: `+1 Skill Point` (Account-wide) + `150 Gold`.
@@ -98,7 +98,7 @@
 ---
 
 ## 6. Zone 1 Core Gatekeeper Boss (`boss_z1_core`)
-*Optional Side Bosses and Challenge Dungeons are archived in `FUTURE_EXPANSION.md` for post-vertical-slice updates.*
+*Optional Side Bosses and Challenge Dungeons are archived in `../Future/FUTURE_EXPANSION.md` for post-vertical-slice updates.*
 
 ### Sylvanus, Corrupted Grove Guardian (`boss_z1_core` — Lv. 19, End of Map 5)
 * **Stats**: `11,500 HP` | `78 ATK` | `20% Armor` | `20% Magic Res`
@@ -107,7 +107,7 @@
   * *Sunbeam Sweep*: Sweeps a horizontal solar beam across the middle tier (`drop-through` or `double-jump` over).
   * *Heartwood Exposed (`<30% HP`)*: Takes `+25%` increased damage while shedding glowing Verdant Orbs.
 * **Curated Loot Table & Unlocks**:
-  * **First Kill Unlocks**: `aug_zone1_greenhollow` (**Zone 1 Crafting Augment**: unlocks 76th–100th percentile Anvil rolls) & **Zone 2 (Ironpeak Crags) Mountain Pass**.
+  * **First Kill Unlocks**: `aug_zone1_greenhollow` (**Zone 1 Crafting Augment**: raises Anvil ceiling from 75th to 100th percentile) & **Zone 2 (Ironpeak Crags) Mountain Pass**.
   * **Target Drops**: All T1 Weapons, Off-Hands, and Armor (Epic `45%`, Legendary `18%`), `2–3x cat_verdant_essence`, and `500–800 Gold`.
 
 ---

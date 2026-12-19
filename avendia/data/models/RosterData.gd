@@ -6,10 +6,10 @@ extends RefCounted
 
 signal changed
 
-## Vertical slice: Warrior + Mage slots; the structure supports the 4 launch
-## archetypes (extra slots unlock through Yellow Quests later).
+## Fresh accounts start with 1 slot unlocked; every additional slot is unlocked
+## through progression/quests (e.g. quest_z1_o5 unlocks slot 2).
 const MAX_SLOTS: int = 4
-const DEFAULT_SLOTS_UNLOCKED: int = 2
+const DEFAULT_SLOTS_UNLOCKED: int = 1
 const NAME_MIN: int = 2
 const NAME_MAX: int = 16
 

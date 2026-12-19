@@ -3,7 +3,8 @@
 ## 1. Equipment Architecture & Bell-Curve Rolling (`ItemDef` & `ItemInstance`)
 
 ### Symmetrical 10-Slot Layout (`4 Left / 4 Right / 2 Bottom`)
-* **Left Column (Universal Armor — Primary Base Stat: `ARMOR` & `MAGIC_RES`)**:
+*(Implementation note: `ItemDef` currently stores a single `base_stat_type` per item—dual `ARMOR` + `MAGIC_RES`, secondary off-hand implicits, and weapon speed multipliers below are design targets/planned extensions. Ring item templates use `slot_type = &"slot_ring"` in `EquipmentSlots.gd`, which fits both `slot_ring_1` and `slot_ring_2`.)*
+* **Left Column (Universal Armor — Current Z1 base: `ARMOR`; planned: `ARMOR` & `MAGIC_RES`)**:
   1. `slot_helmet` (**Helmet**): Balanced Armor + Magic Res (`1.0x` base).
   2. `slot_chest` (**Chestplate**): Highest Armor + Magic Res scalar (`1.4x` Helmet).
   3. `slot_pants` (**Pants**): High Armor + Magic Res scalar (`1.2x` Helmet).
@@ -11,16 +12,16 @@
 * **Right Column (Universal Accessories/Offense)**:
   5. `slot_gloves` (**Gloves**): Light Armor (`0.7x` Helmet) + **Exclusive `AoE Radius %`** affix access.
   6. `slot_amulet` (**Amulet**): Base `ALL_STATS` implicit + **2 Gem Sockets** + Utility/Offense affixes.
-  7. `slot_ring_1` (**Ring 1**): Base `Crit Chance %` or `Resource Regen %` implicit + **1 Gem Socket**.
-  8. `slot_ring_2` (**Ring 2**): Base `Crit Chance %` or `Resource Regen %` implicit + **1 Gem Socket**.
-* **Bottom Row (Archetype Weapons — Primary Base Stat: `WEAPON_ATK`)**:
+  7. `slot_ring_1` (**Ring 1**): Base `CRIT_CHANCE` (or planned `RESOURCE_GEN`) implicit + **1 Gem Socket**.
+  8. `slot_ring_2` (**Ring 2**): Base `CRIT_CHANCE` (or planned `RESOURCE_GEN`) implicit + **1 Gem Socket**.
+* **Bottom Row (Archetype Weapons — Primary Base Stat: `WEAPON_ATK`, or `ARMOR` on shields)**:
   9. `slot_mainhand` (**Main-Hand Weapon**):
-     * **Warrior**: Greatsword / Battleaxe (`STR`, high base hit, `1.0x` attack speed).
-     * **Mage**: Arcane Staff / Wand (`INT`, spell power base, `1.10x` cast speed).
-     * *(Rogue Daggers & Archer Longbows reserved in `FUTURE_EXPANSION.md`)*.
+     * **Warrior**: Greatsword / Battleaxe (`STR`, high base hit; planned `1.0x` attack speed).
+     * **Mage**: Arcane Staff / Wand (`INT`, spell power base; planned `1.10x` cast speed).
+     * *(Rogue Daggers & Archer Longbows reserved in `../Future/FUTURE_EXPANSION.md`)*.
   10. `slot_offhand` (**Off-Hand / Class Artifact**):
-      * **Warrior**: Tower Shield / Warbanner (`+Damage Reduction %` or `+Rage Gen %` implicit).
-      * **Mage**: Spellbook / Mana Focus (`+Max Mana` or `+AoE Radius %` implicit).
+      * **Warrior**: Tower Shield / Warbanner (Z1 base: `ARMOR`; planned `+Damage Reduction %` or `+Rage Gen %` implicit).
+      * **Mage**: Spellbook / Mana Focus (Z1 base: `WEAPON_ATK`; planned `+Max Mana` or `+AoE Radius %` implicit).
 
 ### Right-Skewed Bell-Curve Base Roll Formula
 * Every item template (`ItemDef`) defines `[base_min, base_max]`.
@@ -111,7 +112,7 @@
 
 ### Categorized Account Material Storage Bank
 1. **Herbs & Essences** (`mat_sunpetal`, `mat_dewcap_shroom`, `mat_herbal_resin`)
-2. **Timber & Planks** (`mat_orchard_log`, `mat_amber_sap`, `mat_treated_plank`)
+2. **Timber & Planks** (`mat_orchard_log`, `mat_amber_sap` *(dropped by Orchard Pine Tree; reserved for future recipes)*, `mat_treated_plank`)
 3. **Ores & Bars** *(Unlocked in Zone 2 Ironpeak Crags)*
 4. **Hides & Trophies** *(Unlocked in Zone 3 Skywatch Highlands)*
 5. **Monster Drops** (`mat_slime_gel`, `mat_pollen_dust`, `mat_amber_honey`)
@@ -119,16 +120,16 @@
 
 ### Unified Crafting Anvil & Boss Augments
 * **Free-Will Crafting**: Unlimited crafting gated strictly by materials and gold (zero time-gated crafting charges).
-* **Base Roll Ceiling**: Standard crafted gear rolls between the **25th and 75th percentile** (`p \in [0.25, 0.75]`).
-* **Boss Crafting Augments**: Defeating **Sylvanus** (and future bosses) drops permanent **Crafting Augments / Blueprints** (`aug_zone1_greenhollow`) that unlock the **76th–100th percentile** (`p \in [0.76, 1.00]`) for that zone's Anvil recipes.
+* **Base Roll Ceiling**: Standard crafted gear rolls between the **25th and 75th percentile** ($p \in [0.25, 0.75]$).
+* **Boss Crafting Augments**: Defeating **Sylvanus** (and future bosses) drops permanent **Crafting Augments / Blueprints** (`aug_zone1_greenhollow`) that raise that zone's Anvil ceiling to the **100th percentile** ($p \in [0.25, 1.00]$).
 
 ### Masterworking (`+1` to `+20`) Cost & Spike Curve
 * **Base Stat Scaling**: `+3%` base stat per Masterwork level (`+60%` total at `+20`).
-* **Exponential Material Curve**: Requires `1, 2, 4, 8` zone reagents (`mat_herbal_resin` / `mat_treated_plank`) for `+1..+4`, resetting to `1, 2, 4, 8` at the next zone's material tier for `+6..+9`, `+11..+14`, and `+16..+19`.
+* **Exponential Material Curve**: Requires `1, 2, 4, 8` zone reagents (each item's `masterwork_reagent_id`: `mat_herbal_resin` or `mat_treated_plank`) for `+1..+4`, resetting to `1, 2, 4, 8` at the next zone's material tier for `+6..+9`, `+11..+14`, and `+16..+19`.
 * **Milestone Spikes (`+5, +10, +15, +20`)**:
-  * Costs `1` Zone Catalyst (`cat_verdant_essence` for `+5`) + `10` refined zone reagents (`mat_herbal_resin` / `mat_treated_plank`).
+  * Costs `1` Zone Catalyst (`cat_verdant_essence` for `+5`) + `10` refined zone reagents (`masterwork_reagent_id`).
   * Grants a **`+20%` additive boost** to **one randomly selected affix** on the item.
-  * **Milestone Reroll**: Costs `1` Zone Catalyst + Gold at the Anvil to reassign a `+5/+10/+15/+20` spike to a different affix.
+  * **Milestone Reroll**: Costs `1` Zone Catalyst + **`200 Gold`** at the Anvil (`MasterworkRules.REROLL_GOLD`) to reassign a `+5/+10/+15/+20` spike to a different affix.
 
 ### Salvage Refund Rules
 * **Base Materials**: Dismantling any crafted or Masterworked item refunds **`floor(invested_base_materials * 0.75)`** (up to `100%` with future Enchanting upgrades).
@@ -139,109 +140,29 @@
 
 ## 6. Zone 1 Starter Gear & Crafting Recipes (`T1` Greenhollow Set)
 
-| Item ID | Name | Slot | Archetype | Base Stat Range | Craft Recipe (Greenhollow Anvil) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `item_z1_greatsword` | **Heartwood Claymore** | Main-Hand | Warrior | `18–28 ATK` | `6 Treated Plank` + `4 Herbal Resin` |
-| `item_z1_staff` | **Sunpetal Conduit Staff** | Main-Hand | Mage | `17–26 ATK` | `5 Treated Plank` + `4 Pollen Dust` |
-| `item_z1_offhand_shield` | **Ironbark Buckler** | Off-Hand | Warrior | `10–16 ARM` | `5 Treated Plank` + `3 Slime Gel` |
-| `item_z1_offhand_tome` | **Herbalist's Grimoire** | Off-Hand | Mage | `8–14 ATK` | `4 Herbal Resin` + `4 Pollen Dust` |
-| `item_z1_helm` | **Meadowguard Cap** | Helmet | Universal | `12–18 ARM` | `4 Herbal Resin` + `2 Slime Gel` |
-| `item_z1_chest` | **Resin-Laced Brigandine** | Chestplate | Universal | `18–26 ARM` | `6 Treated Plank` + `5 Herbal Resin` |
-| `item_z1_pants` | **Orchardweave Leggings** | Pants | Universal | `15–22 ARM` | `5 Herbal Resin` + `3 Treated Plank` |
-| `item_z1_boots` | **Dewstep Boots** | Boots | Universal | `10–15 ARM` | `4 Herbal Resin` + `4 Slime Gel` |
-| `item_z1_gloves` | **Forager's Grips** | Gloves | Universal | `9–14 ARM` | `4 Treated Plank` + `3 Pollen Dust` |
-| `item_z1_amulet` | **Amberleaf Pendant** | Amulet | Universal | `+3–6 ALL` | `3 Herbal Resin` + `1 Verdant Essence` |
-| `item_z1_ring` | **Sunpetal Band** | Ring 1/2 | Universal | `+2–5% CRIT` | `3 Treated Plank` + `2 Amber Honey` |
+*(All recipes below also cost `50 Gold` at the Greenhollow Anvil.)*
+
+| Item ID | Name | Slot (`ItemDef.slot_type`) | Archetype | Base Stat Range | Craft Recipe (Greenhollow Anvil) | Masterwork Reagent |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `item_z1_greatsword` | **Heartwood Claymore** | `slot_mainhand` | Warrior | `18–28 ATK` | `6 Treated Plank` + `4 Herbal Resin` | `mat_treated_plank` |
+| `item_z1_staff` | **Sunpetal Conduit Staff** | `slot_mainhand` | Mage | `17–26 ATK` | `5 Treated Plank` + `4 Pollen Dust` | `mat_treated_plank` |
+| `item_z1_offhand_shield` | **Ironbark Buckler** | `slot_offhand` | Warrior | `10–16 ARM` | `5 Treated Plank` + `3 Slime Gel` | `mat_treated_plank` |
+| `item_z1_offhand_tome` | **Herbalist's Grimoire** | `slot_offhand` | Mage | `8–14 ATK` | `4 Herbal Resin` + `4 Pollen Dust` | `mat_herbal_resin` |
+| `item_z1_helm` | **Meadowguard Cap** | `slot_helmet` | Universal | `12–18 ARM` | `4 Herbal Resin` + `2 Slime Gel` | `mat_herbal_resin` |
+| `item_z1_chest` | **Resin-Laced Brigandine** | `slot_chest` | Universal | `18–26 ARM` | `6 Treated Plank` + `5 Herbal Resin` | `mat_treated_plank` |
+| `item_z1_pants` | **Orchardweave Leggings** | `slot_pants` | Universal | `15–22 ARM` | `5 Herbal Resin` + `3 Treated Plank` | `mat_herbal_resin` |
+| `item_z1_boots` | **Dewstep Boots** | `slot_boots` | Universal | `10–15 ARM` | `4 Herbal Resin` + `4 Slime Gel` | `mat_herbal_resin` |
+| `item_z1_gloves` | **Forager's Grips** | `slot_gloves` | Universal | `9–14 ARM` | `4 Treated Plank` + `3 Pollen Dust` | `mat_treated_plank` |
+| `item_z1_amulet` | **Amberleaf Pendant** | `slot_amulet` | Universal | `+3–6 ALL` | `3 Herbal Resin` + `1 Verdant Essence` | `mat_herbal_resin` |
+| `item_z1_ring` | **Sunpetal Band** | `slot_ring` *(fits 1/2)* | Universal | `+2–5% CRIT` | `3 Treated Plank` + `2 Amber Honey` | `mat_treated_plank` |
 
 ---
 
-## 7. Godot `.tres` & Explicit JSON Serialization Schemas (Phase 3)
-```gdscript
-# res://data/defs/ItemDef.gd
-class_name ItemDef
-extends Resource
-
-@export var id: StringName
-@export var display_name: String
-@export var slot_type: StringName # &"slot_helmet", &"slot_mainhand", etc.
-@export var required_archetype: StringName = &"" # Empty = Universal
-@export var zone_tier: int = 1 # 1..4
-@export var base_stat_type: StringName # &"ARMOR", &"WEAPON_ATK", &"ALL_STATS"
-@export var base_min: float = 10.0
-@export var base_max: float = 20.0
-@export var gem_sockets: int = 0
-```
-
-```gdscript
-# res://data/defs/AffixDef.gd
-class_name AffixDef
-extends Resource
-
-@export var id: StringName
-@export var display_name: String
-@export var stat_key: StringName # Maps directly to CombatCalculator keys
-@export var is_legendary_efficiency: bool = false
-@export var tier1_min: float = 0.0
-@export var tier1_max: float = 0.0
-@export var zone_scaling_mode: StringName = &"LINEAR" # &"LINEAR" (1x..3x) or &"TEMPO" (1x..1.75x)
-@export var allowed_slots: Array[StringName] = []
-```
-
-```gdscript
-# res://data/defs/PotionDef.gd
-class_name PotionDef
-extends Resource
-
-@export var id: StringName # e.g., &"pot_atk_t1"
-@export var display_name: String
-@export var rank: int = 1
-@export var duration_seconds: float = 300.0
-@export var stat_bonuses: Dictionary = {} # e.g., { "FLAT_ATK": 6.0 }
-@export var craft_cost: Dictionary = {} # e.g., { "mat_sunpetal": 30, "mat_slime_gel": 5 }
-```
-
-```gdscript
-# res://data/models/ItemInstance.gd
-class_name ItemInstance
-extends RefCounted
-
-var uuid: String = ""
-var def_id: StringName = &""
-var rarity: StringName = &"COMMON" # COMMON, UNCOMMON, RARE, EPIC, LEGENDARY
-var base_percentile: float = 0.5 # 0.0 to 1.0 (immutable after drop/craft)
-var rolled_base_value: float = 0.0
-var standard_affixes: Array[Dictionary] = [] # [{ "affix_id": String, "value": float, "spike_count": int }]
-var legendary_affix_id: StringName = &""
-var masterwork_level: int = 0 # 0..20
-var socketed_gem_ids: Array[StringName] = []
-var invested_materials: Dictionary = {} # { "mat_herbal_resin": 12 } for 75%-100% salvage refund
-
-func to_dict() -> Dictionary:
-	return {
-		"uuid": uuid,
-		"def_id": String(def_id),
-		"rarity": String(rarity),
-		"base_percentile": base_percentile,
-		"rolled_base_value": rolled_base_value,
-		"standard_affixes": standard_affixes.duplicate(true),
-		"legendary_affix_id": String(legendary_affix_id),
-		"masterwork_level": masterwork_level,
-		"socketed_gem_ids": socketed_gem_ids.map(func(id: StringName) -> String: return String(id)),
-		"invested_materials": invested_materials.duplicate(true)
-	}
-
-static func from_dict(data: Dictionary) -> ItemInstance:
-	var inst := ItemInstance.new()
-	inst.uuid = data.get("uuid", "")
-	inst.def_id = StringName(data.get("def_id", ""))
-	inst.rarity = StringName(data.get("rarity", "COMMON"))
-	inst.base_percentile = float(data.get("base_percentile", 0.5))
-	inst.rolled_base_value = float(data.get("rolled_base_value", 0.0))
-	inst.standard_affixes = data.get("standard_affixes", []).duplicate(true)
-	inst.legendary_affix_id = StringName(data.get("legendary_affix_id", ""))
-	inst.masterwork_level = int(data.get("masterwork_level", 0))
-	for gem_str in data.get("socketed_gem_ids", []):
-		inst.socketed_gem_ids.append(StringName(gem_str))
-	inst.invested_materials = data.get("invested_materials", {}).duplicate(true)
-	return inst
-```
+## 7. Godot `.tres` & JSON Model Scripts (Canonical Source of Truth)
+Do not duplicate GDScript definitions here—read the actual strictly typed files directly:
+* `res://data/defs/ItemDef.gd` — Includes `slot_type` (`&"slot_ring"` fits both ring slots), `craft_cost: Dictionary[StringName, int]`, `craft_gold`, `masterwork_reagent_id`, and `is_percent_base()`.
+* `res://data/defs/AffixDef.gd` — Includes `LINEAR`/`TEMPO` scaling tables, `description`, `required_archetype`, `params: Dictionary[StringName, float]`, `get_zone_multiplier()`, and `allows_slot()`.
+* `res://data/defs/PotionDef.gd` — Uses typed `stat_bonuses: Dictionary[StringName, float]` and `craft_cost: Dictionary[StringName, int]`.
+* `res://data/defs/MaterialDef.gd` — Material category and catalyst flag definitions.
+* `res://data/models/ItemInstance.gd` — Uses typed `invested_materials: Dictionary[StringName, int]`, tracks `milestone_affix_indices: Array[int]` for rerolls, and implements strict `to_dict()` / `from_dict()` using `SerializationUtil` helpers (no untyped `:=`).
+* Rule modules live in `res://systems/items/` (`equipment_slots.gd`, `loot_roller.gd`, `loot_table.gd`, `potion_belt_rules.gd`) and `res://systems/crafting/` (`crafting_rules.gd`, `masterwork_rules.gd`, `salvage_rules.gd`).

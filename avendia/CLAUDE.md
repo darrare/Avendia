@@ -1,28 +1,30 @@
 # Project Instructions & Engineering Rules (`CLAUDE.md`)
 
 ## 1. Project Identity & Core Specifications
-You are building **Avendia: Trial of Heroes**, a 2D side-scrolling action-RPG platformer (*MapleStory* movement/combat feel) blended with semi-idle multi-character roster management (*IdleOn* progression) in **Godot 4.x (GDScript)**.
+You are building **Avendia: Trial of Heroes**, a 2D side-scrolling action-RPG platformer (*MapleStory* movement/combat feel) blended with semi-idle multi-character roster management (*IdleOn* progression) in **Godot 4.8 (GDScript)**.
 
 * **Source of Truth**: Always consult `docs/MASTER_SPEC.md` for engine architecture, formulas, and guardrails.
-* **Incremental Build Plan**: Follow `docs/PHASED_PROMPTS.md` strictly **one phase at a time**. Do not implement features from later phases or `FUTURE_EXPANSION.md` unless explicitly requested.
+* **Incremental Build Plan**: Follow `docs/PHASED_PROMPTS.md` strictly **one phase at a time**. Do not implement features from later phases or `../Future/FUTURE_EXPANSION.md` unless explicitly requested.
+* **Current Build Status**: Phases **1, 2A, 2B, 3, and 4A** are implemented (movement sandbox, Warrior & Mage classes, 12-node skill trees, gear/affixes/storage/anvil/masterwork/salvage, roster & JSON save persistence). Next pending phase: **4B** (`GameClock.gd` offline gains + Auto-AI).
 * **Modular Content Files**:
-  * `docs/CONTENT_CLASSES.md` — Warrior & Mage definitions, abilities, 12-node skill trees, and `.tres` schemas.
+  * `docs/CONTENT_CLASSES.md` — Warrior & Mage definitions, abilities, 12-node skill trees, and resource notes.
   * `docs/CONTENT_ITEMS_AFFIXES.md` — 10-slot equipment, bell-curve drops, affixes, Auto-Potion Belt, Masterworking, and JSON models.
   * `docs/CONTENT_ZONE1.md` — Zone 1: Greenhollow Meadows (Greenhollow Village, Maps 1–5, Cauldrons, Quests, and Core Boss Sylvanus).
+  * `../Future/FUTURE_EXPANSION.md` — Post-vertical-slice roadmap stored **outside** `avendia/` (do not implement during Phases 1–5).
 
 ---
 
 ## 2. Strict GDScript & Godot 4 Coding Standards
 1. **100% Static Typing**:
    * Declare `class_name` on all reusable scripts, data definitions, and runtime models.
-   * Explicitly type every variable (`var speed: float = 300.0`), parameter (`amount: int`), and return type (`-> void`, `-> Dictionary`, `-> bool`). Never use untyped `:=` on Dictionaries or JSON-parsed variants without explicit casting.
+   * Explicitly type every variable (`var speed: float = 300.0`), parameter (`amount: int`), return type (`-> void`, `-> Dictionary`, `-> bool`), and typed dictionary (`Dictionary[StringName, float]`, `Dictionary[StringName, int]`). Never use untyped `:=` on Dictionaries or JSON-parsed variants without explicit casting. `project.godot` enables strict `untyped_declaration` and `unsafe_*` warnings.
 2. **Strict Folder Architecture**:
-   * `res://autoloads/` — Singletons (`AccountManager.gd`, `CombatCalculator.gd`, `GameClock.gd`, `SaveManager.gd`).
-   * `res://data/defs/` — Immutable static `Resource` templates (`ClassJobDef`, `SkillDef`, `SkillNodeDef`, `ItemDef`, `AffixDef`, `PotionDef`, `EnemyDef`, `MapDef`, `QuestDef`).
-   * `res://data/models/` — Mutable runtime `RefCounted` models (`ItemInstance`, `CharacterData`, `AccountSaveData`).
-   * `res://entities/` — Gameplay scenes (`player/`, `enemies/`, `bosses/`, `drops/`, `nodes/`).
-   * `res://systems/` — Core logic systems (`ai_workflow/`, `crafting/`, `offline_gains/`, `town_facilities/`).
-   * `res://ui/` — Interface scenes (`hud/`, `inventory/`, `skill_tree/`, `world_map/`, `quest_log/`).
+   * `res://autoloads/` — Singletons (`AccountManager.gd`, `CombatCalculator.gd`, `SaveManager.gd`; `GameClock.gd` planned in Phase 4B).
+   * `res://data/defs/` — Immutable static `Resource` templates (`ClassJobDef`, `SkillDef`, `SkillNodeDef`, `ItemDef`, `AffixDef`, `PotionDef`, `MaterialDef`; `EnemyDef`, `MapDef`, `QuestDef` planned in Phase 5).
+   * `res://data/models/` — Mutable runtime `RefCounted` models (`AccountData`, `AccountSaveData`, `CharacterData`, `CoreStats`, `ItemInstance`, `MaterialStorage`, `PotionBeltSlot`, `RosterData`, `SharedBag`, `SpecLoadout`).
+   * `res://entities/` — Gameplay scenes (`player/`, `enemies/`, `bosses/`, `drops/`, `effects/`, `nodes/`, `world/`).
+   * `res://systems/` — Core logic systems (`ai_workflow/`, `combat/`, `core/`, `crafting/`, `items/`, `offline_gains/`, `progression/`, `town_facilities/`).
+   * `res://ui/` — Interface scenes (`hud/`, `inventory/`, `roster/`, `skill_tree/`, `world_map/`, `quest_log/`).
    * Never place loose gameplay scripts in the `res://` root.
 3. **Immutable `.tres` Resources vs. Mutable JSON Models**:
    * Never modify `.tres` resources loaded from `res://data/defs/` at runtime.
@@ -59,20 +61,19 @@ Before finishing any implementation phase:
 3. Provide a brief 3–5 bullet verification guide explaining how to test the newly built phase inside the Godot editor.
 
 ## 5. Asset Pipeline Rule
-- `docs/referenceAssets/` is a **read-only raw asset library** ignored by Godot. Never reference `docs/referenceAssets/` paths in `.tscn` or `.tres` files.
-- Whenever selecting an asset to use in the game, **copy** only the required image file(s) into `res://assets/<category>/` (`ui/`, `tilesets/`, `characters/`, `enemies/`, `icons/`, `etc/`) first, then reference the `res://assets/` path.
-- Before inspecting large image folders, list filenames/dimensions via script rather than opening every image visually so context stays lightweight.
-- **Folder layout & quirks (`docs/referenceAssets/`, quote paths with spaces)**:
-  - `Backgrounds/` — `Sky.png`, `Clouds.png`, `Grass Mountains.png`, `Rock Mountains.png` (all `320x320`). Copy to `res://assets/backgrounds/` (or `res://assets/tilesets/`).
-  - `Tilesets/Grass/` — `GrassInside.png` (`352x160`), `GrassOutside.png` (`352x160`), `Trees.png` (`128x96`).
-  - `Characters/{Knight,Mage}/` — root preview (`knight.png` / `mage.png`, `128x128`) + animation subfolders (all individual frames are `128x128`, **except** `Death/` is `256x256` and `Mage/Fire/` is `32x32`; `Mage/Fire_Extra/` is `128x128`).
-    - On copy to `res://assets/characters/`, **sort frames numerically first** (not alphabetically) and **zero-pad** frame numbers to 2 digits (e.g., `idle_01.png`..`idle_14.png`) so Godot imports and orders them cleanly.
-    - Indexing quirks: `Knight/Attack/` skips `attack3` (`attack0,1,2,4`); `Mage/Attack_Extra/` starts at `0` while `Mage/Attack/` starts at `1`.
-  - `Monsters/<name>/` — 12 packs: `cactus`, `crab`, `cyclops`, `fire_imp`, `frog`, `haunted_sword`, `mimic`, `mole`, `owl`, `rat`, `sandworm`, `scorpion`.
-    - **Prefer horizontal strips** (`<name>_<anim>_strip.png`, height `128`, frame size `128x128`, `hframes = width / 128`) for `attack`, `death`, `hit`, `idle`, and `move`. Copy to `res://assets/enemies/<name>/`.
-    - Fall back to `<name>_sheet.png` + `<name>_sheet.json` (TexturePacker atlas; widths vary: `768`, `896`, or `1024` × `640`) or `<anim>/frame_XX.png` only if a strip cannot be used.
-  - `UI Elements/MediavelUiSheet.png` (`256x128`; note spelling `Mediavel`) -> `res://assets/ui/`.
-  - `UI Elements/itemicons/` — 350 icons, all `48x48`, named `<prefix>_<series><variant>.png` (e.g., `sword_01a.png`, `potion_02c.png`). Always filter filenames by prefix first (e.g., `sword_`, `staff_`, `bow_`, `arrow_`, `shield_`, `armor_`, `helmet_`, `hat_`, `gloves_`, `boots_`, `ring_`, `necklace_`, `potion_`, `spellbook_`, `book_`, `scroll_`, `coin_`, `gem_`, `crystal_`, `shard_`, `key_`, `ingot_`, `wood_`, `plank_`, `stoneblock_`, `leaf_`, `flower_`, `fruit_`, `fish_`, `bone`, `skull_`). Watch for typos: `bone01a.png`, `bow_01cc.png`, `bow_02cc.png`, `staff_02ab.png`. Visually inspect only shortlisted candidates (or a temporary contact sheet in scratch space) to choose color/tier variants.
-  - `Mockups/Mockup.jpg` (`1344x756`) — visual style target only; never copy into `res://assets/`.
-- **Stand-in selection**: When a requested entity/item has no exact filename match (e.g., Zone 1 enemies in `docs/CONTENT_ZONE1.md`), automatically pick the closest thematic stand-in from `docs/referenceAssets/`, copy it to `res://assets/<category>/`, and note the substitution in your summary.
+- `ORGANIZED_ASSETS/` is a **read-only, pre-normalized raw asset library** ignored by Godot (`.gdignore`). Read `ORGANIZED_ASSETS/ASSETS_GUIDE.md` before writing scene, texture, tileset, animation, or sprite-slicing code. Never reference `ORGANIZED_ASSETS/` paths in `.tscn` or `.tres` files.
+- Whenever selecting an asset to use in the game, **copy** only the required image file(s) into `res://assets/<category>/` (`backgrounds/`, `tilesets/`, `props/`, `characters/`, `enemies/`, `icons/`, `ui/`, `vfx/`) first, then reference the `res://assets/` path. Set `TEXTURE_FILTER_NEAREST` on all imported pixel art.
+- Before inspecting large image folders, check `ORGANIZED_ASSETS/ASSETS_GUIDE.md` or list filenames via script rather than opening every image visually so context stays lightweight.
+- **Folder layout & key quirks (`ORGANIZED_ASSETS/`, 1,002 files)**:
+  - `backgrounds/` — `sky.png`, `clouds.png`, `grass_mountains.png`, `rock_mountains.png` (all `320x320` RGBA).
+  - `tilesets/` — `grass_inside_32x32.png`, `grass_outside_32x32.png` (`352x160`, 11×5 grid, 47-tile blob autotile).
+  - `props/` — `grass_tree_01.png`, `grass_tree_02.png` (`64x96` RGBA each, already split from the original sheet).
+  - `characters/{knight,mage}/` — root preview (`knight.png` / `mage.png`, `128x128`) + animation subfolders (`128x128` frames, **except `death/`** which is `256x256`—adjust pivot/origin accordingly).
+    - `knight/attack/` is already normalized to `attack0..attack3` (4 frames); `mage/attack_extra/` is 0-indexed (`0..6`). Sort numerically and zero-pad on copy to `res://assets/characters/` if needed for Godot import ordering.
+  - `vfx/` — `mage_fire/` (`32x32`, 9 frames projectile) and `mage_fire_extra/` (`128x128`, 9 frames burst), already extracted from Mage.
+  - `enemies/<name>/` — 12 packs (`cactus`, `crab`, `cyclops`, `fire_imp`, `frog`, `haunted_sword`, `mimic`, `mole`, `owl`, `rat`, `sandworm`, `scorpion`). Each ships as `<name>_sheet.png` + `.json` (TexturePacker atlas), horizontal strips `<name>_<anim>_strip.png` (`128x128` frames, `hframes = width / 128`), and individual frames. Prefer horizontal strips or atlas JSON.
+  - `ui/medieval_ui_sheet_16x16.png` (`256x128`, 16×8 grid of `16x16` base cells with multi-cell widgets; use the **UI Atlas Cell Map** in `ASSETS_GUIDE.md` rather than uniform 1×1 slicing).
+  - `items/` — 350 icons, all `48x48` RGBA (16×16 logical art pre-scaled 3×), filenames already normalized (e.g., `bone_01a.png`, `bow_01c.png`, `bow_02c.png`, `staff_02a.png`). Filter by prefix in `ASSETS_GUIDE.md` first; visually inspect only shortlisted candidates.
+  - No UI mockup image currently exists in the repository; ask the user before relying on an external mockup target.
+- **Stand-in selection**: When a requested entity/item has no exact filename match (e.g., Zone 1 enemies in `docs/CONTENT_ZONE1.md`), pick the closest thematic stand-in from `ORGANIZED_ASSETS/`, copy it to `res://assets/<category>/`, and note the substitution in your summary.
 - **Reporting**: Whenever copying assets, briefly list `source -> res://assets/...` paths, dimensions/`hframes`, any stand-in used, and scale/offset adjustments (e.g., `256x256` death frames).
