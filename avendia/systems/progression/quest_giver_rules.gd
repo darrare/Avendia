@@ -9,6 +9,12 @@ const INDICATOR_READY: StringName = &"?"
 
 ## giver id -> { "name": display name, "map": map id }.
 const GIVERS: Dictionary[StringName, Dictionary] = {
+	&"npc_z0_instructor": {"name": "Instructor", "map": &"map_z0_m1"},
+	&"npc_z0_healer": {"name": "Healer", "map": &"map_z0_m2"},
+	&"npc_z0_gatherer": {"name": "Gatherer", "map": &"map_z0_m3"},
+	&"npc_z0_pathfinder": {"name": "Pathfinder", "map": &"map_z0_m4"},
+	&"npc_z0_apprentice": {"name": "Pathfinder's Apprentice", "map": &"map_z0_m4"},
+	&"npc_z0_herald": {"name": "Herald", "map": &"map_z0_m5"},
 	&"npc_tobin": {"name": "Farmer Tobin", "map": &"map_z1_m1"},
 	&"npc_wren": {"name": "Orchard Keeper Wren", "map": &"map_z1_m2"},
 	&"station_cauldron": {"name": "Brewing Cauldrons", "map": &"map_z1_town"},

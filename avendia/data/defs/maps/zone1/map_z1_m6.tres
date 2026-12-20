@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_m6"
+zone_id = &"zone_greenhollow_meadows"
+display_name = "Coppervein Gulch"
+scene_path = "res://maps/zone1/m6/map_z1_m6.tscn"
+recommended_level = 6
+level_range = "Lv. 6-8"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m4", &"map_z1_m8"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z1_beetle", "max_count": 9}])
+gather_node_ids = Array[StringName]([&"node_z1_copper"])
+gate_map_id = &"map_z1_m4"
+gate_kills = 25
+requires_visited_id = &"map_z1_m4"
+requires_quest_id = &""
+world_map_position = Vector2(0.55, 0.76)
+sort_index = 22
+boss_id = &""
+feature_ids = Array[StringName]([])
+npc_ids = Array[StringName]([])

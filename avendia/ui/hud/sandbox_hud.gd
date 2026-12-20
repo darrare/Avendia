@@ -36,9 +36,6 @@ func _progression_line() -> String:
 	var character: CharacterData = combat.character
 	var line: String = "Lv.%d  %s  Points %d/%d%s" % [character.level, character.get_active_loadout().display_name,
 		character.get_unspent_skill_points(), character.get_total_skill_points(), "  BOSS FIGHT" if _player.boss_fight_active else ""]
-	var bloodlust: float = combat.get_bloodlust_bonus()
-	if bloodlust > 0.0:
-		line += "  Bloodlust +%.1f%%" % (bloodlust * 100.0)
 	return line
 
 
@@ -57,11 +54,11 @@ func _process(_delta: float) -> void:
 		"State: %s   Vel: (%d, %d)" % [_state_machine.get_current_state_name(), roundi(_player.velocity.x), roundi(_player.velocity.y)],
 		"Floor: %s  One-way: %s  Air jumps: %d" % ["Y" if _player.is_on_floor() else "N", "Y" if _player.standing_on_one_way else "N", _player.air_jumps_remaining],
 		"STR %d  DEX %d  INT %d  WIS %d  VIT %d" % [s.strength, s.dexterity, s.intelligence, s.wisdom, s.vitality],
-		"Max HP %d   Base ATK %.0f" % [s.max_hp, s.base_attack],
-		"Phys x%.2f  Mag x%.2f  Armor %.1f%%  DR %.1f%%" % [s.physical_damage_mult, s.magical_damage_mult, s.armor * 100.0, s.damage_reduction * 100.0],
+		"Max HP %d   Base ATK %.0f   CDR %.1f%%" % [s.max_hp, s.base_attack, s.cooldown_reduction * 100.0],
+		"P.ATK %.0f  M.ATK %.0f  Armor %.1f%%  DR %.1f%%" % [s.physical_attack, s.magical_attack, s.armor * 100.0, s.damage_reduction * 100.0],
 		"Atk Spd +%.1f%%  Haste %.1f%%  Regen +%.1f%%" % [s.attack_speed * 100.0, s.haste * 100.0, s.resource_regen * 100.0],
 		"Crit %.1f%%  Crit Dmg %.0f%%%s" % [s.crit_chance * 100.0, s.crit_damage * 100.0, "  (OVERCRIT)" if _player.combat.debug_overcrit else ""],
-		"Gather: Yield +%.0f%%  Speed +%.0f%%  Rare +%.1f%%  Proc %.1f%%" % [s.gather_yield * 100.0, s.gather_speed * 100.0, s.rare_drop_chance * 100.0, s.bonus_gather_proc * 100.0],
+		"Gather: Yield +%.0f%%  Speed +%.0f%%  Rare +%.1f%%  Proc %.1f%%" % [s.gather_yield * 100.0, s.gather_speed * 100.0, s.drop_rate * 100.0, s.bonus_gather_proc * 100.0],
 		_power_line(s),
 		_progression_line(),
 	])

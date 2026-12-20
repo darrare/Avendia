@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PotionDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/PotionDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pot_forage_2"
+kind = &"BUFF"
+display_name = "Forager's Cordial II"
+rank = 2
+family = &"forage"
+vendor_price = 0
+duration_seconds = 900.0
+stat_bonuses = Dictionary[StringName, float]({
+&"GATHER_SPEED_PCT": 0.25
+})
+description = "Auto-Potion Belt buff, 15 min. Rank I and II of one family stack."

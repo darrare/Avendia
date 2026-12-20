@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_m11"
+zone_id = &"zone_greenhollow_meadows"
+display_name = "Sunbeam Treetops"
+scene_path = "res://maps/zone1/m11/map_z1_m11.tscn"
+recommended_level = 12
+level_range = "Lv. 12-14"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m9", &"map_z1_m13"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z1_sprite", "max_count": 4}, {"enemy_id": &"enemy_z1_stalker", "max_count": 5}])
+gather_node_ids = Array[StringName]([])
+gate_map_id = &""
+gate_kills = 0
+requires_visited_id = &"map_z1_m9"
+requires_quest_id = &""
+world_map_position = Vector2(0.82, 0.24)
+sort_index = 18
+boss_id = &"boss_z1_mini_canopy"
+feature_ids = Array[StringName]([])
+npc_ids = Array[StringName]([])

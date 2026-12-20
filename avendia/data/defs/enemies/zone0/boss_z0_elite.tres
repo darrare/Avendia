@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"boss_z0_elite"
+display_name = "Guardian of the Hollow"
+level_min = 4
+level_max = 4
+max_hp = 260
+atk = 75
+armor_pct = 0.0
+magic_res_pct = 0.0
+exp_reward = 40
+gold_min = 40
+gold_max = 60
+loot_table = Array[Dictionary]([{"item_id": &"pot_heal_t1", "chance": 1.0}, {"item_id": &"item_z1_greatsword", "chance": 1.0}, {"item_id": &"item_z1_staff", "chance": 1.0}])
+behaviors = Array[StringName]([&"DelayedSlam"])
+behavior_params = Dictionary[StringName, float]({
+&"slam_windup": 1.5
+})
+move_speed = 70.0
+is_boss = true
+boss_rarity_bonus = 25.0
+boss_rarity_bonus_per_tier = 0.0
+rarity_floor = &"UNCOMMON"
+augment_drops = Array[Dictionary]([])
+body_size = Vector2(220.0, 260.0)
+tint = Color(0.55, 0.6, 0.7, 1.0)
+shape_kind = &"stump"

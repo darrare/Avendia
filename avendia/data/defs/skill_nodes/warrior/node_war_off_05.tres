@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_off_05"
+display_name = "Battle Tempo"
+description = "+4% Attack Speed"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"root_war_basic"])
+graph_pos = Vector2(7.494, 5.93)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"ATTACK_SPEED": 0.04
+})
+max_rank = 1

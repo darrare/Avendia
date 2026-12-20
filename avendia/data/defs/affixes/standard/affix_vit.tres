@@ -1,11 +1,15 @@
 [gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_and2l"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_and2l")
+script = ExtResource("1_def")
 id = &"affix_vit"
 display_name = "Vitality"
 stat_key = &"VIT"
 tier1_min = 6.0
 tier1_max = 14.0
+zone_scaling_mode = &"LINEAR"
+allowed_slots = Array[StringName]([])
+rollable_on_gear = true
+is_exclusive = false

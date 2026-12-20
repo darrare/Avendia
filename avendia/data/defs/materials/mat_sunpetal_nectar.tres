@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mat_sunpetal_nectar"
+display_name = "Radiant Nectar"
+category = &"RARE_HERBS"
+zone_tier = 1
+tier = 1
+sort_order = 0
+description = "Rare Sunpetal drop (M2). Rank II potions and Bench Min Rarity upgrades."

@@ -1,7 +1,8 @@
 class_name SkillTreeNodeButton
 extends Button
-## One skill-tree node: name + rank, styled by allocation state. Modifier nodes are
-## rounded squares tinted by their skill; bridge passives are circles.
+## One Job Web node: name + rank, styled by allocation state and type. Root / Active skill nodes
+## are large rounded squares, Modifiers smaller rounded squares tinted by their skill, Milestone
+## keystones gold-rimmed squares and stat bridges circles.
 
 signal selected(node_id: StringName)
 signal learn_requested(node_id: StringName)
@@ -25,7 +26,7 @@ func setup(new_node_def: SkillNodeDef, new_tint: Color) -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 	focus_mode = Control.FOCUS_NONE
-	tooltip_text = "%s\n%s" % [node_def.display_name, node_def.description]
+	tooltip_text = "%s\n%s" % [node_def.display_name, node_def.description]  # the panel replaces it with the live tooltip
 	_name_label = _make_label(16, VERTICAL_ALIGNMENT_CENTER, Vector2(8.0, 6.0), SIZE - Vector2(16.0, 34.0))
 	_name_label.text = node_def.display_name
 	_rank_label = _make_label(18, VERTICAL_ALIGNMENT_BOTTOM, Vector2(8.0, 6.0), SIZE - Vector2(16.0, 14.0))
@@ -76,9 +77,18 @@ func _apply_style() -> void:
 			fill = Color(0.14, 0.15, 0.2)
 			border = Color(0.38, 0.4, 0.5)
 			text_alpha = 0.7
+	if node_def.is_milestone() and _state != State.MAXED and _state != State.PARTIAL:
+		border = Color(0.85, 0.7, 0.25) if _state == State.AVAILABLE else border
 	if _selected:
 		border = Color.WHITE
-	var radius: int = 16 if node_def.is_modifier() else roundi(SIZE.x * 0.5)
+	var radius: int = roundi(SIZE.x * 0.5)
+	match node_def.node_type:
+		SkillNodeDef.MODIFIER:
+			radius = 16
+		SkillNodeDef.ROOT_SKILL, SkillNodeDef.ACTIVE_SKILL:
+			radius = 30
+		SkillNodeDef.MILESTONE:
+			radius = 6
 	for style_name: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var box: StyleBoxFlat = StyleBoxFlat.new()
 		box.bg_color = fill.lightened(0.08) if style_name == "hover" else fill

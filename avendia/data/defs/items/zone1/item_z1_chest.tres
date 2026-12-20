@@ -1,18 +1,24 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_aj0db"]
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_aj0db")
+script = ExtResource("1_def")
 id = &"item_z1_chest"
 display_name = "Resin-Laced Brigandine"
 slot_type = &"slot_chest"
+zone_tier = 1
 base_stat_type = &"ARMOR"
 base_min = 18.0
 base_max = 26.0
+gem_sockets = 2
+acquisition_mode = &"BOTH"
+implicit_stats = Dictionary[StringName, float]({
+})
+description = ""
 craft_cost = Dictionary[StringName, int]({
 &"mat_herbal_resin": 5,
 &"mat_treated_plank": 6
 })
 craft_gold = 50
-masterwork_reagent_id = &"mat_treated_plank"
+masterwork_reagent_id = &"mat_copper_ore"

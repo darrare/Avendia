@@ -35,6 +35,6 @@ accept_unlock_flags = Array[StringName]([])
 reward_unlock_flags = Array[StringName]([])
 reward_skill_points = 0
 reward_belt_slot = false
-bonus_item_id = &"cat_verdant_essence"
+bonus_item_id = &"ess_z1_verdant"
 bonus_item_chance = 0.1
 coming_soon = false

@@ -1,10 +1,13 @@
 class_name ExperienceRules
 extends RefCounted
-## Minimal vertical-slice EXP model (Lv. 1-20). Pure functions on CharacterData so
+## Vertical-slice EXP model: hand-tuned for Lv. 1-20, then a +10% per level extrapolation. There
+## is NO hard level cap (Lv. 60 is the recommended Zone 1-4 level; Roster Slot 8 opens at Lv. 70).
+## Pure functions on CharacterData so
 ## live play (PlayerCombatState.add_experience) and the offline simulation share
 ## one curve. Zone 1 monster brackets mirror docs/CONTENT_ZONE1.md §4.
 
-const MAX_LEVEL: int = 20
+## Beyond the table each level costs this much more EXP than the previous one.
+const EXTRAPOLATION_GROWTH: float = 1.1
 
 ## Upper level of each Zone 1 monster bracket and that monster's Max HP:
 ## Slime 1-3 (45), Shroomling 4-6 (95), Stumpkin 7-10 (180), Sprite 11-14 (320),
@@ -21,7 +24,10 @@ const EXP_TABLE: Array[int] = [70, 150, 260, 330, 380, 440, 800, 900, 1000, 1300
 
 ## EXP needed to go from `level` to `level + 1`.
 static func exp_to_next(level: int) -> int:
-	return EXP_TABLE[clampi(level - 1, 0, EXP_TABLE.size() - 1)]
+	var index: int = maxi(level - 1, 0)
+	if index < EXP_TABLE.size():
+		return EXP_TABLE[index]
+	return roundi(float(EXP_TABLE[EXP_TABLE.size() - 1]) * pow(EXTRAPOLATION_GROWTH, float(index - EXP_TABLE.size() + 1)))
 
 
 ## Fallback EXP of one regular kill (debug training dummies only; Zone 1 monsters
@@ -39,16 +45,16 @@ static func reference_enemy_hp(level: int) -> float:
 
 
 ## Adds EXP (already multiplied by EXP Gain by the caller) and levels up as many
-## times as it pays for. Returns the levels gained. At MAX_LEVEL EXP stays at 0.
+## times as it pays for. Returns the levels gained.
 static func add_experience(character: CharacterData, amount: int) -> int:
-	if amount <= 0 or character.level >= MAX_LEVEL:
+	if amount <= 0:
 		return 0
 	character.experience += amount
 	var gained: int = 0
-	while character.level < MAX_LEVEL and character.experience >= exp_to_next(character.level):
+	while character.experience >= exp_to_next(character.level):
 		character.experience -= exp_to_next(character.level)
 		character.level += 1
 		gained += 1
-	if character.level >= MAX_LEVEL:
-		character.experience = 0
+	if gained > 0:
+		AccountManager.refresh_roster_slots()
 	return gained

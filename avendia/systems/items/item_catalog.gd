@@ -58,10 +58,45 @@ static func get_material(id: StringName) -> MaterialDef:
 	return _materials.get(id, null)
 
 
+## Every material in the fixed Material Storage order (Category -> Tier, docs/data_ids.md §1).
 static func get_all_materials() -> Array[MaterialDef]:
 	_ensure_loaded()
 	var result: Array[MaterialDef] = []
 	result.assign(_materials.values())
+	result.sort_custom(func(a: MaterialDef, b: MaterialDef) -> bool:
+		var category_a: int = MaterialDef.get_category_index(a.category)
+		var category_b: int = MaterialDef.get_category_index(b.category)
+		if category_a != category_b:
+			return category_a < category_b
+		if a.sort_order != b.sort_order:
+			return a.sort_order < b.sort_order
+		return String(a.id) < String(b.id))
+	return result
+
+
+static func get_materials_in_category(category: StringName) -> Array[MaterialDef]:
+	var result: Array[MaterialDef] = []
+	for material: MaterialDef in get_all_materials():
+		if material.category == category:
+			result.append(material)
+	return result
+
+
+## Gear templates that can be crafted at the Crafting Bench (CRAFT or BOTH).
+static func get_craftable_items() -> Array[ItemDef]:
+	var result: Array[ItemDef] = []
+	for item: ItemDef in get_all_items():
+		if item.is_craftable():
+			result.append(item)
+	return result
+
+
+## Gear templates mobs / bosses may drop (DROP or BOTH). Craft-only and quest-only never drop.
+static func get_droppable_items() -> Array[ItemDef]:
+	var result: Array[ItemDef] = []
+	for item: ItemDef in get_all_items():
+		if item.is_droppable():
+			result.append(item)
 	return result
 
 

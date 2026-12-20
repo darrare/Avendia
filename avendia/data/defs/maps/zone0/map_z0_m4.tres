@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z0_m4"
+zone_id = &"zone_tutorial"
+display_name = "Ascent Ridge"
+scene_path = "res://maps/zone0/m4/map_z0_m4.tscn"
+recommended_level = 2
+level_range = "Lv. 2-3"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z0_m3", &"map_z0_m5"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z0_crawler", "max_count": 8}])
+gather_node_ids = Array[StringName]([])
+gate_map_id = &""
+gate_kills = 0
+requires_visited_id = &"map_z0_m3"
+requires_quest_id = &"quest_z0_o3"
+world_map_position = Vector2(0.7, 0.5)
+sort_index = 4
+boss_id = &""
+feature_ids = Array[StringName]([])
+npc_ids = Array[StringName]([&"npc_z0_pathfinder", &"npc_z0_apprentice"])

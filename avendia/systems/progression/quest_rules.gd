@@ -5,23 +5,23 @@ extends RefCounted
 ## each character's Yellow QuestProgressStore. AccountManager wraps these with signals.
 
 ## Kills a character must make on a map before the NEXT map opens for it.
-## (Per-map thresholds live on the next MapDef as kills_to_unlock.)
+## (Per-map thresholds live on the gated MapDef as gate_map_id / gate_kills.)
 
 
 ## The store holding this quest's accept/progress state (Blue has none).
 static func get_store(def: QuestDef, account: AccountData, character: CharacterData) -> QuestProgressStore:
 	if def.quest_type == QuestDef.ORANGE or def.quest_type == QuestDef.TEAL:
-		return account.quests.orange
+		return account.quest_store
 	if def.quest_type == QuestDef.YELLOW and character != null:
-		return character.yellow
+		return character.quest_log.yellow
 	return null
 
 
 ## Where "heard about it" is recorded (Blue quests have no accept/progress store).
 static func get_discovery_store(def: QuestDef, account: AccountData, character: CharacterData) -> QuestProgressStore:
 	if def.quest_type == QuestDef.YELLOW:
-		return character.yellow if character != null else null
-	return account.quests.orange
+		return character.quest_log.yellow if character != null else null
+	return account.quest_store
 
 
 ## Shown in the Quest Log: accepted, finished or offered by an NPC the player has met.
@@ -49,13 +49,15 @@ static func get_current(def: QuestDef, index: int, account: AccountData, charact
 		QuestObjectiveDef.EQUIP_POTION:
 			if character != null:
 				for slot: PotionBeltSlot in character.potion_belt:
-					if slot.potion_id == objective.target_id and slot.count > 0:
+					if slot.get_counts().has(objective.target_id):
 						value = 1
+				if character.heal_slot_id == objective.target_id and character.heal_slot_count > 0:
+					value = 1
 		QuestObjectiveDef.TURN_IN_ITEM:
 			value = account.get_material_count(objective.target_id)
 		QuestObjectiveDef.KILL:
 			if def.quest_type == QuestDef.BLUE:
-				value = account.quests.get_banked_kills(objective.target_id)
+				value = account.active_quest_log.get_banked_kills(objective.target_id)
 			else:
 				value = _stored(def, index, account, character)
 		_:
@@ -154,7 +156,7 @@ static func apply_progress(defs: Array[QuestDef], store: QuestProgressStore, typ
 static func consume_costs(def: QuestDef, account: AccountData) -> void:
 	for objective: QuestObjectiveDef in def.objectives:
 		if def.quest_type == QuestDef.BLUE and objective.objective_type == QuestObjectiveDef.KILL:
-			account.quests.spend_banked_kills(objective.target_id, objective.target_count)
+			account.active_quest_log.spend_banked_kills(objective.target_id, objective.target_count)
 		elif objective.objective_type == QuestObjectiveDef.TURN_IN_ITEM and objective.consume_on_turn_in:
 			var cost: Dictionary[StringName, int] = {objective.target_id: objective.target_count}
 			account.consume_materials(cost)
@@ -182,8 +184,7 @@ static func grant_rewards(def: QuestDef, account: AccountData, character: Charac
 		if def.reward_skill_points > 0 and def.quest_type != QuestDef.TEAL:
 			character.bonus_skill_points += def.reward_skill_points
 			lines.append("+%d Skill Point" % def.reward_skill_points)
-		if def.reward_belt_slot and character.belt_slots_unlocked < CharacterData.BELT_SLOTS_MAX:
-			character.belt_slots_unlocked = CharacterData.BELT_SLOTS_MAX
+		if def.reward_belt_slot and PotionBeltRules.grant_third_slot(character):
 			lines.append("3rd Auto-Potion Belt slot")
 	return lines
 
@@ -212,18 +213,27 @@ static func describe_rewards(def: QuestDef) -> String:
 static func _give_stack(account: AccountData, item_id: StringName, amount: int) -> void:
 	if ItemCatalog.is_potion(item_id) and (PotionBeltRules.try_stock(item_id, amount) or account.bag.add_stack(item_id, amount)):
 		return
-	account.storage.add(item_id, amount)
+	if not account.material_storage.add(item_id, amount):
+		account.bank.add_stack(item_id, amount)
 
 
 ## Map access: the previous map must be cleared by THIS character.
 static func get_map_lock_reason(character: CharacterData, map: MapDef) -> String:
+	# Zone 0 is a one-time, account-wide tutorial: sealed for good once UNLOCK_ZONE_0_COMPLETE is set.
+	if map.zone_id == MapDef.ZONE_0 and AccountManager.has_flag(UnlockFlags.ZONE_0_COMPLETE):
+		return "The Trial Grounds are complete"
 	if map.requires_visited_id != &"" and not character.visited_maps.has(map.requires_visited_id):
 		var required: MapDef = MapCatalog.get_map(map.requires_visited_id)
 		return "Visit %s first" % (required.display_name if required != null else "the previous town")
-	if map.previous_map_id == &"" or map.kills_to_unlock <= 0:
+	# Zone 0 tutorial: each map opens only once the previous map's quest is turned in.
+	if map.requires_quest_id != &"":
+		var required_quest: QuestDef = QuestCatalog.get_quest(map.requires_quest_id)
+		if required_quest != null and not is_done(required_quest, AccountManager.data, character):
+			return "Finish \"%s\" first" % required_quest.title
+	if map.gate_map_id == &"" or map.gate_kills <= 0:
 		return ""
-	var have: int = character.map_kills.get(map.previous_map_id, 0)
-	if have >= map.kills_to_unlock:
+	var have: int = character.map_kill_counts.get(map.gate_map_id, 0)
+	if have >= map.gate_kills:
 		return ""
-	var previous: MapDef = MapCatalog.get_map(map.previous_map_id)
-	return "Defeat %d more monsters in %s (%d/%d)" % [map.kills_to_unlock - have, previous.display_name if previous != null else "the previous map", have, map.kills_to_unlock]
+	var gate: MapDef = MapCatalog.get_map(map.gate_map_id)
+	return "Defeat %d more monsters in %s (%d/%d)" % [map.gate_kills - have, gate.display_name if gate != null else "the previous map", have, map.gate_kills]

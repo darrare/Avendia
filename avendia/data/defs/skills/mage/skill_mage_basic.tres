@@ -1,22 +1,23 @@
 [gd_resource type="Resource" script_class="SkillDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_upmmg"]
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_upmmg")
+script = ExtResource("1_def")
 id = &"skill_mage_basic"
 display_name = "Arcane Bolt"
-description = "520x32 px homing-arc missile (curves ±80 px) for 95% INT Magical. Costs 1 Mana; falls back to a 50% staff tap below 1 Mana."
+description = "520x32 px homing-arc missile (curves +-80 px) for 95% ATK Magical. Costs 1 Mana; falls back to a 50% ATK staff tap below 1 Mana."
 is_basic = true
 resource_delta = -1.0
+cooldown = 0.0
 damage_coeff = 0.95
 damage_type = &"MAGICAL"
-hitbox_size = Vector2(520, 32)
-hitbox_offset = Vector2(40, -56)
+hitbox_size = Vector2(520.0, 32.0)
+hitbox_offset = Vector2(40.0, -56.0)
 lock_duration = 0.36
 strike_time = 0.1
 hud_glyph = "AB"
-hud_color = Color(0.65, 0.6, 1, 1)
+hud_color = Color(0.65, 0.6, 1.0, 1.0)
 params = Dictionary[StringName, float]({
 &"fallback_coeff": 0.5,
 &"fallback_height": 80.0,

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brew_pot_might_1"
+display_name = "Might Draught I"
+category = &"POTION"
+station = &"CAULDRON"
+inputs = Dictionary[StringName, int]({
+&"mat_sunpetal": 5,
+&"mat_heartwood_shard": 3
+})
+output_id = &"pot_might_1"
+output_count = 1
+gold_cost = 10
+base_seconds = 8.0
+mastery_level = 1
+base_exp = 2.0
+is_tutorial = true
+fixed_ratio = false
+liquid_color = Color(0.95, 0.55, 0.25, 1.0)
+required_tier = 1

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mod_cleave_wave"
+display_name = "Seismic Wave"
+description = "Expands the shockwave range by +60% (352x120 px) and hits enemies on platforms slightly above the Warrior."
+node_type = &"MODIFIER"
+job_tier = 1
+target_skill_id = &"skill_warrior_cleave"
+exclusive_group_id = &"grp_skill_warrior_cleave"
+prerequisites = Array[StringName]([&"node_war_cleave"])
+graph_pos = Vector2(7.769, 4.334)
+ability_tag_unlocks = Array[StringName]([&"SEISMIC_WAVE"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"range_pct": 0.6,
+&"width": 352.0,
+&"height": 120.0,
+&"platform_reach": 1.0
+})

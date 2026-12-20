@@ -11,6 +11,9 @@ const DEBUG_DAMAGE: float = 30.0
 const DEBUG_ATTACKER_RANGE: float = 600.0
 const KILL_PLANE_MARGIN: float = 300.0
 const DEFAULT_SPAWN: StringName = &"default"
+const LOOT_EXPLOSION_COINS: int = 8
+## Seconds the "quest complete" toast stays up before the Zone 0 -> town warp.
+const ZONE_0_WARP_DELAY: float = 2.5
 
 var current_map: ZoneMap
 var current_map_def: MapDef
@@ -83,8 +86,11 @@ func _ready() -> void:
 	AccountManager.unlocks_changed.connect(_on_unlocks_changed)
 	GameClock.offline_simulation_started.connect(_on_offline_started)
 	GameClock.offline_simulation_finished.connect(_on_offline_finished)
+	roster_panel.character_chosen.connect(_on_login_chosen)
 	_catch_up_cauldrons()
-	_apply_character(AccountManager.get_active_character(), false)
+	# Always start at the login screen: the player picks (or creates) a hero before the world appears.
+	_park_player()
+	roster_panel.open_login()
 
 
 # --- Maps ----------------------------------------------------------------------------
@@ -139,9 +145,11 @@ func teleport_to(map_id: StringName) -> String:
 	var def: MapDef = MapCatalog.get_map(map_id)
 	if character == null or def == null:
 		return "No character"
+	if not ResourceLoader.exists(def.scene_path):
+		return "%s is not built yet" % def.display_name
 	if not def.is_debug:
 		if not AccountManager.has_flag(UnlockFlags.WORLD_MAP):
-			return "The World Map is unlocked by \"Roots & Branches\""
+			return "The World Map unlocks when you finish the Trial Grounds"
 		var reason: String = QuestRules.get_map_lock_reason(character, def)
 		if reason != "":
 			return reason
@@ -176,6 +184,10 @@ func _connect_map(map: ZoneMap) -> void:
 		var dummy: TrainingDummy = node as TrainingDummy
 		if dummy != null and map.is_ancestor_of(dummy):
 			dummy.defeated.connect(_on_dummy_defeated)
+	for node: Node in get_tree().get_nodes_in_group(BossBase.GROUP):
+		var boss: BossBase = node as BossBase
+		if boss != null and map.is_ancestor_of(boss):
+			boss.defeated.connect(_on_boss_defeated)
 
 
 func _on_portal_travel(map_id: StringName, spawn_id: StringName) -> void:
@@ -268,26 +280,44 @@ func _apply_character(character: CharacterData, announce: bool) -> void:
 		_death_popup.visible = false
 		player.controls_locked = false
 	var has_character: bool = character != null
-	player.visible = has_character
-	player.process_mode = Node.PROCESS_MODE_INHERIT if has_character else Node.PROCESS_MODE_DISABLED
 	if not has_character:
+		_park_player()
 		roster_panel.open(true)
 		return
+	player.visible = true
+	player.process_mode = Node.PROCESS_MODE_INHERIT
 	roster_panel.end_first_run()
 	if player.character == character:
 		return
 	player.setup_character(character, ClassCatalog.get_class_def(character.class_id))
 	player.combat.experience_changed.connect(_on_experience_changed)
 	var target_map: StringName = character.map_id if MapCatalog.get_map(character.map_id) != null else MapCatalog.TOWN_ID
+	var target_def: MapDef = MapCatalog.get_map(target_map)
+	if target_def != null and target_def.zone_id == MapDef.ZONE_0 and AccountManager.has_flag(UnlockFlags.ZONE_0_COMPLETE):
+		target_map = MapCatalog.TOWN_ID  # Zone 0 is sealed account-wide once completed
 	if current_map == null or current_map_def.id != target_map:
 		travel_to(target_map, DEFAULT_SPAWN, false)
 	else:
+		# Already standing on the target map (e.g. a fresh hero after a wipe): travel_to() was
+		# skipped, so record the arrival here or the next map's "visit the previous map" gate fails.
+		AccountManager.on_map_entered(target_map)
 		var machine: PlayerStateMachine = player.get_node(^"StateMachine") as PlayerStateMachine
 		if machine.current_state != null and machine.get_current_state_name() != &"Climb":
 			machine.transition_to(&"Idle" if player.is_on_floor() else &"Fall")
 	if announce:
 		game_hud.show_toast("Now playing %s · %s Lv.%d" % [character.display_name, player.class_def.display_name, character.level])
 	_present_offline_report()
+
+
+## Hides and freezes the player while the login screen (or no character) is up.
+func _park_player() -> void:
+	player.visible = false
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Login screen: "Play" on the saved active hero (no active_character_changed fires for it).
+func _on_login_chosen() -> void:
+	_apply_character(AccountManager.get_active_character(), false)
 
 
 func _on_experience_changed(levels_gained: int) -> void:
@@ -309,8 +339,16 @@ func _on_quest_completed(def: QuestDef, reward_lines: Array[String]) -> void:
 	if not reward_lines.is_empty():
 		text += "\n" + " · ".join(reward_lines)
 	game_hud.show_toast(text, 3.2)
+	if def.reward_unlock_flags.has(UnlockFlags.ZONE_0_COMPLETE):
+		get_tree().create_timer(ZONE_0_WARP_DELAY).timeout.connect(_warp_to_town_after_zone_0)
 	if player.visible and current_map != null:
 		FloatingLabel.spawn(current_map, player.global_position + Vector2(0.0, -220.0), "QUEST COMPLETE!", _quest_color(def), 54)
+
+
+## One-time Zone 0 -> Greenhollow Village warp (the character keeps its level, gear and drops).
+func _warp_to_town_after_zone_0() -> void:
+	if player.character != null and not _dead:
+		travel_to(MapCatalog.TOWN_ID)
 
 
 func _quest_color(def: QuestDef) -> Color:
@@ -336,23 +374,56 @@ func _on_enemy_defeated(enemy: MeadowEnemy, kill_count: int, _spawner: EnemySpaw
 		return
 	var combat: PlayerCombatState = player.combat
 	var def: EnemyDef = enemy.def
-	var drops: Array[LootPayload] = LootTable.roll_enemy(def, kill_count, combat.modifiers.get_value(StatIds.LUCK), combat.stats.rare_drop_chance, combat.modifiers.get_value(StatIds.GOLD_FIND), -1.0, player.character.class_id)
+	var drops: Array[LootPayload] = LootGenerator.filter_drops(AccountManager.data, LootGenerator.roll_enemy(def, kill_count, LootContext.from_combat(combat, player.character.class_id)))
 	# Deferred: projectile kills arrive inside a physics callback, where Area2Ds can't be added.
 	GroundDrop.spawn_burst.call_deferred(current_map, enemy.global_position + Vector2(0.0, -def.body_size.y), drops)
 	var character: CharacterData = player.character
-	character.map_kills[current_map_def.id] = character.map_kills.get(current_map_def.id, 0) + kill_count
+	character.map_kill_counts[current_map_def.id] = character.map_kill_counts.get(current_map_def.id, 0) + kill_count
 	combat.add_experience(def.exp_reward * kill_count)
 	AccountManager.report_progress(QuestObjectiveDef.KILL, def.id, kill_count)
 
 
-## Training dummies (debug map) keep using the generic Zone 1 loot table.
+## Training dummies: Zone 0 dummies drop nothing (zone_0.md §3); the debug map's use the generic Zone 1 loot table.
 func _on_dummy_defeated(dummy: TrainingDummy) -> void:
 	if player.combat == null or current_map == null:
 		return
 	var combat: PlayerCombatState = player.combat
-	var drops: Array[LootPayload] = LootTable.roll_zone1(combat.modifiers.get_value(StatIds.LUCK), combat.stats.rare_drop_chance, combat.modifiers.get_value(StatIds.GOLD_FIND), LootTable.GEAR_CHANCE, player.character.class_id)
+	AccountManager.report_progress(QuestObjectiveDef.KILL, &"training_dummy", 1)
+	if current_map_def.zone_id == MapDef.ZONE_0:
+		return
+	var drops: Array[LootPayload] = LootGenerator.filter_drops(AccountManager.data, LootTable.roll_zone1(LootContext.from_combat(combat, player.character.class_id)))
 	GroundDrop.spawn_burst.call_deferred(current_map, dummy.global_position + Vector2(0.0, -90.0), drops)
 	combat.add_experience(ExperienceRules.kill_exp_for_level(player.character.level))
+
+
+## A boss fell: EXP, kill credit, quest credit and the loot explosion (gold coins, potions and gear
+## rolled with the boss's rarity bonus and floor; zone_0.md §5). Leaving the arena for town is the
+## owning quest's job (Zone 0: the Herald hand-in).
+func _on_boss_defeated(boss: BossBase) -> void:
+	if player.combat == null or current_map == null or boss.def == null:
+		return
+	var combat: PlayerCombatState = player.combat
+	var def: EnemyDef = boss.def
+	var context: LootContext = LootContext.from_combat(combat, player.character.class_id)
+	context.boss_tier = boss.tier
+	var drops: Array[LootPayload] = LootGenerator.roll_enemy(def, 1, context)
+	# Celebratory burst: split the gold into coins and add a spare potion stack.
+	var gold_total: int = 0
+	var kept: Array[LootPayload] = []
+	for payload: LootPayload in drops:
+		if payload.kind == LootPayload.Kind.GOLD:
+			gold_total += payload.amount
+		else:
+			kept.append(payload)
+	for i: int in LOOT_EXPLOSION_COINS:
+		kept.append(LootPayload.gold(maxi(1, floori(float(gold_total) / float(LOOT_EXPLOSION_COINS)))))
+	drops = LootGenerator.filter_drops(AccountManager.data, kept)
+	GroundDrop.spawn_burst.call_deferred(current_map, boss.global_position + Vector2(0.0, -def.body_size.y * 0.5), drops)
+	var character: CharacterData = player.character
+	character.map_kill_counts[current_map_def.id] = character.map_kill_counts.get(current_map_def.id, 0) + 1
+	combat.add_experience(def.exp_reward)
+	AccountManager.report_progress(QuestObjectiveDef.KILL, def.id, 1)
+	AccountManager.report_progress(QuestObjectiveDef.BOSS, def.id, 1)
 
 
 # --- Offline gains -----------------------------------------------------------------------
@@ -437,7 +508,7 @@ func _on_debug_action(action_id: StringName) -> void:
 			AccountManager.refresh_quests()
 			game_hud.show_toast("Level %d!" % player.character.level)
 		&"loot_burst":
-			GroundDrop.spawn_burst(current_map, player.global_position + Vector2(0.0, -80.0), LootTable.roll_debug_burst(combat.modifiers.get_value(StatIds.LUCK), combat.stats.rare_drop_chance, player.character.class_id))
+			GroundDrop.spawn_burst(current_map, player.global_position + Vector2(0.0, -80.0), LootTable.roll_debug_burst(LootContext.from_combat(combat, player.character.class_id)))
 		&"offline_skip":
 			GameClock.debug_grant_offline(7200)
 		&"boss_fight":
@@ -447,16 +518,16 @@ func _on_debug_action(action_id: StringName) -> void:
 			AccountManager.data.add_gold(1000)
 			AccountManager.account_changed.emit()
 		&"map_kills":
-			player.character.map_kills[current_map_def.id] = player.character.map_kills.get(current_map_def.id, 0) + 25
+			player.character.map_kill_counts[current_map_def.id] = player.character.map_kill_counts.get(current_map_def.id, 0) + 25
 			AccountManager.account_changed.emit()
 		&"unlock_all":
 			for flag: StringName in UnlockFlags.ALL:
-				AccountManager.data.quests.grant_flag(flag)
-			AccountManager.roster.slots_unlocked = maxi(AccountManager.roster.slots_unlocked, 2)
+				AccountManager.data.grant_flag(flag)
+			AccountManager.roster.unlocked_slots = maxi(AccountManager.roster.unlocked_slots, RosterData.MAX_SLOTS)
 			AccountManager.unlocks_changed.emit()
 		&"complete_objective":
 			for def: QuestDef in QuestCatalog.get_by_type(QuestDef.ORANGE):
-				if AccountManager.data.quests.orange.is_active(def.id):
+				if AccountManager.data.quest_store.is_active(def.id):
 					for objective: QuestObjectiveDef in def.objectives:
 						AccountManager.report_progress(objective.objective_type, objective.target_id, objective.target_count, true)
 					break
@@ -465,18 +536,20 @@ func _on_debug_action(action_id: StringName) -> void:
 func _on_menu_requested(menu_id: StringName) -> void:
 	match menu_id:
 		&"skills":
-			if _require(UnlockFlags.SKILL_TREE, "The Skill Tree unlocks after \"Into the Orchard\""):
+			if _require(UnlockFlags.SKILL_TREE, "The Skill Tree unlocks on Ascent Ridge (Pathfinder)"):
 				skill_tree.toggle()
 		&"bag", &"gear":
-			if _require(UnlockFlags.BAG, "Your Bag unlocks after \"Welcome to Greenhollow\""):
+			if _require(UnlockFlags.BAG, "Your Bag is not unlocked yet: keep following the tutorial quests"):
 				inventory.toggle(InventoryPanel.Tab.EQUIPMENT)
 		&"roster":
-			if _require(UnlockFlags.ROSTER_SLOT_2, "More roster slots unlock with \"Artisan's Touch\""):
+			if AccountManager.is_roster_unlocked():
 				roster_panel.toggle()
+			else:
+				game_hud.show_toast("Roster Slot 2 unlocks when any character reaches Lv. 10")
 		&"quests":
 			quest_log.toggle()
 		&"map":
-			if _require(UnlockFlags.WORLD_MAP, "The World Map unlocks after \"Roots & Branches\""):
+			if _require(UnlockFlags.WORLD_MAP, "The World Map unlocks when you finish the Trial Grounds"):
 				world_map.toggle()
 
 
@@ -532,12 +605,16 @@ func _on_player_defeated() -> void:
 	player.auto_controller.set_enabled(false)
 	player.interact_walker.cancel()
 	player.controls_locked = true
+	get_tree().call_group(BossBase.GROUP, &"reset_encounter")
 	var destination: MapDef = _get_respawn_map()
 	_death_popup.show_popup(destination.display_name if destination != null else "safety")
 
 
-## Greenhollow Village once the character may enter it, otherwise the first map.
+## Zone 0: the same map again (failing there is never punished); otherwise Greenhollow Village once
+## the character may enter it, else the first map.
 func _get_respawn_map() -> MapDef:
+	if current_map_def != null and current_map_def.zone_id == MapDef.ZONE_0:
+		return current_map_def
 	var town: MapDef = MapCatalog.get_map(MapCatalog.TOWN_ID)
 	if town != null and player.character != null and QuestRules.get_map_lock_reason(player.character, town) == "":
 		return town

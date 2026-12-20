@@ -2,16 +2,22 @@ class_name RosterPanel
 extends CanvasLayer
 ## Roster management: create characters (playable vertical-slice classes plus
 ## locked cards for upcoming launch archetypes), switch to or delete existing ones.
-## On a fresh account it opens in first-run mode and cannot be closed until the
-## first character exists.
+## At boot (and after a save wipe) it opens in login mode: an opaque character
+## select / create screen that cannot be closed until a hero has been chosen.
 
 signal open_changed(is_open: bool)
+## Login mode only: the player picked (or just created) the hero to play.
+signal character_chosen
 
 const RANDOM_NAMES: Array[String] = ["Aldric", "Lyra", "Brann", "Seren", "Talia", "Corwin", "Mira", "Edda", "Rowan", "Isolde", "Fenn", "Kael"]
 
 var selected_class: StringName = ClassCatalog.WARRIOR
+## Login screen: opaque backdrop, no Close button, the game stays parked until a hero is chosen.
+var login_mode: bool = false
+## Login screen on a fresh account (nothing to select yet).
 var first_run: bool = false
 
+var _backdrop: ColorRect
 var _title: Label
 var _slots_label: Label
 var _close_button: Button
@@ -41,24 +47,37 @@ func toggle() -> void:
 	set_open(not visible)
 
 
-## `as_first_run`: fresh account, the panel stays until a character is created.
+## `as_first_run`: fresh account, the login screen stays until a character is created.
 func open(as_first_run: bool = false) -> void:
 	first_run = as_first_run
+	login_mode = as_first_run
 	set_open(true)
+	_refresh()
 	if _name_edit.text.strip_edges() == "":
 		_name_edit.text = suggest_name()
 
 
-## A character became active some other way (save loaded): leave first-run mode.
+## Boot with an existing save: the login screen lists the saved heroes.
+func open_login() -> void:
+	login_mode = true
+	first_run = AccountManager.roster.is_empty()
+	set_open(true)
+	_refresh()
+	if _name_edit.text.strip_edges() == "":
+		_name_edit.text = suggest_name()
+
+
+## A character became active while the login screen was up: leave login mode.
 func end_first_run() -> void:
-	if not first_run:
+	if not login_mode:
 		return
+	login_mode = false
 	first_run = false
 	set_open(false)
 
 
 func set_open(open_panel: bool) -> void:
-	if not open_panel and first_run and AccountManager.roster.is_empty():
+	if not open_panel and login_mode:
 		return
 	if visible == open_panel:
 		_refresh()
@@ -73,7 +92,7 @@ func set_open(open_panel: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+	if visible and not login_mode and event.is_action_pressed(&"ui_cancel"):
 		set_open(false)
 		get_viewport().set_input_as_handled()
 
@@ -104,22 +123,36 @@ func create(class_id: StringName = &"", raw_name: String = "") -> CharacterData:
 	if reason != "":
 		_set_status(reason, false)
 		return null
-	var was_empty: bool = AccountManager.roster.is_empty()
 	var character: CharacterData = AccountManager.create_character(chosen_class, chosen_name)
 	if character == null:
 		_set_status("Could not create that character", false)
 		return null
 	_name_edit.text = suggest_name()
 	_set_status("Created %s the %s" % [character.display_name, ClassCatalog.get_class_def(character.class_id).display_name], true)
-	if was_empty:
-		first_run = false
-		set_open(false)
+	if login_mode:
+		# A hero created from the login screen is the one that gets played.
+		var index: int = AccountManager.roster.characters.find(character)
+		if index != AccountManager.roster.active_character_index:
+			AccountManager.switch_to(index)
+		if login_mode:
+			_finish_login()
 	return character
 
 
 func play(index: int) -> void:
-	if AccountManager.switch_to(index):
-		set_open(false)
+	# switch_to() refuses the already-active slot, which is exactly the one a login picks.
+	if AccountManager.switch_to(index) or (login_mode and index == AccountManager.roster.active_character_index):
+		if login_mode:
+			_finish_login()
+		else:
+			set_open(false)
+
+
+func _finish_login() -> void:
+	login_mode = false
+	first_run = false
+	set_open(false)
+	character_chosen.emit()
 
 
 ## Two-step from the UI (confirm); direct when called with confirmed = true.
@@ -158,15 +191,19 @@ func _refresh() -> void:
 	if not visible or _list == null:
 		return
 	var roster: RosterData = AccountManager.roster
-	_title.text = "Create Your First Hero" if roster.is_empty() else "Roster"
-	_slots_label.text = "%d / %d roster slots used · gear, gold and materials are shared by every character" % [roster.size(), roster.slots_unlocked]
-	_close_button.visible = not roster.is_empty()
+	_backdrop.color = Color(0.03, 0.04, 0.08, 1.0) if login_mode else Color(0.0, 0.0, 0.03, 0.7)
+	if login_mode:
+		_title.text = "Avendia: Trial of Heroes"
+	else:
+		_title.text = "Roster"
+	_slots_label.text = "%d / %d roster slots used · gear, gold and materials are shared by every character" % [roster.size(), roster.unlocked_slots]
+	_close_button.visible = not login_mode and not roster.is_empty()
 	for child: Node in _list.get_children():
 		child.queue_free()
 	if roster.is_empty():
-		_list.add_child(UiKit.label("No characters yet. Pick a class and a name.", 20, Color(0.7, 0.75, 0.88)))
+		_list.add_child(UiKit.label("No heroes yet. Pick a class and a name to begin your trial.", 20, Color(0.7, 0.75, 0.88)))
 	for i: int in roster.size():
-		_list.add_child(_character_row(i, roster.get_character(i), i == roster.active_index))
+		_list.add_child(_character_row(i, roster.get_character(i), i == roster.active_character_index))
 	for class_id: StringName in _class_buttons:
 		var button: Button = _class_buttons[class_id]
 		button.disabled = not ClassCatalog.is_playable(class_id)
@@ -193,7 +230,7 @@ func _character_row(index: int, character: CharacterData, active: bool) -> Contr
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(info)
 	var play_button: Button = UiKit.button("Play", 110.0)
-	play_button.disabled = active
+	play_button.disabled = active and not login_mode
 	play_button.pressed.connect(play.bind(index))
 	row.add_child(play_button)
 	var delete_button: Button = UiKit.button("Confirm?" if _confirm_delete_index == index else "Delete", 120.0)
@@ -218,10 +255,9 @@ func _card_style(class_id: StringName, selected: bool) -> StyleBoxFlat:
 # --- Layout ------------------------------------------------------------------------
 
 func _build_layout() -> void:
-	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(0.0, 0.0, 0.03, 0.7)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	_backdrop = ColorRect.new()
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 140.0

@@ -1,17 +1,20 @@
 [gd_resource type="Resource" script_class="SkillNodeDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_wh358"]
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_wh358")
+script = ExtResource("1_def")
 id = &"mod_blink_blast"
 display_name = "Warp Detonation"
-description = "Mana cost 22; destination explosion expands to 220x220 px for 215% INT Magical."
+description = "Increases Mana cost to 22 and expands the destination blast to 220x220 px for 215% ATK Magical."
 node_type = &"MODIFIER"
+job_tier = 1
 target_skill_id = &"skill_mage_blink"
 exclusive_group_id = &"grp_skill_mage_blink"
-ui_grid_pos = Vector2i(5, 0)
+prerequisites = Array[StringName]([&"node_mag_blink"])
+graph_pos = Vector2(9.18, 8.95)
 ability_tag_unlocks = Array[StringName]([&"WARP_DETONATION"])
+max_rank = 1
 params = Dictionary[StringName, float]({
 &"resource_delta": -22.0,
 &"explosion_size": 220.0,

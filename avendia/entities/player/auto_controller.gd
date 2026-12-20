@@ -65,6 +65,12 @@ func set_enabled(value: bool) -> void:
 	if value and not AccountManager.has_flag(UnlockFlags.AUTO_MODE):
 		AccountManager.notify_blocked("Auto Mode unlocks when you accept \"Harmony with Nature\" from Keeper Wren")
 		return
+	if value and focus != AutoWorkflow.FOCUS_COMBAT:
+		# Auto Mode is always auto-combat; gathering is started by clicking a node.
+		focus = AutoWorkflow.FOCUS_COMBAT
+		_player.character.last_activity_focus = AutoWorkflow.FOCUS_COMBAT
+		_reload_workflow()
+		focus_changed.emit(focus)
 	enabled = value
 	_player.character.auto_enabled = value
 	_apply_mode()
@@ -86,7 +92,7 @@ func record_activity(new_focus: StringName, node_id: StringName = &"") -> void:
 		changed = true
 	if focus != new_focus:
 		focus = new_focus
-		_player.character.auto_focus = new_focus
+		_player.character.last_activity_focus = new_focus
 		_reload_workflow()
 	if changed:
 		focus_changed.emit(focus)
@@ -255,7 +261,7 @@ func _on_character_changed() -> void:
 	# Auto Mode always starts off after a login or character switch.
 	enabled = false
 	character.auto_enabled = false
-	focus = character.auto_focus
+	focus = character.last_activity_focus
 	_sticky_target = null
 	_sticky_node = null
 	_ignored.clear()

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_charge"
+display_name = "Vanguard Rush"
+description = "Unlocks Vanguard Rush for the hotbar. 360 px horizontal dash (96 px tall). Passes through enemies, stops at solid walls, crosses small platform gaps. 145% ATK Physical to every enemy passed + 20% Damage Reduction for 1.5s. +15 Rage."
+node_type = &"ACTIVE_SKILL"
+job_tier = 1
+unlocks_skill_id = &"skill_warrior_charge"
+prerequisites = Array[StringName]([&"root_war_basic"])
+graph_pos = Vector2(7.881, 8.2)
+max_rank = 1

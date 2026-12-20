@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_off_06"
+display_name = "Titan's Grip"
+description = "+6 STR"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"root_war_basic"])
+graph_pos = Vector2(8.094, 6.97)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"STR": 6.0
+})
+max_rank = 1

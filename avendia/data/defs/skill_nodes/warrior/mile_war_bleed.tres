@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mile_war_bleed"
+display_name = "Crimson Carnage"
+description = "Direct skill hits deal 25% less upfront damage, but apply a stacking Bleed dealing 100% of the hit's post-Crit damage over 8.0s."
+node_type = &"MILESTONE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_tempo_07", &"node_war_surv_07", &"node_war_surv_05", &"node_war_surv_06"])
+graph_pos = Vector2(12.644, 10.95)
+ability_tag_unlocks = Array[StringName]([&"CRIMSON_CARNAGE"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"upfront_penalty": -0.25,
+&"bleed_pct": 1.0,
+&"bleed_duration": 8.0
+})

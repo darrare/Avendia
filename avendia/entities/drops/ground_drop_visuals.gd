@@ -7,6 +7,7 @@ var _bob_time: float = 0.0
 var _shape: Polygon2D
 var _landed: bool = false
 var _base_y: float = 0.0
+var _label: Label
 
 
 ## Pickup flight: `progress` 0..1 shrinks and fades the drop on its way to the player.
@@ -45,6 +46,7 @@ func setup(label_text: String, color: Color, kind: LootPayload.Kind, rarity: Str
 	_shape.add_child(outline)
 	if kind != LootPayload.Kind.GOLD:
 		var label: Label = Label.new()
+		_label = label
 		label.text = label_text
 		label.add_theme_font_size_override(&"font_size", 22)
 		label.add_theme_color_override(&"font_color", color)
@@ -55,6 +57,12 @@ func setup(label_text: String, color: Color, kind: LootPayload.Kind, rarity: Str
 		label.position = Vector2(-160, -72)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
+
+
+## Refreshes the name label (a consolidated stack shrinks / grows as it is picked up or merged).
+func set_label_text(label_text: String) -> void:
+	if _label != null:
+		_label.text = label_text
 
 
 func play_land() -> void:

@@ -20,6 +20,18 @@ static func get_short_name(item: ItemInstance) -> String:
 	return initials.substr(0, 3).to_upper()
 
 
+## Acquisition tag shown on every item: Craft / Drop / Both (Quest for milestone rewards).
+static func get_acquisition_tag(def: ItemDef) -> String:
+	match def.acquisition_mode:
+		ItemDef.ACQ_CRAFT:
+			return "Craft"
+		ItemDef.ACQ_DROP:
+			return "Drop"
+		ItemDef.ACQ_QUEST:
+			return "Quest"
+	return "Both"
+
+
 static func color_hex(color: Color) -> String:
 	return color.to_html(false)
 
@@ -73,7 +85,7 @@ static func describe_item(item: ItemInstance, account: AccountData) -> String:
 	if def.required_archetype != &"":
 		var class_def: ClassJobDef = ClassCatalog.get_class_def(def.required_archetype)
 		archetype = class_def.display_name if class_def != null else String(def.required_archetype)
-	lines.append("[color=#aab3cc]%s %s  ·  %s  ·  Zone %d[/color]" % [String(item.rarity).capitalize(), EquipmentSlots.get_display_name(def.slot_type), archetype, def.zone_tier])
+	lines.append("[color=#aab3cc]%s %s  ·  %s  ·  Zone %d  ·  %s[/color]" % [String(item.rarity).capitalize(), EquipmentSlots.get_display_name(def.slot_type), archetype, SalvageRules.get_zone_tier(item), get_acquisition_tag(def)])
 	lines.append("")
 	var base_line: String = "[font_size=24]%s[/font_size]  [color=#aab3cc](%s percentile)[/color]" % [format_base(def, item.get_base_value()), ordinal(roundi(item.base_percentile * 100.0))]
 	lines.append(base_line)
@@ -95,7 +107,10 @@ static func describe_item(item: ItemInstance, account: AccountData) -> String:
 			lines.append("[color=#ff9a30]◆ %s[/color]" % legendary.display_name)
 			lines.append("[color=#ffc890]%s[/color]" % legendary.description)
 	if def.gem_sockets > 0:
-		lines.append("[color=#aab3cc]Gem sockets: %d (gems arrive later)[/color]" % def.gem_sockets)
+		var gems: PackedStringArray = PackedStringArray()
+		for gem_id: StringName in item.socketed_gems:
+			gems.append(ItemCatalog.get_stack_name(gem_id))
+		lines.append("[color=#aab3cc]Gem sockets: %d / %d%s[/color]" % [item.socket_count, def.gem_sockets, "  (%s)" % ", ".join(gems) if not gems.is_empty() else ""])
 	lines.append("")
 	lines.append("[color=#aab3cc]Salvage: %s[/color]" % format_materials(SalvageRules.get_refund(account, item)))
 	return "\n".join(lines)

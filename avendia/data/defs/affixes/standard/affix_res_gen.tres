@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_f347o"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_f347o")
+script = ExtResource("1_def")
 id = &"affix_res_gen"
 display_name = "Resource Gen"
 stat_key = &"RESOURCE_GEN"
@@ -11,3 +11,5 @@ tier1_min = 0.06
 tier1_max = 0.14
 zone_scaling_mode = &"TEMPO"
 allowed_slots = Array[StringName]([&"slot_helmet", &"slot_chest", &"slot_offhand", &"slot_ring", &"slot_amulet"])
+rollable_on_gear = true
+is_exclusive = false

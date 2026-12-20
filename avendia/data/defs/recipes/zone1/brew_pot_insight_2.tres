@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brew_pot_insight_2"
+display_name = "Insight Tonic II"
+category = &"POTION"
+station = &"CAULDRON"
+inputs = Dictionary[StringName, int]({
+&"mat_dewcap_spore": 2,
+&"mat_pollen_dust": 4
+})
+output_id = &"pot_insight_2"
+output_count = 1
+gold_cost = 40
+base_seconds = 12.0
+mastery_level = 7
+base_exp = 5.0
+is_tutorial = false
+fixed_ratio = false
+liquid_color = Color(0.8, 0.5, 1.0, 1.0)
+required_tier = 1

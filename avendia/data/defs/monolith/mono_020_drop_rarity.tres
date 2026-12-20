@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MonolithRewardDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MonolithRewardDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mono_020_drop_rarity"
+display_name = "+8 Drop Rarity"
+points_required = 20
+stat_key = &"DROP_RARITY"
+value = 8.0
+description = "Unlocks at 20 Monolith Points: +8 Drop Rarity (account-wide)."

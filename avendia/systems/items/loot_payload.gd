@@ -49,30 +49,34 @@ func get_color() -> Color:
 			return ItemInstance.get_rarity_color(item.rarity)
 		Kind.STACK:
 			var material: MaterialDef = ItemCatalog.get_material(stack_id)
-			if material != null and material.is_catalyst:
+			if material != null and material.is_never_refunded():
 				return Color(0.45, 1.0, 0.6)
 			return Color(0.6, 0.85, 1.0) if ItemCatalog.is_potion(stack_id) else Color(0.9, 0.85, 0.7)
 	return Color(1.0, 0.85, 0.25)
 
 
-## True if collect() would succeed right now (gold always can).
+## True if collect() would take at least part of the payload right now (gold always can).
 func can_collect(account: AccountData) -> bool:
 	match kind:
 		Kind.GEAR:
 			return account.bag.get_free_slots() > 0
 		Kind.STACK:
-			return PotionBeltRules.can_stock(stack_id) or account.bag.can_add_stack(stack_id)
+			return PotionBeltRules.can_stock(stack_id) or account.bag.get_stack_room(stack_id, amount) > 0
 	return true
 
 
-## Moves the payload into the account. Returns false if the bag has no room.
+## Moves the payload into the account. Gear and gold are all-or-nothing; a stack takes
+## min(amount, room) (partial pickup) and keeps the remainder in `amount`. Returns true once
+## nothing is left on the ground.
 func collect(account: AccountData) -> bool:
 	match kind:
 		Kind.GEAR:
 			return account.bag.add_item(item)
 		Kind.STACK:
 			if PotionBeltRules.try_stock(stack_id, amount):
+				amount = 0
 				return true
-			return account.bag.add_stack(stack_id, amount)
+			amount -= account.bag.add_stack_partial(stack_id, amount)
+			return amount <= 0
 	account.add_gold(amount)
 	return true

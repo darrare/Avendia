@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z0_m2"
+zone_id = &"zone_tutorial"
+display_name = "Slime Paddock"
+scene_path = "res://maps/zone0/m2/map_z0_m2.tscn"
+recommended_level = 1
+level_range = "Lv. 1"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z0_m1", &"map_z0_m3"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z0_slime", "max_count": 6}])
+gather_node_ids = Array[StringName]([])
+gate_map_id = &""
+gate_kills = 0
+requires_visited_id = &"map_z0_m1"
+requires_quest_id = &"quest_z0_o1"
+world_map_position = Vector2(0.3, 0.5)
+sort_index = 2
+boss_id = &""
+feature_ids = Array[StringName]([])
+npc_ids = Array[StringName]([&"npc_z0_healer"])

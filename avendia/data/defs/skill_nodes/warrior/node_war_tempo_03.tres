@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_tempo_03"
+display_name = "Wide Arcs"
+description = "+5% AoE Radius"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_off_09", &"node_war_off_10"])
+graph_pos = Vector2(2.644, 5.87)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"AOE_RADIUS": 0.05
+})
+max_rank = 1

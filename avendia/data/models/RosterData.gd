@@ -6,19 +6,42 @@ extends RefCounted
 
 signal changed
 
-## Fresh accounts start with 1 slot unlocked; every additional slot is unlocked
-## through progression/quests (e.g. quest_z1_o5 unlocks slot 2).
-const MAX_SLOTS: int = 4
+## Fresh accounts start with 1 slot unlocked; one more unlocks (account-wide) each time ANY
+## character first reaches Lv. 10/20/.../70 (docs/GameplayFeatures/roster_and_idle.md).
+const MAX_SLOTS: int = 8
 const DEFAULT_SLOTS_UNLOCKED: int = 1
+const SLOT_LEVEL_MILESTONES: Array[int] = [10, 20, 30, 40, 50, 60, 70]
 const NAME_MIN: int = 2
 const NAME_MAX: int = 16
 
 var characters: Array[CharacterData] = []
 ## -1 = no character yet (fresh account).
-var active_index: int = -1
-var slots_unlocked: int = DEFAULT_SLOTS_UNLOCKED
+var active_character_index: int = -1
+var unlocked_slots: int = DEFAULT_SLOTS_UNLOCKED
 ## Monotonic counter for unique character ids (never reused after deletes).
 var next_character_number: int = 1
+
+
+## Slots earned by a character level: 1 starter + 1 per milestone reached.
+static func slots_for_level(level: int) -> int:
+	var slots: int = DEFAULT_SLOTS_UNLOCKED
+	for milestone: int in SLOT_LEVEL_MILESTONES:
+		if level >= milestone:
+			slots += 1
+	return mini(slots, MAX_SLOTS)
+
+
+## Raises unlocked_slots to what the highest-level character has earned (never lowers it).
+## Returns true if a new slot opened.
+func sync_unlocked_slots() -> bool:
+	var best: int = DEFAULT_SLOTS_UNLOCKED
+	for character: CharacterData in characters:
+		best = maxi(best, slots_for_level(character.level))
+	if best <= unlocked_slots:
+		return false
+	unlocked_slots = best
+	changed.emit()
+	return true
 
 
 func size() -> int:
@@ -30,7 +53,7 @@ func is_empty() -> bool:
 
 
 func get_active() -> CharacterData:
-	return characters[active_index] if active_index >= 0 and active_index < characters.size() else null
+	return characters[active_character_index] if active_character_index >= 0 and active_character_index < characters.size() else null
 
 
 func get_character(index: int) -> CharacterData:
@@ -46,8 +69,8 @@ func find_index(character_id: String) -> int:
 
 ## "" when a new character can be made, else the reason.
 func can_create() -> String:
-	if characters.size() >= slots_unlocked:
-		return "All %d roster slots are in use" % slots_unlocked
+	if characters.size() >= unlocked_slots:
+		return "All %d roster slots are in use" % unlocked_slots
 	return ""
 
 
@@ -74,16 +97,16 @@ func create_character(class_id: StringName, raw_name: String) -> CharacterData:
 	var character: CharacterData = CharacterData.create_new("char_%03d" % next_character_number, raw_name.strip_edges(), class_def)
 	next_character_number += 1
 	characters.append(character)
-	if active_index < 0:
-		active_index = 0
+	if active_character_index < 0:
+		active_character_index = 0
 	changed.emit()
 	return character
 
 
 func set_active(index: int) -> bool:
-	if index < 0 or index >= characters.size() or index == active_index:
+	if index < 0 or index >= characters.size() or index == active_character_index:
 		return false
-	active_index = index
+	active_character_index = index
 	changed.emit()
 	return true
 
@@ -101,8 +124,10 @@ func delete_character(index: int, account: AccountData) -> String:
 	for stack_id: StringName in character.bag.stacks:
 		new_stacks[stack_id] = true
 	for slot: PotionBeltSlot in character.potion_belt:
-		if slot.potion_id != &"" and slot.count > 0:
-			new_stacks[slot.potion_id] = true
+		for belt_id: StringName in slot.get_counts():
+			new_stacks[belt_id] = true
+	if character.heal_slot_id != &"" and character.heal_slot_count > 0:
+		new_stacks[character.heal_slot_id] = true
 	for stack_id: StringName in new_stacks:
 		if account.bank.get_stack_count(stack_id) <= 0:
 			needed += 1
@@ -115,12 +140,15 @@ func delete_character(index: int, account: AccountData) -> String:
 	for stack_id: StringName in character.bag.stacks:
 		account.bank.add_stack(stack_id, character.bag.stacks[stack_id])
 	for slot: PotionBeltSlot in character.potion_belt:
-		if slot.potion_id != &"" and slot.count > 0:
-			account.bank.add_stack(slot.potion_id, slot.count)
+		var belt_counts: Dictionary[StringName, int] = slot.get_counts()
+		for belt_id: StringName in belt_counts:
+			account.bank.add_stack(belt_id, belt_counts[belt_id])
+	if character.heal_slot_id != &"" and character.heal_slot_count > 0:
+		account.bank.add_stack(character.heal_slot_id, character.heal_slot_count)
 	account.bank_gold += character.gold
 	characters.remove_at(index)
-	if active_index >= characters.size() or index < active_index:
-		active_index = maxi(0, active_index - 1)
+	if active_character_index >= characters.size() or index < active_character_index:
+		active_character_index = maxi(0, active_character_index - 1)
 	changed.emit()
 	return ""
 
@@ -131,8 +159,8 @@ func to_dict() -> Dictionary:
 		saved.append(character.to_dict())
 	return {
 		"characters": saved,
-		"active_index": active_index,
-		"slots_unlocked": slots_unlocked,
+		"active_character_index": active_character_index,
+		"unlocked_slots": unlocked_slots,
 		"next_character_number": next_character_number,
 	}
 
@@ -145,8 +173,9 @@ static func from_dict(data: Dictionary) -> RosterData:
 			var character: CharacterData = CharacterData.from_dict(entry_dict)
 			if ClassCatalog.is_playable(character.class_id):
 				roster.characters.append(character)
-	roster.slots_unlocked = clampi(SerializationUtil.get_int(data, "slots_unlocked", DEFAULT_SLOTS_UNLOCKED), DEFAULT_SLOTS_UNLOCKED, MAX_SLOTS)
-	roster.slots_unlocked = maxi(roster.slots_unlocked, roster.characters.size())
+	roster.unlocked_slots = clampi(SerializationUtil.get_int(data, "unlocked_slots", DEFAULT_SLOTS_UNLOCKED), DEFAULT_SLOTS_UNLOCKED, MAX_SLOTS)
+	roster.unlocked_slots = maxi(roster.unlocked_slots, roster.characters.size())
+	roster.sync_unlocked_slots()
 	roster.next_character_number = maxi(SerializationUtil.get_int(data, "next_character_number", 1), roster.characters.size() + 1)
-	roster.active_index = -1 if roster.characters.is_empty() else clampi(SerializationUtil.get_int(data, "active_index", 0), 0, roster.characters.size() - 1)
+	roster.active_character_index = -1 if roster.characters.is_empty() else clampi(SerializationUtil.get_int(data, "active_character_index", 0), 0, roster.characters.size() - 1)
 	return roster

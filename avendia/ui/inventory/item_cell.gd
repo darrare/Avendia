@@ -11,6 +11,7 @@ var key: String = ""
 var _style: StyleBoxFlat
 var _border_color: Color = Color(0.3, 0.33, 0.45)
 var _selected: bool = false
+var _highlighted: bool = false
 
 
 func _init() -> void:
@@ -59,7 +60,7 @@ func set_stack(stack_id: StringName, count: int) -> void:
 	text = "%s\nx%d" % [ItemCatalog.get_stack_name(stack_id), count]
 	var color: Color = Color(0.6, 0.85, 1.0) if ItemCatalog.is_potion(stack_id) else Color(0.92, 0.88, 0.75)
 	var mat_def: MaterialDef = ItemCatalog.get_material(stack_id)
-	if mat_def != null and mat_def.is_catalyst:
+	if mat_def != null and mat_def.is_never_refunded():
 		color = Color(0.45, 1.0, 0.6)
 	add_theme_color_override(&"font_color", color)
 	_border_color = color.darkened(0.3)
@@ -90,6 +91,26 @@ func set_selected(selected: bool) -> void:
 	_apply_style()
 
 
+## Slot-match highlight: a cyan border marks every cell that fits the selected slot / item.
+func set_highlighted(highlighted: bool) -> void:
+	_highlighted = highlighted
+	_apply_style()
+
+
+## Marks a locked slot (Sort, Salvage and bulk actions skip it). Call after set_item / set_stack.
+func set_locked(locked: bool) -> void:
+	if locked:
+		text = "[LOCK]\n" + text
+		tooltip_text = "Locked: Sort and Salvage skip this slot"
+	else:
+		tooltip_text = ""
+
+
 func _apply_style() -> void:
-	_style.border_color = Color(1.0, 0.92, 0.55) if _selected else _border_color
-	_style.set_border_width_all(4 if _selected else 2)
+	if _selected:
+		_style.border_color = Color(1.0, 0.92, 0.55)
+	elif _highlighted:
+		_style.border_color = Color(0.3, 0.95, 1.0)
+	else:
+		_style.border_color = _border_color
+	_style.set_border_width_all(4 if _selected else (4 if _highlighted else 2))

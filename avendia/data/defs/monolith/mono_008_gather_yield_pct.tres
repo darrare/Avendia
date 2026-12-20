@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MonolithRewardDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MonolithRewardDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mono_008_gather_yield_pct"
+display_name = "+4% Gather Yield"
+points_required = 8
+stat_key = &"GATHER_YIELD_PCT"
+value = 0.04
+description = "Unlocks at 8 Monolith Points: +4% Gather Yield (account-wide)."

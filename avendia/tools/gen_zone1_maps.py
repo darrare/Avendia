@@ -1,5 +1,6 @@
-"""Generates the graybox Zone 1 map scenes (Phase 5A, vertical layouts in Milestone B):
-res://maps/zone1/<town|m1..m5>/map_z1_<..>.tscn
+"""Generates the graybox map scenes (vertical layouts):
+res://maps/zone1/<town|m1..m5>/map_z1_<..>.tscn   (Zone 1, Phase 5 expands this to M1-M15)
+res://maps/zone0/<m1..m5>/map_z0_<..>.tscn        (Zone 0 Trial Grounds, Phase 4)
 
 Usage: python tools/gen_zone1_maps.py
 
@@ -27,6 +28,8 @@ EXT = [
     ("PackedScene", "res://entities/world/town_station.tscn", "5_station"),
     ("Script", "res://entities/enemies/enemy_spawner.gd", "6_spawner"),
     ("PackedScene", "res://entities/world/quest_npc.tscn", "7_npc"),
+    ("PackedScene", "res://entities/enemies/training_dummy/training_dummy.tscn", "8_dummy"),
+    ("PackedScene", "res://entities/bosses/boss_base.tscn", "9_boss"),
 ]
 
 
@@ -163,7 +166,8 @@ def Y(n):
 
 
 NODE_NAMES = {"node_z1_sunpetal": "Sunpetal Patch", "node_z1_orchard": "Orchard Pine Tree", "node_z1_dewcap": "Glowing Toadstool",
-              "node_z1_copper": "Mossy Copper Vein"}
+              "node_z1_copper": "Mossy Copper Vein", "node_z0_herb": "Meadow Sunpetal", "node_z0_tree": "Sapling Pine",
+              "node_z0_ore": "Surface Copper Seam"}
 
 
 def circle(cx, cy, r, n=28):
@@ -312,6 +316,57 @@ MAPS = {
     ),
 }
 
+# --------------------------------------------------------------- Zone 0: Trial Grounds (zone_0.md §1)
+# Linear, one-time: M1 Courtyard (dummy) -> M2 Slime Paddock -> M3 Quiet Clearing (gathering) -> M4 Ascent Ridge
+# (entrance far BELOW the exit) -> M5 Guardian's Hollow (elite mini-boss). Dummies: (name, x, tier). Bosses: (name, x, tier, boss_id, left, right).
+Z0 = dict(zone="zone0", dummies=[], bosses=[], dormant=[], stations=[], nodes=[], spawners=[], npcs=[], ladders=[])
+MAPS.update({
+    "z0m1": dict(Z0, id="map_z0_m1", name="Training Courtyard", dir="m1", sky=(0.74, 0.88, 0.98), far=(0.7, 0.86, 0.66), near=(0.58, 0.78, 0.5), landmark=[],
+        platforms=[("P1West", 300, 1400, 1, False), ("P2Mid", 1000, 2100, 2, False), ("P1East", 1800, 3000, 1, False)],
+        ladders=[("LadderToP2", 1700, 2, 0)], spawners=[], nodes=[],
+        dummies=[("DummyGround", 2500, 0), ("DummyLedge", 1500, 2)],
+        npcs=[("Instructor", 700, 0, "npc_z0_instructor", "Instructor", (0.8, 0.6, 0.35))],
+        portals=[("ToPaddock", 3720, "map_z0_m2", "from_west", "from_east", "To Slime Paddock")],
+        signs=[("Move", 700, Y(0) - 360, "Arrows: move · Alt/Space: jump (twice = double jump) · Down + Jump: drop through", 26, (1, 0.95, 0.6)),
+               ("Attack", 2500, Y(0) - 360, "Hit the dummy with your Basic Skill (Shift)", 28, (1, 0.95, 0.6))],
+        start_x=420),
+    "z0m2": dict(Z0, id="map_z0_m2", name="Slime Paddock", dir="m2", sky=(0.66, 0.86, 0.92), far=(0.52, 0.78, 0.55), near=(0.42, 0.68, 0.42), landmark=[],
+        platforms=[("P1West", 300, 1300, 1, False), ("P1East", 2200, 3300, 1, False), ("P2Mid", 1100, 2400, 2, False)],
+        ladders=[("LadderToP2", 1800, 2, 0)],
+        spawners=[("enemy_z0_slime", 1500, 0, 700, 3), ("enemy_z0_slime", 800, 1, 350, 1), ("enemy_z0_slime", 2700, 1, 400, 1), ("enemy_z0_slime", 1750, 2, 450, 1)],
+        nodes=[], npcs=[("Healer", 600, 0, "npc_z0_healer", "Healer", (0.55, 0.8, 0.6))],
+        portals=[("ToCourtyard", 120, "map_z0_m1", "from_east", "from_west", "To Training Courtyard"), ("ToClearing", 3720, "map_z0_m3", "from_west", "from_east", "To Quiet Clearing")],
+        signs=[("Gate", 3500, Y(0) - 330, "The Clearing opens after 10 slimes", 26, (1, 0.9, 0.6))], start_x=420),
+    "z0m3": dict(Z0, id="map_z0_m3", name="Quiet Clearing", dir="m3", sky=(0.76, 0.9, 0.88), far=(0.6, 0.82, 0.6), near=(0.48, 0.72, 0.48), landmark=[],
+        platforms=[("P1West", 200, 1200, 1, True), ("P1East", 2400, 3500, 1, True)],
+        ladders=[],
+        spawners=[],
+        nodes=[("HerbGround", 1500, 0, "node_z0_herb"), ("TreeGround", 2000, 0, "node_z0_tree"), ("OreGround", 2500, 0, "node_z0_ore"),
+               ("HerbLedge", 700, 1, "node_z0_herb"), ("OreLedge", 2900, 1, "node_z0_ore")],
+        npcs=[("Gatherer", 600, 0, "npc_z0_gatherer", "Gatherer", (0.5, 0.7, 0.4))],
+        portals=[("ToPaddock", 120, "map_z0_m2", "from_east", "from_west", "To Slime Paddock"), ("ToRidge", 3720, "map_z0_m4", "from_west", "from_east", "To Ascent Ridge")],
+        signs=[("Hint", 2000, Y(0) - 360, "Click a node (or press E beside it) to harvest · Bag (I) > Deposit All", 26, (1, 0.95, 0.6))], start_x=420),
+    "z0m4": dict(Z0, id="map_z0_m4", name="Ascent Ridge", dir="m4", sky=(0.62, 0.74, 0.86), far=(0.44, 0.6, 0.5), near=(0.34, 0.5, 0.4), landmark=[],
+        platforms=[("P1", 300, 1400, 1, False), ("P2", 1100, 2300, 2, False), ("P3", 1900, 3000, 3, False), ("P4", 2500, 3700, 4, False), ("P5", 1400, 2900, 5, False),
+                   ("P6", 300, 1800, 6, False), ("P7", 1300, 2500, 7, False), ("P8", 2000, 3200, 8, False), ("P9Exit", 2900, 3750, 9, False)],
+        ladders=[("LadderToP2", 1250, 2, 0)],
+        spawners=[("enemy_z0_crawler", 800, 1, 300, 1), ("enemy_z0_crawler", 1700, 2, 400, 1), ("enemy_z0_crawler", 2450, 3, 400, 1), ("enemy_z0_crawler", 3100, 4, 400, 1),
+                  ("enemy_z0_crawler", 2150, 5, 500, 1), ("enemy_z0_crawler", 1000, 6, 500, 1), ("enemy_z0_crawler", 1900, 7, 400, 1), ("enemy_z0_crawler", 2600, 8, 400, 1)],
+        nodes=[], npcs=[("Pathfinder", 520, 0, "npc_z0_pathfinder", "Pathfinder", (0.45, 0.55, 0.8)),
+              ("Apprentice", 3300, 9, "npc_z0_apprentice", "Pathfinder's Apprentice", (0.55, 0.7, 0.9))],
+        # Entrance (far below) at the west ground; the exit portal sits on the highest ledge.
+        portals=[("ToClearing", 120, "map_z0_m3", "from_east", "from_west", "To Quiet Clearing"),
+                 ("ToHollow", 3600, "map_z0_m5", "from_west", "from_east", "To Guardian's Hollow", 9)],
+        signs=[("Climb", 1800, Y(0) - 360, "Climb to the exit portal at the very top", 28, (1, 0.95, 0.6))], start_x=420),
+    "z0m5": dict(Z0, id="map_z0_m5", name="Guardian's Hollow", dir="m5", sky=(0.5, 0.52, 0.62), far=(0.34, 0.4, 0.44), near=(0.26, 0.32, 0.34), landmark=[],
+        platforms=[("P1West", 700, 1300, 1, False), ("P1Mid", 1900, 2500, 1, False)],
+        ladders=[], spawners=[],
+        bosses=[("Guardian", 1600, 0, "boss_z0_elite", 900, 2300)],
+        npcs=[("Herald", 520, 0, "npc_z0_herald", "Herald", (0.85, 0.8, 0.4))],
+        portals=[("ToRidge", 120, "map_z0_m4", "from_east", "from_west", "To Ascent Ridge")],
+        signs=[("Slam", 3000, Y(0) - 520, "The slam takes 1.5 s: jump over it", 28, (1, 0.7, 0.6))], start_x=420),
+})
+
 
 def build(key, m):
     s = Scene(m["id"], {"map_id": f'&"{m["id"]}"', "map_bounds": f"Rect2i(0, {CEIL_Y}, {W}, {H - CEIL_Y})"})
@@ -350,12 +405,18 @@ def build(key, m):
         if giver:
             props["giver_id"] = f'&"{giver}"'
         s.node(name, None, "Stations", props, instance="5_station")
+    s.node("Dummies", "Node2D", ".")
+    for name, x, n in m.get("dummies", []):
+        s.node(name, None, "Dummies", {"position": v(x, Y(n)), "max_health": "150", "respawn_delay": "2.0"}, instance="8_dummy")
+    s.node("Bosses", "Node2D", ".")
+    for name, x, n, boss_id, left, right in m.get("bosses", []):
+        s.node(name, None, "Bosses", {"position": v(x, Y(n)), "boss_id": f'&"{boss_id}"', "arena_left_x": f"{left:g}", "arena_right_x": f"{right:g}", "engage_range": "650.0"}, instance="9_boss")
     s.node("Npcs", "Node2D", ".")
     for name, x, n, nid, disp, col in m["npcs"]:
         s.node(name, None, "Npcs", {"position": v(x, Y(n)), "npc_id": f'&"{nid}"', "display_name": f'"{disp}"', "body_color": color(*col)}, instance="7_npc")
     s.node("Portals", "Node2D", ".")
-    for name, x, target, spawn, pid, disp in m["portals"]:
-        s.node(name, None, "Portals", {"position": v(x, GROUND_Y), "target_map_id": f'&"{target}"', "target_spawn_id": f'&"{spawn}"', "portal_id": f'&"{pid}"', "display_name": f'"{disp}"'}, instance="4_portal")
+    for name, x, target, spawn, pid, disp, *rest in m["portals"]:
+        s.node(name, None, "Portals", {"position": v(x, Y(rest[0]) if rest else GROUND_Y), "target_map_id": f'&"{target}"', "target_spawn_id": f'&"{spawn}"', "portal_id": f'&"{pid}"', "display_name": f'"{disp}"'}, instance="4_portal")
     s.node("Signs", "Node2D", ".")
     for name, x, y, text, size, col in m["signs"]:
         s.sign("Signs", name, x, y, text, size, col)
@@ -363,7 +424,7 @@ def build(key, m):
     s.node("default", "Marker2D", "Spawns", {"position": v(m["start_x"], Y(m.get("start_tier", 0)) - 2)})
     s.node("from_west", "Marker2D", "Spawns", {"position": v(330, GROUND_Y - 2)})
     s.node("from_east", "Marker2D", "Spawns", {"position": v(3510, GROUND_Y - 2)})
-    out = REPO / "maps" / "zone1" / m["dir"] / f'{m["id"]}.tscn'
+    out = REPO / "maps" / m.get("zone", "zone1") / m["dir"] / f'{m["id"]}.tscn'
     s.write(out)
     return out
 

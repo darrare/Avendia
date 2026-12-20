@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mile_war_momentum"
+display_name = "Relentless Momentum"
+description = "Every 3rd Heavy Slash triggers an instant shockwave (150% ATK Physical) and reduces Vanguard Rush's cooldown by 2.5s, but you no longer generate Rage from taking damage."
+node_type = &"MILESTONE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_tempo_07", &"node_war_surv_07", &"node_war_tempo_08", &"node_war_surv_08"])
+graph_pos = Vector2(0.0, 10.95)
+ability_tag_unlocks = Array[StringName]([&"RELENTLESS_MOMENTUM"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"every_n_swings": 3.0,
+&"shockwave_coeff": 1.5,
+&"rush_cooldown_cut": 2.5,
+&"no_rage_on_damage_taken": 1.0
+})

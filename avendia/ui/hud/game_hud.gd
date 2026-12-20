@@ -12,7 +12,7 @@ const TOP_BAR_LABELS: Array[String] = ["BAG", "SKILLS", "GEAR", "MAP", "QUESTS",
 const TOP_BAR_MENU_IDS: Array[StringName] = [&"bag", &"skills", &"gear", &"map", &"quests", &"roster", &""]
 const TOP_BAR_MESSAGES: Array[String] = ["", "", "", "", "", "", "Options menu: coming soon"]
 ## Orange-quest unlock flag guarding each top-bar icon (&"" = always shown).
-const TOP_BAR_FLAGS: Array[StringName] = [UnlockFlags.BAG, UnlockFlags.SKILL_TREE, UnlockFlags.BAG, UnlockFlags.WORLD_MAP, &"", UnlockFlags.ROSTER_SLOT_2, &""]
+const TOP_BAR_FLAGS: Array[StringName] = [UnlockFlags.BAG, UnlockFlags.SKILL_TREE, UnlockFlags.BAG, UnlockFlags.WORLD_MAP, &"", &"", &""]
 const ICON_SIZE: Vector2 = Vector2(96.0, 96.0)
 
 var _player: Player
@@ -193,7 +193,7 @@ func _process(_delta: float) -> void:
 	if combat.shield > 0.0:
 		buff_lines.append("Aegis Shield  %d" % floori(combat.shield))
 	buff_label.text = "\n".join(buff_lines)
-	_belt_view.update_view(_player.character)
+	_belt_view.update_view(_player.character, combat)
 	_heal_button.visible = _belt_view.visible and combat.has_heal_potion()
 	if _heal_button.visible:
 		_heal_button.text = "Heal (H) x%d" % combat.get_heal_potion_count()
@@ -212,19 +212,32 @@ func _rebuild_skill_bar() -> void:
 	var class_def: ClassJobDef = _player.class_def
 	if not _player.combat.progression_changed.is_connected(_rebuild_skill_bar):
 		_player.combat.progression_changed.connect(_rebuild_skill_bar)
+	if not _player.combat.stats_changed.is_connected(_refresh_skill_tooltips):
+		_player.combat.stats_changed.connect(_refresh_skill_tooltips)
 	if not _player.combat.experience_changed.is_connected(_on_experience_changed):
 		_player.combat.experience_changed.connect(_on_experience_changed)
 	name_label.text = "%s  ·  %s  Lv.%d" % [_player.character.display_name, class_def.display_name, _player.character.level]
 	_set_bar_color(resource_bar, class_def.resource_color)
 	for slot: int in SkillController.SLOT_COUNT:
 		var skill: SkillDef = _skills.get_skill(slot)
-		if skill == null or not AccountManager.is_skill_slot_unlocked(slot):
-			continue
 		var view: SkillSlotView = SkillSlotView.new()
 		view.slot = slot
-		view.setup(skill, _key_hint(SkillController.SLOT_ACTIONS[slot]), class_def.resource_color, _skills.get_resource_delta(slot))
+		if skill == null:
+			view.setup_empty(_key_hint(SkillController.SLOT_ACTIONS[slot]))
+		else:
+			view.setup(skill, _key_hint(SkillController.SLOT_ACTIONS[slot]), class_def.resource_color, _skills.get_resource_delta(slot), SkillTooltip.build(skill, _player.combat))
 		skill_bar.add_child(view)
 		_slot_views.append(view)
+
+
+## Keeps the live min / max damage in every hotbar tooltip current (gear, buffs, stat points).
+func _refresh_skill_tooltips() -> void:
+	if _player == null or _player.combat == null:
+		return
+	for view: SkillSlotView in _slot_views:
+		var skill: SkillDef = _skills.get_skill(view.slot)
+		if skill != null:
+			view.tooltip_text = SkillTooltip.build(skill, _player.combat)
 
 
 func _build_exp_bar() -> void:
@@ -245,11 +258,6 @@ func _build_exp_bar() -> void:
 
 func _update_exp_bar() -> void:
 	var character: CharacterData = _player.character
-	if character.level >= ExperienceRules.MAX_LEVEL:
-		_exp_bar.max_value = 1.0
-		_exp_bar.value = 1.0
-		_exp_text.text = "EXP  MAX LEVEL"
-		return
 	var needed: int = ExperienceRules.exp_to_next(character.level)
 	_exp_bar.max_value = float(needed)
 	_exp_bar.value = float(character.experience)
@@ -258,7 +266,7 @@ func _update_exp_bar() -> void:
 
 func _on_experience_changed(levels_gained: int) -> void:
 	if levels_gained > 0:
-		show_toast("Level Up!  Lv.%d  (+%d Skill Point%s, K: Skill Tree)" % [_player.character.level, levels_gained, "" if levels_gained == 1 else "s"])
+		show_toast("Level Up!  Lv.%d  (+%d Skill Point%s, +%d Stat Points, K: Skill Tree)" % [_player.character.level, levels_gained, "" if levels_gained == 1 else "s", levels_gained * CombatCalculator.CORE_POINTS_PER_LEVEL])
 
 
 func _on_touch_controls_shown(is_shown: bool) -> void:

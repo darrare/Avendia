@@ -40,8 +40,8 @@ func refresh(account: AccountData, selected_key: String) -> void:
 	for child: Node in _sections.get_children():
 		child.queue_free()
 	var total: int = 0
-	for material_id: StringName in account.storage.counts:
-		total += account.storage.counts[material_id]
+	for material_id: StringName in account.material_storage.counts:
+		total += account.material_storage.counts[material_id]
 	_total_label.text = "Unlimited, account-wide stacks · %d materials stored · Crafting pulls from here first" % total
 	for category: StringName in MaterialDef.CATEGORIES:
 		_sections.add_child(UiKit.label(MaterialDef.get_category_name(category), 22, Color(0.8, 0.9, 1.0)))
@@ -60,7 +60,7 @@ func refresh(account: AccountData, selected_key: String) -> void:
 			var cell: ItemCell = ItemCell.new()
 			cell.custom_minimum_size = Vector2(150.0, 96.0)
 			cell.key = InventorySelection.make_key(InventorySelection.Kind.STORAGE, String(mat_def.id))
-			var count: int = account.storage.get_count(mat_def.id)
+			var count: int = account.material_storage.get_count(mat_def.id)
 			if count > 0:
 				cell.set_stack(mat_def.id, count)
 			else:

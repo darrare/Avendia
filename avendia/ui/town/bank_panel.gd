@@ -1,8 +1,10 @@
 class_name BankPanel
 extends CanvasLayer
 ## Account Bank (Banker Odell, Greenhollow Village). Left: the active character's bag.
-## Right: the shared 96-slot bank. Click an item or stack to move it across. Gold moves
-## with the Deposit / Withdraw buttons. Materials stay in the account-bound Material Storage.
+## Right: the shared 96-slot bank (unlimited stack size). Both sides mirror each other: Sort
+## button, per-slot Lock (right-click / double-click toggles; Sort skips locked slots) and gold
+## (character wallet vs `bank_gold`). Click an item or stack to move it across; materials
+## stay in the account-bound Material Storage.
 
 signal open_changed(is_open: bool)
 signal materials_requested
@@ -76,16 +78,34 @@ func _fill(box: Container, bag: ItemBag, from_bag: bool) -> void:
 	for item: ItemInstance in bag.gear:
 		var cell: ItemCell = _new_cell()
 		cell.set_item(item)
+		cell.set_locked(bag.is_item_locked(item))
 		cell.pressed.connect(_on_item_pressed.bind(item.uuid, from_bag))
+		cell.activated.connect(_toggle_item_lock.bind(bag, item))
 		box.add_child(cell)
-	var ids: Array[StringName] = []
-	ids.assign(bag.stacks.keys())
-	ids.sort()
-	for stack_id: StringName in ids:
+	# Stacks render in the container's own order so a cell's position is its lock index.
+	for stack_id: StringName in bag.stacks:
 		var cell: ItemCell = _new_cell()
 		cell.set_stack(stack_id, bag.get_stack_count(stack_id))
+		cell.set_locked(bag.is_stack_locked(stack_id))
 		cell.pressed.connect(_on_stack_pressed.bind(stack_id, from_bag))
+		cell.activated.connect(_toggle_stack_lock.bind(bag, stack_id))
 		box.add_child(cell)
+
+
+func _toggle_item_lock(bag: ItemBag, item: ItemInstance) -> void:
+	_status.text = "Slot locked" if bag.toggle_item_lock(item) else "Slot unlocked"
+	_refresh()
+
+
+func _toggle_stack_lock(bag: ItemBag, stack_id: StringName) -> void:
+	_status.text = "Slot locked" if bag.toggle_stack_lock(stack_id) else "Slot unlocked"
+	_refresh()
+
+
+func _on_sort(bag: ItemBag) -> void:
+	bag.sort_unlocked()
+	_status.text = "Sorted (locked slots untouched)"
+	_refresh()
 
 
 func _new_cell() -> ItemCell:
@@ -156,8 +176,8 @@ func _build_layout() -> void:
 	root.add_child(columns)
 	_bag_label = UiKit.label("", 22, Color(0.85, 0.9, 1.0))
 	_bank_label = UiKit.label("", 22, Color(1.0, 0.9, 0.6))
-	_bag_box = _add_column(columns, _bag_label)
-	_bank_box = _add_column(columns, _bank_label)
+	_bag_box = _add_column(columns, _bag_label, false)
+	_bank_box = _add_column(columns, _bank_label, true)
 	_gold_label = UiKit.label("", 22, Color(1.0, 0.85, 0.25))
 	root.add_child(_gold_label)
 	var gold_row: HBoxContainer = HBoxContainer.new()
@@ -173,15 +193,27 @@ func _build_layout() -> void:
 		var withdraw: Button = UiKit.button("Withdraw\n%s" % text, 140.0)
 		withdraw.pressed.connect(_on_gold.bind(false, amount))
 		gold_row.add_child(withdraw)
-	_status = UiKit.label("Click an item to move it between your bag and the bank.", 20, Color(0.55, 1.0, 0.6))
+	_status = UiKit.label("Click an item to move it between your bag and the bank · right-click / double-click locks a slot.", 20, Color(0.55, 1.0, 0.6))
 	root.add_child(_status)
 
 
-func _add_column(parent: Container, header_label: Label) -> HFlowContainer:
+func _add_column(parent: Container, header_label: Label, is_bank: bool) -> HFlowContainer:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(column)
-	column.add_child(header_label)
+	var header_row: HBoxContainer = HBoxContainer.new()
+	header_row.add_theme_constant_override(&"separation", 10)
+	header_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_child(header_label)
+	var sort: Button = UiKit.button("Sort", 100.0)
+	sort.pressed.connect(func() -> void:
+		var character: CharacterData = _character()
+		if is_bank:
+			_on_sort(AccountManager.data.bank)
+		elif character != null:
+			_on_sort(character.bag))
+	header_row.add_child(sort)
+	column.add_child(header_row)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

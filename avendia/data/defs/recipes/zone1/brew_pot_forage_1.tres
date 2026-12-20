@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brew_pot_forage_1"
+display_name = "Forager's Cordial I"
+category = &"POTION"
+station = &"CAULDRON"
+inputs = Dictionary[StringName, int]({
+&"mat_orchard_log": 5,
+&"mat_slime_gel": 3
+})
+output_id = &"pot_forage_1"
+output_count = 1
+gold_cost = 10
+base_seconds = 8.0
+mastery_level = 2
+base_exp = 2.0
+is_tutorial = false
+fixed_ratio = false
+liquid_color = Color(0.65, 0.85, 0.35, 1.0)
+required_tier = 1

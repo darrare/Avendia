@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cat_mon_z1_amber_t3"
+display_name = "Greater Amber Catalyst"
+category = &"MONSTER_CATALYSTS"
+zone_tier = 1
+tier = 3
+sort_order = 22
+description = "Tier III catalyst: guarantees 1 Amber family affix and +8% Rarity Upgrade Chance. Never refunded."
+catalyst_tier = 3
+stat_family = &"amber"
+target_affix_ids = Array[StringName]([&"affix_dex", &"affix_crit_chance", &"affix_crit_dmg"])
+catalyst_power_mult = 1.6
+catalyst_floor = 0.65
+rarity_bonus = 0.08

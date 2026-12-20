@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mile_mag_cadence"
+display_name = "Spellweaver's Cadence"
+description = "Alternating spells (never casting the same skill twice in a row) reduces the next spell's Mana cost by 25% and grants +15% Cast Speed, but casting the same skill consecutively increases its Mana cost by +35%."
+node_type = &"MILESTONE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_mag_tempo_07", &"node_mag_surv_07", &"node_mag_surv_05", &"node_mag_surv_06"])
+graph_pos = Vector2(12.644, 10.95)
+ability_tag_unlocks = Array[StringName]([&"SPELLWEAVERS_CADENCE"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"alternate_cost_cut": 0.25,
+&"alternate_cast_speed": 0.15,
+&"repeat_cost_increase": 0.35
+})

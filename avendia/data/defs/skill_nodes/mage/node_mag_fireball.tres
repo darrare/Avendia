@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_mag_fireball"
+display_name = "Meteorite Orb"
+description = "Unlocks Meteorite Orb for the hotbar. 480 px projectile that explodes into a 180x180 px blast on impact for 220% ATK Magical, hitting across stacked thin platforms."
+node_type = &"ACTIVE_SKILL"
+job_tier = 1
+unlocks_skill_id = &"skill_mage_fireball"
+prerequisites = Array[StringName]([&"root_mag_basic"])
+graph_pos = Vector2(6.322, 5.5)
+max_rank = 1

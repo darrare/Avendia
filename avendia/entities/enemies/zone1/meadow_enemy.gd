@@ -27,6 +27,8 @@ var _contact_timer: float = 0.0
 var _knockback: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
+## Flash Freeze: frozen solid (no movement, no contact damage).
+var _freeze_timer: float = 0.0
 var _turn_timer: float = 0.0
 var _number_stack: DamageNumberStack = DamageNumberStack.new()
 
@@ -71,6 +73,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_contact_timer = maxf(0.0, _contact_timer - delta)
 	_slow_timer = maxf(0.0, _slow_timer - delta)
+	_freeze_timer = maxf(0.0, _freeze_timer - delta)
 	if _slow_timer <= 0.0:
 		_slow_factor = 1.0
 	velocity.y = minf(velocity.y + GRAVITY * delta, 2000.0)
@@ -78,11 +81,13 @@ func _physics_process(delta: float) -> void:
 	var walk: float = _decide_direction(player, delta)
 	_knockback = move_toward(_knockback, 0.0, KNOCKBACK_DECAY * delta)
 	velocity.x = walk * def.move_speed * _slow_factor + _knockback
+	if _freeze_timer > 0.0:
+		velocity.x = 0.0
 	move_and_slide()
 	global_position.x = clampf(global_position.x, patrol_min_x, patrol_max_x)
 	if walk != 0.0:
 		visuals.set_facing(walk)
-	if player != null:
+	if player != null and _freeze_timer <= 0.0:
 		_try_contact_damage(player)
 
 
@@ -93,8 +98,27 @@ func _find_player() -> Player:
 	return player
 
 
-## Patrol back and forth; chase a player on (about) the same tier.
+## Mirror Flicker: the nearest arcane decoy within its taunt radius, else null.
+func _find_decoy() -> ArcaneDecoy:
+	var best: ArcaneDecoy = null
+	var best_distance: float = INF
+	for node: Node in get_tree().get_nodes_in_group(ArcaneDecoy.GROUP):
+		var decoy: ArcaneDecoy = node as ArcaneDecoy
+		if decoy == null:
+			continue
+		var distance: float = decoy.global_position.distance_to(global_position)
+		if distance <= decoy.taunt_radius and distance < best_distance:
+			best_distance = distance
+			best = decoy
+	return best
+
+
+## Patrol back and forth; chase a decoy (taunt) or a player on (about) the same tier.
 func _decide_direction(player: Player, delta: float) -> float:
+	var decoy: ArcaneDecoy = _find_decoy()
+	if decoy != null:
+		var decoy_dx: float = decoy.global_position.x - global_position.x
+		return 0.0 if absf(decoy_dx) < def.body_size.x * 0.4 else signf(decoy_dx)
 	if player != null:
 		var dx: float = player.global_position.x - global_position.x
 		var dy: float = player.global_position.y - global_position.y
@@ -129,6 +153,9 @@ func _on_hit_received(hit: HitData) -> void:
 	if not _alive:
 		return
 	if not hit.is_damaging:
+		if hit.pull_distance > 0.0:  # Vortex Blade / Impaling Charge: horizontal pull
+			var step: float = minf(hit.pull_distance, absf(hit.pull_to.x - global_position.x))
+			global_position.x = clampf(global_position.x + signf(hit.pull_to.x - global_position.x) * step, patrol_min_x, patrol_max_x)
 		visuals.play_hit(hit.knockback_direction, false)
 		return
 	hit.amount = CombatCalculator.compute_incoming_damage(hit.raw_amount, 0.0, 0.0)
@@ -138,6 +165,9 @@ func _on_hit_received(hit: HitData) -> void:
 		_slow_factor = clampf(1.0 - hit.slow_percent, 0.1, 1.0)
 		_slow_timer = hit.slow_duration
 		visuals.play_chill(hit.slow_duration)
+	if hit.freeze_duration > 0.0:
+		_freeze_timer = hit.freeze_duration
+		visuals.play_chill(hit.freeze_duration)
 	if hit.knockback != 0.0:
 		_knockback = hit.knockback_direction * KNOCKBACK_SPEED * clampf(absf(hit.knockback), 0.3, 2.0)
 	_number_stack.spawn(get_parent(), number_anchor.global_position, hit)

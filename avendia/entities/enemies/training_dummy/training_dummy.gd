@@ -49,8 +49,8 @@ func _on_hit_received(hit: HitData) -> void:
 	var mitigation: float = magic_resist if hit.damage_type == StatIds.MAGICAL else armor
 	hit.amount = CombatCalculator.compute_incoming_damage(hit.raw_amount, mitigation, damage_reduction)
 	current_health = maxi(0, current_health - hit.amount)
-	if hit.slow_duration > 0.0:
-		visuals.play_chill(hit.slow_duration)
+	if hit.freeze_duration > 0.0 or hit.slow_duration > 0.0:
+		visuals.play_chill(maxf(hit.freeze_duration, hit.slow_duration))
 	_spawn_number(hit)
 	_set_health_ratio(float(current_health) / float(max_health))
 	visuals.play_hit(_get_reaction_direction(hit), hit.is_crit())

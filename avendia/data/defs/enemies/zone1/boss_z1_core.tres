@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"boss_z1_core"
+display_name = "Sylvanus, Corrupted Grove Guardian"
+level_min = 19
+level_max = 19
+max_hp = 11500
+atk = 78
+armor_pct = 0.2
+magic_res_pct = 0.2
+exp_reward = 1200
+gold_min = 900
+gold_max = 1200
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_greatsword", "chance": 0.5}, {"item_id": &"item_z1_staff", "chance": 0.5}, {"item_id": &"item_z1_chest", "chance": 0.5}, {"item_id": &"item_z1_amulet", "chance": 0.5}, {"item_id": &"item_z1_ring", "chance": 0.5}, {"item_id": &"ess_z1_verdant", "chance": 1.0}])
+behaviors = Array[StringName]([&"DelayedSlam"])
+behavior_params = Dictionary[StringName, float]({
+&"overgrowth_duration": 5.0,
+&"exposed_hp_ratio": 0.3,
+&"exposed_damage_bonus": 0.25
+})
+move_speed = 70.0
+is_boss = true
+boss_rarity_bonus = 100.0
+boss_rarity_bonus_per_tier = 15.0
+rarity_floor = &"RARE"
+augment_drops = Array[Dictionary]([{"augment_id": &"aug_z1_boss_sylvanus_1", "base_rate": 0.1}, {"augment_id": &"aug_z1_boss_sylvanus_2", "base_rate": 0.01}, {"augment_id": &"aug_z1_boss_sylvanus_3", "base_rate": 0.001}])
+body_size = Vector2(320.0, 380.0)
+tint = Color(0.25, 0.5, 0.25, 1.0)
+shape_kind = &"stump"

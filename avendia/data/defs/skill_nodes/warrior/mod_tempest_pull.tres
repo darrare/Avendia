@@ -1,17 +1,20 @@
 [gd_resource type="Resource" script_class="SkillNodeDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_hwgyl"]
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_hwgyl")
+script = ExtResource("1_def")
 id = &"mod_tempest_pull"
 display_name = "Vortex Blade"
 description = "Pulls non-boss enemies within 260 px inward on every spin tick."
 node_type = &"MODIFIER"
+job_tier = 1
 target_skill_id = &"skill_warrior_whirlwind"
 exclusive_group_id = &"grp_skill_warrior_whirlwind"
-ui_grid_pos = Vector2i(4, 0)
+prerequisites = Array[StringName]([&"node_war_whirlwind"])
+graph_pos = Vector2(4.477, 10.036)
 ability_tag_unlocks = Array[StringName]([&"VORTEX_BLADE"])
+max_rank = 1
 params = Dictionary[StringName, float]({
 &"pull_radius": 260.0,
 &"pull_distance": 60.0

@@ -1,8 +1,10 @@
 class_name SkillController
 extends Node
-## Owns the controlled character's 5 skill slots (0 = basic, 1..4 = actives).
-## Slot convention (default PC keys): 0 Basic (Shift), 1 Main attack (Ctrl),
-## 2 Mobility (X), 3 and 4 Utility/Spender (A, D).
+## Owns the controlled character's 5 skill slots (0 = basic, 1..4 = actives). The bar comes from
+## the active spec loadout's equipped_skills: slots 1..4 start empty and fill from unlocked
+## ACTIVE_SKILL nodes (PlayerCombatState.get_equipped_skill).
+## Default PC keys: 0 Basic (Shift), 1 Skill 1 (Ctrl), 2 Skill 2 / Mobility (X), 3 Skill 3 (A),
+## 4 Skill 4 (D).
 ## Responsibilities:
 ## input polling, affordability, cooldowns, payment and channelled effects.
 ## Movement states ask it to cast; locking casts run inside PlayerAttackState.
@@ -19,6 +21,9 @@ var player: Player
 var _behaviors: Array[SkillBehavior] = []
 var _channels: Array[SkillBehavior] = []
 var _queued_slot: int = -1
+
+
+var _combat_connected_to: PlayerCombatState
 
 
 func _ready() -> void:
@@ -38,9 +43,33 @@ func _rebuild() -> void:
 	_channels.clear()
 	_queued_slot = -1
 	for slot: int in SLOT_COUNT:
-		var skill: SkillDef = player.class_def.get_skill_for_slot(slot)
+		var skill: SkillDef = player.combat.get_equipped_skill(slot)
 		_behaviors.append(SkillBehaviorFactory.create(skill, player) if skill != null else null)
+	if _combat_connected_to != player.combat:
+		_combat_connected_to = player.combat
+		player.combat.progression_changed.connect(_sync_slots)
 	skills_rebuilt.emit()
+
+
+## The bar changed (skill learned / equipped / loadout swapped): rebuild only the slots whose skill
+## differs, so a running channel or cooldown elsewhere is never cut short.
+func _sync_slots() -> void:
+	if _behaviors.size() != SLOT_COUNT or player.combat == null:
+		return
+	var changed: bool = false
+	for slot: int in SLOT_COUNT:
+		var skill: SkillDef = player.combat.get_equipped_skill(slot)
+		var current: SkillDef = get_skill(slot)
+		if skill == current:
+			continue
+		if _behaviors[slot] != null:
+			_channels.erase(_behaviors[slot])
+		if _queued_slot == slot:
+			_queued_slot = -1
+		_behaviors[slot] = SkillBehaviorFactory.create(skill, player) if skill != null else null
+		changed = true
+	if changed:
+		skills_rebuilt.emit()
 
 
 # --- Queries (HUD / touch controls) ------------------------------------------
@@ -93,7 +122,7 @@ func is_affordable(slot: int) -> bool:
 
 func is_slot_ready(slot: int, on_floor: bool) -> bool:
 	var skill: SkillDef = get_skill(slot)
-	if skill == null or player.combat == null or not AccountManager.is_skill_slot_unlocked(slot):
+	if skill == null or player.combat == null:
 		return false
 	var behavior: SkillBehavior = _behaviors[slot]
 	# A channel (e.g. Iron Tempest) can't be recast while it is still running;

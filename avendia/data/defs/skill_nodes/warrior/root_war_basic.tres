@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"root_war_basic"
+display_name = "Heavy Slash"
+description = "Free at Lv. 1: Heavy Slash. Every class starts with its Basic skill and 4 empty hotbar slots."
+node_type = &"ROOT_SKILL"
+job_tier = 1
+unlocks_skill_id = &"skill_warrior_basic"
+prerequisites = Array[StringName]([])
+graph_pos = Vector2(6.322, 7.3)
+max_rank = 1

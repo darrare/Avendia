@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mod_orb_ember"
+display_name = "Starfall Embers"
+description = "Leaves a scorched patch (180x40 px) for 3.0s dealing 50% ATK Magical/sec across the platform."
+node_type = &"MODIFIER"
+job_tier = 1
+target_skill_id = &"skill_mage_fireball"
+exclusive_group_id = &"grp_skill_mage_fireball"
+prerequisites = Array[StringName]([&"node_mag_fireball"])
+graph_pos = Vector2(7.769, 4.334)
+ability_tag_unlocks = Array[StringName]([&"STARFALL_EMBERS"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"ground_width": 180.0,
+&"ground_height": 40.0,
+&"duration": 3.0,
+&"coeff_per_sec": 0.5,
+&"tick_interval": 0.5
+})

@@ -6,22 +6,23 @@
 script = ExtResource("1_def")
 id = &"enemy_z1_shroom"
 display_name = "Bouncy Shroomling"
-level_min = 4
-level_max = 6
+level_min = 2
+level_max = 5
 max_hp = 95
 atk = 11
 exp_reward = 10
 gold_min = 12
 gold_max = 22
-signature_drop_id = &"mat_dewcap_shroom"
-signature_chance = 0.55
-secondary_drop_id = &""
-secondary_chance = 0.0
-gear_chance = 0.08
-gear_rarities = Array[StringName]([&"UNCOMMON", &"RARE"])
-gear_slot_filter = &"WEAPON"
-catalyst_chance = 0.0
+monster_drop_id = &"mat_spore_cap"
+monster_drop_chance = 0.55
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_pants", "chance": 0.05}, {"item_id": &"item_z1_ring", "chance": 0.05}])
+behaviors = Array[StringName]([&"JumpMover"])
+behavior_params = Dictionary[StringName, float]({
+&"radial_puff": 1.0,
+&"puff_radius": 140.0
+})
 move_speed = 70.0
-body_size = Vector2(80, 90)
-tint = Color(0.85, 0.45, 0.4, 1)
+bestiary_milestones = Array[int]([100, 500, 1000])
+body_size = Vector2(80.0, 90.0)
+tint = Color(0.85, 0.45, 0.4, 1.0)
 shape_kind = &"shroom"

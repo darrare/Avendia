@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_surv_07"
+display_name = "Bloodletter"
+description = "+6 Life on Hit"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_surv_02", &"node_war_surv_01"])
+graph_pos = Vector2(5.722, 13.4)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"LIFE_ON_HIT": 6.0
+})
+max_rank = 1

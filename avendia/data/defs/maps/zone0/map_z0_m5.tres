@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z0_m5"
+zone_id = &"zone_tutorial"
+display_name = "Guardian's Hollow"
+scene_path = "res://maps/zone0/m5/map_z0_m5.tscn"
+recommended_level = 4
+level_range = "Lv. 4"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z0_m4"])
+enemy_spawns = Array[Dictionary]([])
+gather_node_ids = Array[StringName]([])
+gate_map_id = &""
+gate_kills = 0
+requires_visited_id = &"map_z0_m4"
+requires_quest_id = &"quest_z0_o4"
+world_map_position = Vector2(0.9, 0.5)
+sort_index = 5
+boss_id = &"boss_z0_elite"
+feature_ids = Array[StringName]([])
+npc_ids = Array[StringName]([&"npc_z0_herald"])

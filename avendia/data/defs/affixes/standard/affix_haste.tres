@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="AffixDef" format=3 uid="uid://exflc70dapwe"]
+[gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" uid="uid://npp8qlijvftt" path="res://data/defs/AffixDef.gd" id="1_wcsvv"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_wcsvv")
+script = ExtResource("1_def")
 id = &"affix_haste"
 display_name = "Haste"
 stat_key = &"HASTE"
@@ -11,3 +11,5 @@ tier1_min = 0.03
 tier1_max = 0.07
 zone_scaling_mode = &"TEMPO"
 allowed_slots = Array[StringName]([&"slot_helmet", &"slot_gloves", &"slot_ring", &"slot_amulet", &"slot_offhand"])
+rollable_on_gear = true
+is_exclusive = false

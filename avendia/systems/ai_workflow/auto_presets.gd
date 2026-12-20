@@ -9,11 +9,12 @@ const FOCUS_COMBAT: StringName = AutoWorkflow.FOCUS_COMBAT
 const FOCUS_GATHER: StringName = AutoWorkflow.FOCUS_GATHER
 
 
-## The workflow Auto Mode runs for a character's current focus: their custom
-## workflow if they authored one, else the class preset.
+## The workflow Auto Mode runs: the character's own rules if they authored any, else the
+## class preset for their last-activity focus.
 static func get_workflow_for(character: CharacterData) -> AutoWorkflow:
-	var custom: AutoWorkflow = character.custom_gather_workflow if character.auto_focus == FOCUS_GATHER else character.custom_combat_workflow
-	return custom if custom != null else get_default(character.class_id, character.auto_focus)
+	if character.auto_workflow != null:
+		return character.auto_workflow
+	return get_default(character.class_id, character.last_activity_focus)
 
 
 static func get_default(class_id: StringName, focus: StringName) -> AutoWorkflow:

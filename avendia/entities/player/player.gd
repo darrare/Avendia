@@ -128,8 +128,8 @@ func setup_character(new_character: CharacterData, new_class_def: ClassJobDef) -
 
 
 ## Incoming damage through the universal formula. Returns the final amount.
-## `attacker` (optional) receives reflected damage (Blade Wall).
-func take_damage(raw_damage: float, damage_type: StringName, attacker: Hurtbox = null) -> int:
+## `_attacker` is the damaging hurtbox (unused by the vertical slice's contact attacks).
+func take_damage(raw_damage: float, damage_type: StringName, _attacker: Hurtbox = null) -> int:
 	if combat == null:
 		return 0
 	var amount: int = combat.take_damage(raw_damage, damage_type)
@@ -138,13 +138,6 @@ func take_damage(raw_damage: float, damage_type: StringName, attacker: Hurtbox =
 		hit.amount = amount
 		FloatingNumber.spawn(get_parent(), global_position + Vector2(0.0, -130.0), hit, true)
 		visuals.play_hurt()
-	var reflected: float = combat.get_reflected_damage(raw_damage, amount)
-	if reflected >= 1.0 and attacker != null and is_instance_valid(attacker) and attacker.is_active():
-		var reflect_hit: HitData = HitData.new()
-		reflect_hit.raw_amount = reflected
-		reflect_hit.damage_type = damage_type
-		reflect_hit.knockback_direction = signf(attacker.get_center().x - global_position.x)
-		attacker.receive_hit(reflect_hit)
 	return amount
 
 

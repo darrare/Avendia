@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brew_ess_z1_verdant"
+display_name = "Verdant Essence"
+category = &"REAGENT"
+station = &"CAULDRON"
+inputs = Dictionary[StringName, int]({
+&"mat_dewcap_shroom": 25,
+&"mat_amber_honey": 15
+})
+output_id = &"ess_z1_verdant"
+output_count = 1
+gold_cost = 0
+base_seconds = 15.0
+mastery_level = 2
+base_exp = 6.0
+is_tutorial = false
+fixed_ratio = false
+liquid_color = Color(0.3, 0.9, 0.45, 1.0)
+required_tier = 1

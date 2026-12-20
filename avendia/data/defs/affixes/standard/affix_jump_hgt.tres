@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_jyclw"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_jyclw")
+script = ExtResource("1_def")
 id = &"affix_jump_hgt"
 display_name = "Jump Height"
 stat_key = &"JUMP_HEIGHT"
@@ -11,3 +11,5 @@ tier1_min = 0.05
 tier1_max = 0.12
 zone_scaling_mode = &"TEMPO"
 allowed_slots = Array[StringName]([&"slot_boots"])
+rollable_on_gear = true
+is_exclusive = true

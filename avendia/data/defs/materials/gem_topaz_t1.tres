@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"gem_topaz_t1"
+display_name = "Chipped Topaz"
+category = &"GEMS"
+zone_tier = 1
+tier = 1
+sort_order = 2
+description = "+3% Crit Dmg when socketed (Weapon, Chest, Amulet, Ring)."
+gem_stat_key = &"CRIT_DMG"
+gem_stat_value = 0.03

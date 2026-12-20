@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"enemy_z1_beetle"
+display_name = "Copperback Beetle"
+level_min = 6
+level_max = 10
+max_hp = 170
+atk = 17
+exp_reward = 15
+gold_min = 16
+gold_max = 28
+monster_drop_id = &"mat_slime_gel"
+monster_drop_chance = 0.55
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_greatsword", "chance": 0.05}, {"item_id": &"item_z1_boots", "chance": 0.05}])
+behaviors = Array[StringName]([&"FrontalGuard"])
+behavior_params = Dictionary[StringName, float]({
+&"guard_reduction": 0.6
+})
+move_speed = 55.0
+bestiary_milestones = Array[int]([100, 500, 1000])
+body_size = Vector2(100.0, 70.0)
+tint = Color(0.72, 0.5, 0.25, 1.0)
+shape_kind = &"stump"

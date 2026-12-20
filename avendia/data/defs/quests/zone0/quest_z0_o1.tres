@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"KILL"
+target_id = &"training_dummy"
+target_count = 3
+description = "Defeat the Practice Dummy 3 times"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z0_o1"
+title = "Basic Training"
+description = "Instructor: move with the arrow keys, jump with Alt or Space (again in mid-air to double-jump) and drop through a ledge with Down + Jump. Then land a few hits on the Practice Dummy with your Basic Skill (Shift)."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_z0_instructor"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 1
+prerequisite_quest_id = &""
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 15
+reward_gold = 10
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0.0
+coming_soon = false

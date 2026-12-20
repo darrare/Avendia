@@ -12,15 +12,23 @@ var legendary_ids: Array[StringName] = []
 
 
 static func compute(character: CharacterData) -> EquipmentStats:
+	return compute_with_override(character, &"", null)
+
+
+## Totals as if `override_item` (null = empty) sat in `override_slot` (&"" = no override).
+## Used by CombatCalculator.simulate_equip_delta(); never mutates the character.
+static func compute_with_override(character: CharacterData, override_slot: StringName, override_item: ItemInstance) -> EquipmentStats:
 	var result: EquipmentStats = EquipmentStats.new()
 	for slot: StringName in EquipmentSlots.ALL:
-		var item: ItemInstance = character.get_equipped(slot)
+		var item: ItemInstance = override_item if slot == override_slot else character.get_equipped(slot)
 		if item == null:
 			continue
 		var def: ItemDef = ItemCatalog.get_item(item.def_id)
 		if def == null:
 			continue
 		result._add_base(def.base_stat_type, item.get_base_value())
+		for implicit_id: StringName in def.implicit_stats:
+			result._add(implicit_id, def.implicit_stats[implicit_id])
 		for i: int in item.standard_affixes.size():
 			var affix: AffixDef = ItemCatalog.get_affix(item.get_affix_id(i))
 			if affix != null:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PotionDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/PotionDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pot_insight_1"
+kind = &"BUFF"
+display_name = "Insight Tonic I"
+rank = 1
+family = &"insight"
+vendor_price = 0
+duration_seconds = 900.0
+stat_bonuses = Dictionary[StringName, float]({
+&"EXP_GAIN": 0.1
+})
+description = "Auto-Potion Belt buff, 15 min. Rank I and II of one family stack."

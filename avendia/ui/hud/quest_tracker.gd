@@ -48,7 +48,7 @@ func refresh() -> void:
 		visible = false
 		return
 	var account: AccountData = AccountManager.data
-	var log: QuestLog = account.quests
+	var log: QuestLog = account.active_quest_log
 	var entries: Array[QuestDef] = []
 	for id: StringName in log.pinned:
 		var def: QuestDef = QuestCatalog.get_quest(id)
@@ -113,13 +113,13 @@ static func _small_button(text: String) -> Button:
 
 
 func _on_toggle_minimized() -> void:
-	AccountManager.data.quests.tracker_minimized = not AccountManager.data.quests.tracker_minimized
+	AccountManager.data.active_quest_log.tracker_minimized = not AccountManager.data.active_quest_log.tracker_minimized
 	_signature = ""
 	refresh()
 
 
 func _on_toggle_folded(quest_id: StringName) -> void:
-	AccountManager.data.quests.toggle_collapsed(quest_id)
+	AccountManager.data.active_quest_log.toggle_collapsed(quest_id)
 	_signature = ""
 	refresh()
 

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mod_tempest_crit"
+display_name = "Crimson Cyclone"
+description = "Grants +30% Crit Chance and +20% Move Speed while spinning."
+node_type = &"MODIFIER"
+job_tier = 1
+target_skill_id = &"skill_warrior_whirlwind"
+exclusive_group_id = &"grp_skill_warrior_whirlwind"
+prerequisites = Array[StringName]([&"node_war_whirlwind"])
+graph_pos = Vector2(3.03, 7.53)
+ability_tag_unlocks = Array[StringName]([&"CRIMSON_CYCLONE"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"crit_chance": 0.3,
+&"move_speed": 0.2
+})

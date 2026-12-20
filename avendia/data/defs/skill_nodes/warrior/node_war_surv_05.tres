@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_surv_05"
+display_name = "Iron Constitution"
+description = "+35 Max HP"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_tempo_05", &"node_war_tempo_06"])
+graph_pos = Vector2(10.352, 4.28)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"MAX_HP": 35.0
+})
+max_rank = 1

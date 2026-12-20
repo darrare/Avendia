@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"item_z1_quest_helm"
+display_name = "Canopy Warden's Helm"
+slot_type = &"slot_helmet"
+zone_tier = 1
+base_stat_type = &"ARMOR"
+base_min = 26.0
+base_max = 34.0
+gem_sockets = 0
+acquisition_mode = &"QUEST"
+implicit_stats = Dictionary[StringName, float]({
+})
+description = "Yellow quest reward (quest_z1_y3): a powerhouse helmet for Zone 1."
+craft_cost = Dictionary[StringName, int]({
+})
+craft_gold = 0
+masterwork_reagent_id = &"mat_dewcap_shroom"

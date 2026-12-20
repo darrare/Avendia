@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"enemy_z0_crawler"
+display_name = "Ridge Crawler"
+level_min = 2
+level_max = 3
+max_hp = 55
+atk = 6
+exp_reward = 8
+gold_min = 4
+gold_max = 9
+monster_drop_id = &""
+monster_drop_chance = 0.0
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_boots", "chance": 0.1}, {"item_id": &"item_z1_pants", "chance": 0.1}, {"item_id": &"item_z1_chest", "chance": 0.06}, {"item_id": &"item_z1_greatsword", "chance": 0.06}, {"item_id": &"item_z1_staff", "chance": 0.06}, {"item_id": &"pot_heal_t1", "chance": 0.2}])
+behaviors = Array[StringName]([&"JumpMover"])
+behavior_params = Dictionary[StringName, float]({
+})
+move_speed = 60.0
+bestiary_milestones = Array[int]([])
+body_size = Vector2(90.0, 60.0)
+tint = Color(0.62, 0.55, 0.45, 1.0)
+shape_kind = &"stump"

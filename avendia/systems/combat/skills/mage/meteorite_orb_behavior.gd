@@ -6,10 +6,12 @@ extends SkillBehavior
 ## Modifiers:
 ## - Twin Comets (TWIN_COMETS): 2 slightly angled orbs at 70% damage each.
 ## - Condensed Core (CONDENSED_CORE): 18 Mana (node param) and +40% orb speed.
+## - Starfall Embers (STARFALL_EMBERS): a scorched patch (180x40) for 3 s dealing 50% ATK/sec.
 
 const ORB_SCENE: PackedScene = preload("res://entities/player/projectiles/meteorite_orb.tscn")
 const TWIN: StringName = &"TWIN_COMETS"
 const CONDENSED: StringName = &"CONDENSED_CORE"
+const EMBERS: StringName = &"STARFALL_EMBERS"
 
 
 func on_begin() -> void:
@@ -37,3 +39,8 @@ func _on_projectile_impacted(projectile: PlayerProjectile, _hurtbox: Hurtbox) ->
 	if has_tag(TWIN):
 		coeff *= tag_param(TWIN, &"damage_pct", 0.7)
 	strike_at(projectile.global_position, skill.hitbox_size, coeff)
+	if has_tag(EMBERS):
+		var size: Vector2 = Vector2(tag_param(EMBERS, &"ground_width", 180.0), tag_param(EMBERS, &"ground_height", 40.0))
+		var interval: float = tag_param(EMBERS, &"tick_interval", 0.5)
+		spawn_ground_zone(find_ground_below(projectile.global_position), size, tag_param(EMBERS, &"duration", 3.0), interval,
+			tag_param(EMBERS, &"coeff_per_sec", 0.5) * interval, Color(1.0, 0.6, 0.2))

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"enemy_z1_sapling"
+display_name = "Amberbark Treant"
+level_min = 11
+level_max = 14
+max_hp = 430
+atk = 35
+exp_reward = 25
+gold_min = 30
+gold_max = 50
+monster_drop_id = &"mat_heartwood_shard"
+monster_drop_chance = 0.55
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_chest", "chance": 0.05}, {"item_id": &"item_z1_chase_ring", "chance": 0.02}])
+behaviors = Array[StringName]([&"ProjectileAttacker"])
+behavior_params = Dictionary[StringName, float]({
+&"arc_speed": 620.0
+})
+move_speed = 50.0
+bestiary_milestones = Array[int]([100, 500, 1000])
+body_size = Vector2(96.0, 120.0)
+tint = Color(0.62, 0.42, 0.18, 1.0)
+shape_kind = &"stump"

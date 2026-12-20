@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"item_z1_chase_ring"
+display_name = "Sap-Heart Band"
+slot_type = &"slot_ring"
+zone_tier = 1
+base_stat_type = &"CRIT_CHANCE"
+base_min = 0.04
+base_max = 0.07
+gem_sockets = 2
+acquisition_mode = &"DROP"
+implicit_stats = Dictionary[StringName, float]({
+&"LIFE_ON_HIT": 16.0
+})
+description = "Amberbark Treant chase drop: sustain ring."
+craft_cost = Dictionary[StringName, int]({
+})
+craft_gold = 0
+masterwork_reagent_id = &"mat_orchard_log"

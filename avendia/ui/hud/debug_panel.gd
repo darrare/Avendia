@@ -17,6 +17,10 @@ const ACTIONS: Array[Array] = [
 ]
 
 
+var _wipe_button: Button
+var _confirm_wipe: bool = false
+
+
 func _ready() -> void:
 	layer = 45
 	visible = false
@@ -32,9 +36,27 @@ func _ready() -> void:
 		var button: Button = UiKit.button(entry[1] as String, 300.0)
 		button.pressed.connect(action_requested.emit.bind(entry[0] as StringName))
 		box.add_child(button)
+	_wipe_button = UiKit.button("Wipe Save & New Game", 300.0)
+	_wipe_button.pressed.connect(_on_wipe_pressed)
+	box.add_child(_wipe_button)
+
+
+## Two clicks: the first asks for confirmation, the second deletes the save and restarts the account.
+func _on_wipe_pressed() -> void:
+	if not _confirm_wipe:
+		_confirm_wipe = true
+		_wipe_button.text = "Click again to WIPE SAVE"
+		return
+	_confirm_wipe = false
+	_wipe_button.text = "Wipe Save & New Game"
+	visible = false
+	SaveManager.delete_save()
 
 
 func toggle() -> void:
 	if not OS.is_debug_build():
 		return
 	visible = not visible
+	if not visible and _wipe_button != null:
+		_confirm_wipe = false
+		_wipe_button.text = "Wipe Save & New Game"

@@ -1,20 +1,23 @@
 [gd_resource type="Resource" script_class="SkillDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_orm4t"]
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_orm4t")
+script = ExtResource("1_def")
 id = &"skill_warrior_whirlwind"
 display_name = "Iron Tempest"
-description = "200x110 px centred spin: 4 ticks of 75% STR Physical (300% total) over 1.2s. Keep 85% move speed and full jump/drop-through control."
+description = "200x110 px centered spin: 4 ticks of 75% ATK Physical (300% total) over 1.2s. Keep 85% move speed and full jump / drop-through control. Cooldown equals the channel."
 resource_delta = -35.0
+cooldown = 1.2
 damage_coeff = 0.75
 damage_type = &"PHYSICAL"
-hitbox_size = Vector2(200, 110)
-hitbox_offset = Vector2(0, -48)
-modifier_node_ids = Array[StringName]([&"mod_tempest_pull", &"mod_tempest_deflect"])
+hitbox_size = Vector2(200.0, 110.0)
+hitbox_offset = Vector2(0.0, -48.0)
+modifier_node_ids = Array[StringName]([&"mod_tempest_pull", &"mod_tempest_gale", &"mod_tempest_crit"])
+lock_duration = 0.0
+strike_time = 0.0
 hud_glyph = "IT"
-hud_color = Color(0.8, 0.8, 0.9, 1)
+hud_color = Color(0.8, 0.8, 0.9, 1.0)
 params = Dictionary[StringName, float]({
 &"duration": 1.2,
 &"move_speed_pct": -0.15,

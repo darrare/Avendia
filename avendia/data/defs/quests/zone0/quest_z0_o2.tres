@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"KILL"
+target_id = &"enemy_z0_slime"
+target_count = 10
+description = "Defeat 10 Paddock Slimes"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o1"]
+script = ExtResource("2_obj")
+objective_type = &"EQUIP_POTION"
+target_id = &"pot_heal_t1"
+target_count = 1
+description = "Put a Healing Draught in your HEAL slot"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z0_o2"
+title = "Slime Paddock"
+description = "Healer: slimes drop Gold and Minor Healing Draughts. Defeat 10 of them, then put a draught in your HEAL belt slot (Bag, I). It drinks itself when HP runs low, or press H."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_z0_healer"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 1
+prerequisite_quest_id = &"quest_z0_o1b"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0"), SubResource("Resource_o1")])
+reward_exp = 30
+reward_gold = 20
+reward_items = Dictionary[StringName, int]({
+&"pot_heal_t1": 3
+})
+accept_unlock_flags = Array[StringName]([&"UNLOCK_POTION_BELT", &"UNLOCK_BAG"])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0.0
+coming_soon = false

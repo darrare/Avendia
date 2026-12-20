@@ -47,6 +47,7 @@ var _time_since_damage: float = 999.0
 var _regen_carry: float = 0.0
 var _damage_resource_cooldown: float = 0.0
 ## Combat-state clock for legendary internal cooldowns and windows.
+var _heal_cooldown: float = 0.0
 var _clock: float = 0.0
 var _shield_expires_at: float = 0.0
 var _overcrit_ready_at: float = 0.0
@@ -60,19 +61,38 @@ var _refund_after_spend: float = 0.0
 ## Vanguard's Opening: targets already opened on (by instance id) and vulnerability expiry.
 var _opened_targets: Dictionary[int, bool] = {}
 var _vulnerable_until: Dictionary[int, float] = {}
+## Opening Momentum internal cooldown (clock time it becomes ready again).
+var _first_strike_ready_at: float = 0.0
+## Spellweaver's Cadence: the skill cast last (alternating casts are cheaper, repeats dearer).
+var _last_cast_skill_id: StringName = &""
+## Chrono-Alacrity: stacks (refreshed on every cast) and when they all drop.
+var _chrono_stacks: int = 0
+var _chrono_expires_at: float = 0.0
 
 ## Legendary Efficiency Affix tuning (docs/CONTENT_ITEMS_AFFIXES.md §3).
 const LEG_OVERCRIT: StringName = &"leg_univ_overcrit"
 const LEG_MOBILITY: StringName = &"leg_univ_mobility"
-const LEG_EXECUTE: StringName = &"leg_univ_execute"
+const LEG_FIRST_STRIKE: StringName = &"leg_univ_first_strike"
 const LEG_BOSS_OPENER: StringName = &"leg_univ_boss_opener"
 const LEG_SUSTAIN: StringName = &"leg_univ_sustain"
 const LEG_RAGE_DUMP: StringName = &"leg_war_rage_dump"
 const LEG_MANA_WINDOW: StringName = &"leg_mag_mana_window"
-const EXECUTE_THRESHOLD: float = 0.3
+## First Strike applies to targets ABOVE this health ratio (replaces the removed Execute <30%).
+const FIRST_STRIKE_THRESHOLD: float = 0.8
+const FIRST_STRIKE_BUFF_ICD: float = 3.0
 const SHIELD_DURATION: float = 8.0
-## Skill slot 1 (X) is every class's mobility/dash skill.
-const MOBILITY_SLOT: int = 1
+## Job Web milestone tags (allocated MILESTONE nodes; tuning lives in their params).
+const MILE_FURY: StringName = &"UNBRIDLED_FURY"
+const MILE_CARNAGE: StringName = &"CRIMSON_CARNAGE"
+const MILE_MOMENTUM: StringName = &"RELENTLESS_MOMENTUM"
+const MILE_OVERLOAD: StringName = &"ARCANE_OVERLOAD"
+const MILE_CADENCE: StringName = &"SPELLWEAVERS_CADENCE"
+const MILE_CHRONO: StringName = &"CHRONO_ALACRITY"
+const SHATTER_FROST: StringName = &"SHATTER_FROST"
+## Cadence's Cast Speed buff window after an alternating cast (ASSUMPTION: the doc gives none).
+const CADENCE_BUFF_SECONDS: float = 2.0
+## Skills flagged `mobility` in their params (Vanguard Rush, Phase Blink) are the class mobility skill.
+const MOBILITY_PARAM: StringName = &"mobility"
 ## Seconds after the last hit dealt/taken that still count as "in combat".
 const IN_COMBAT_WINDOW: float = 5.0
 
@@ -80,6 +100,8 @@ const IN_COMBAT_WINDOW: float = 5.0
 func _init(new_character: CharacterData, new_class_def: ClassJobDef) -> void:
 	character = new_character
 	class_def = new_class_def
+	for loadout: SpecLoadout in character.spec_loadouts:
+		SkillTreeRules.sync_equipped(class_def, loadout)
 	talents = TalentEffects.build(class_def, character.get_active_loadout())
 	equipment = EquipmentStats.compute(character)
 	recalculate()
@@ -92,16 +114,27 @@ func get_max_resource() -> float:
 	return class_def.max_resource + bonus
 
 
-func recalculate() -> void:
-	modifiers = StatModifiers.new()
-	modifiers.add_all(talents.stat_modifiers)
-	modifiers.add_all(equipment.stats)
+## Every bonus source (talents + gear + potions + buffs + debug), with `gear` standing in for
+## the equipped gear totals (simulate_equip_delta passes a hypothetical set).
+func build_modifiers(gear: EquipmentStats) -> StatModifiers:
+	var result: StatModifiers = StatModifiers.new()
+	result.add_all(talents.stat_modifiers)
+	result.add_all(gear.stats)
 	for potion_bonus: Dictionary[StringName, float] in get_active_potion_bonuses():
-		modifiers.add_all(potion_bonus)
+		result.add_all(potion_bonus)
 	for buff: TimedBuff in buffs:
-		modifiers.add_all(buff.modifiers)
+		result.add_all(buff.modifiers)
+	if _chrono_stacks > 0 and talents.has_tag(MILE_CHRONO):
+		var per_stack: float = talents.get_tag_param(MILE_CHRONO, &"haste_per_stack", 0.06) * float(_chrono_stacks)
+		result.add(StatIds.HASTE, per_stack)  # Haste & Cast Speed
+		result.add(StatIds.ATTACK_SPEED, per_stack)
 	if debug_overcrit:
-		modifiers.add(StatIds.CRIT_CHANCE, DEBUG_OVERCRIT_BONUS)
+		result.add(StatIds.CRIT_CHANCE, DEBUG_OVERCRIT_BONUS)
+	return result
+
+
+func recalculate() -> void:
+	modifiers = build_modifiers(equipment)
 	stats = CombatCalculator.compute_derived_stats(character.core_stats, character.level, modifiers)
 	current_hp = clampi(current_hp, 0, stats.max_hp)
 	current_resource = minf(current_resource, get_max_resource())
@@ -137,6 +170,9 @@ func tick(delta: float) -> void:
 		recalculate()
 		equipment_changed.emit()
 	_clock += delta
+	if _chrono_stacks > 0 and _clock >= _chrono_expires_at:
+		_chrono_stacks = 0  # an expired Chrono-Alacrity drops every stack
+		recalculate()
 	if shield > 0.0 and _clock >= _shield_expires_at:
 		shield = 0.0
 		stats_changed.emit()
@@ -205,80 +241,122 @@ func advance_potion_belt(delta: float) -> bool:
 	return _tick_potion_belt(delta)
 
 
-## Starts and expires potion doses. Returns true when bonuses changed.
+## Starts and expires potion doses. Returns true when bonuses changed. At Alchemy Mastery Lv. 11
+## a slot about to run dry pulls its next potion from the Account Bank first.
 func _tick_potion_belt(delta: float) -> bool:
 	var changed: bool = false
 	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
 		var slot: PotionBeltSlot = character.potion_belt[i]
 		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id)
-		if potion != null and potion.kind == PotionDef.KIND_BUFF and slot.advance(delta, potion.duration_seconds):
+		if potion == null or potion.kind != PotionDef.KIND_BUFF:
+			continue
+		if slot.remaining <= delta:
+			PotionBeltRules.pull_from_bank(AccountManager.data, slot)
+		if slot.advance(delta, potion.duration_seconds):
 			changed = true
 	return changed
 
 
-## Heal slots: `remaining` is the cooldown. Fires automatically below the character's
+## Dedicated HEAL slot: `_heal_cooldown` counts down; fires automatically below the character's
 ## auto-heal threshold (online play only; the offline simulation never takes damage).
 func _tick_heal_slots(delta: float) -> void:
-	var auto_fire: bool = current_hp > 0 and float(current_hp) < float(stats.max_hp) * character.auto_heal_threshold
-	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
-		var slot: PotionBeltSlot = character.potion_belt[i]
-		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id)
-		if potion == null or potion.kind != PotionDef.KIND_HEAL:
-			continue
-		slot.remaining = maxf(0.0, slot.remaining - delta)
-		if slot.count <= 0 and slot.remaining <= 0.0:
-			slot.clear()
-			equipment_changed.emit()
-	if auto_fire:
+	_heal_cooldown = maxf(0.0, _heal_cooldown - delta)
+	if current_hp > 0 and float(current_hp) < float(stats.max_hp) * character.auto_heal_threshold:
 		use_heal_potion()
 
 
-## Drinks a Healing Draught from the belt. Returns false when none is ready (empty,
-## cooling down) or HP is already full.
+## Drinks a Healing Draught from the HEAL slot (`H` key / auto-heal). Flat HP, 3 s cooldown.
+## Returns false when none is ready (empty, cooling down) or HP is already full.
 func use_heal_potion() -> bool:
-	if current_hp <= 0 or current_hp >= stats.max_hp:
+	if current_hp <= 0 or current_hp >= stats.max_hp or _heal_cooldown > 0.0:
 		return false
-	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
-		var slot: PotionBeltSlot = character.potion_belt[i]
-		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id)
-		if potion == null or potion.kind != PotionDef.KIND_HEAL or slot.count <= 0 or slot.remaining > 0.0:
-			continue
-		slot.count -= 1
-		slot.remaining = potion.heal_cooldown
-		heal(potion.heal_amount)
-		equipment_changed.emit()
-		return true
-	return false
+	var potion: PotionDef = ItemCatalog.get_potion(character.heal_slot_id)
+	if potion == null or potion.kind != PotionDef.KIND_HEAL or character.heal_slot_count <= 0:
+		return false
+	# The slot keeps its potion id at 0 doses, so later Healing Draught loot restocks it.
+	character.heal_slot_count -= 1
+	_heal_cooldown = potion.heal_cooldown
+	heal(potion.heal_amount)
+	equipment_changed.emit()
+	return true
 
 
-## True when a Healing Draught sits on an unlocked belt slot (HUD button visibility).
+## True when the HEAL slot holds a Healing Draught (HUD button visibility).
 func has_heal_potion() -> bool:
-	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
-		var potion: PotionDef = ItemCatalog.get_potion(character.potion_belt[i].potion_id)
-		if potion != null and potion.kind == PotionDef.KIND_HEAL:
-			return true
-	return false
+	return character.heal_slot_id != &"" and character.heal_slot_count > 0
 
 
 func get_heal_potion_count() -> int:
-	var total: int = 0
-	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
-		var potion: PotionDef = ItemCatalog.get_potion(character.potion_belt[i].potion_id)
-		if potion != null and potion.kind == PotionDef.KIND_HEAL:
-			total += character.potion_belt[i].count
-	return total
+	return character.heal_slot_count if character.heal_slot_id != &"" else 0
+
+
+## Seconds until the HEAL slot can fire again (0 = ready).
+func get_heal_cooldown() -> float:
+	return _heal_cooldown
 
 
 ## Called by SkillController before a cast spends its cost.
-func on_cast_starting(skill: SkillDef, slot: int, cost: float) -> void:
+func on_cast_starting(skill: SkillDef, _slot: int, cost: float) -> void:
 	if has_legendary(LEG_MANA_WINDOW) and cost > 0.0 and class_def.resource_type == &"MANA":
 		var ratio: float = current_resource / maxf(get_max_resource(), 1.0)
 		if ratio > get_legendary_param(LEG_MANA_WINDOW, &"high_ratio", 0.75):
 			_pending_empower = true
 		elif ratio < get_legendary_param(LEG_MANA_WINDOW, &"low_ratio", 0.25):
 			_refund_after_spend = cost * get_legendary_param(LEG_MANA_WINDOW, &"refund", 0.35)
-	if slot == MOBILITY_SLOT and has_legendary(LEG_MOBILITY):
+	if skill.get_param(MOBILITY_PARAM, 0.0) > 0.0 and has_legendary(LEG_MOBILITY):
 		reduce_cooldowns(get_legendary_param(LEG_MOBILITY, &"cdr_seconds", 1.2), skill.id)
+	_on_spell_cast(skill)
+
+
+## Spellweaver's Cadence (alternating casts get Cast Speed) and Chrono-Alacrity stacks.
+func _on_spell_cast(skill: SkillDef) -> void:
+	var changed: bool = false
+	if talents.has_tag(MILE_CADENCE) and skill.id != _last_cast_skill_id:
+		var speed: Dictionary[StringName, float] = {StatIds.ATTACK_SPEED: talents.get_tag_param(MILE_CADENCE, &"alternate_cast_speed", 0.15)}
+		add_buff(TimedBuff.create(&"buff_spellweavers_cadence", "Spellweaver's Cadence", CADENCE_BUFF_SECONDS, speed))
+	_last_cast_skill_id = skill.id
+	if talents.has_tag(MILE_CHRONO):
+		_chrono_stacks = mini(_chrono_stacks + 1, roundi(talents.get_tag_param(MILE_CHRONO, &"max_stacks", 5.0)))
+		_chrono_expires_at = _clock + talents.get_tag_param(MILE_CHRONO, &"duration", 4.0)
+		changed = true
+	if changed:
+		recalculate()
+
+
+## Resource cost of a spell after the Mage milestones: Arcane Overload (+50%), Spellweaver's
+## Cadence (-25% when alternating, +35% when repeating) and Chrono-Alacrity (-5% per stack).
+func modify_spell_cost(skill_id: StringName, cost: float) -> float:
+	if cost <= 0.0:
+		return cost
+	var multiplier: float = 1.0
+	if talents.has_tag(MILE_OVERLOAD):
+		multiplier *= 1.0 + talents.get_tag_param(MILE_OVERLOAD, &"mana_cost_mult", 0.5)
+	if talents.has_tag(MILE_CADENCE):
+		if skill_id == _last_cast_skill_id:
+			multiplier *= 1.0 + talents.get_tag_param(MILE_CADENCE, &"repeat_cost_increase", 0.35)
+		else:
+			multiplier *= 1.0 - talents.get_tag_param(MILE_CADENCE, &"alternate_cost_cut", 0.25)
+	if talents.has_tag(MILE_CHRONO) and _chrono_stacks > 0:
+		multiplier *= 1.0 - talents.get_tag_param(MILE_CHRONO, &"cost_cut_per_stack", 0.05) * float(_chrono_stacks)
+	return cost * multiplier
+
+
+## Outgoing-damage multiplier of the damage-type milestones: Unbridled Fury (Physical, by Rage)
+## and Arcane Overload (Magical +100%).
+func get_milestone_damage_multiplier(damage_type: StringName) -> float:
+	var multiplier: float = 1.0
+	if damage_type == StatIds.PHYSICAL and talents.has_tag(MILE_FURY):
+		var threshold: float = talents.get_tag_param(MILE_FURY, &"rage_threshold", 33.0)
+		multiplier *= 1.0 + (talents.get_tag_param(MILE_FURY, &"bonus", 0.3) if current_resource >= threshold else talents.get_tag_param(MILE_FURY, &"penalty", -0.15))
+	if damage_type == StatIds.MAGICAL and talents.has_tag(MILE_OVERLOAD):
+		multiplier *= 1.0 + talents.get_tag_param(MILE_OVERLOAD, &"damage_bonus", 1.0)
+	return multiplier
+
+
+## Shortens one running cooldown (Relentless Momentum shaves Vanguard Rush).
+func reduce_cooldown(skill_id: StringName, seconds: float) -> void:
+	if _cooldowns.has(skill_id):
+		_cooldowns[skill_id] = maxf(0.01, _cooldowns[skill_id] - seconds)
 
 
 ## Called by SkillController after the cost was paid.
@@ -306,7 +384,7 @@ func reduce_cooldowns(seconds: float, except_skill_id: StringName) -> void:
 
 
 ## Applies target-dependent bonuses to raw damage before the target mitigates it:
-## Boss / Execute affixes, Vanguard's Opening and its vulnerability, Arcane Equilibrium.
+## Boss / First Strike affixes, Vanguard's Opening and its vulnerability, Arcane Equilibrium.
 func modify_outgoing_hit(hit: HitData, hurtbox: Hurtbox) -> void:
 	if not hit.is_damaging:
 		return
@@ -322,28 +400,47 @@ func modify_outgoing_hit(hit: HitData, hurtbox: Hurtbox) -> void:
 			_vulnerable_until[target_id] = _clock + get_legendary_param(LEG_BOSS_OPENER, &"vuln_duration", 5.0)
 		elif _vulnerable_until.get(target_id, -1.0) > _clock:
 			multiplier *= 1.0 + get_legendary_param(LEG_BOSS_OPENER, &"vulnerability", 0.1)
-	if hurtbox.health_ratio < EXECUTE_THRESHOLD:
-		multiplier *= 1.0 + modifiers.get_value(StatIds.EXECUTE_DMG)
+	if hurtbox.health_ratio > FIRST_STRIKE_THRESHOLD:
+		multiplier *= 1.0 + modifiers.get_value(StatIds.FIRST_STRIKE_DMG)
+		_try_first_strike_buff()
 	if _empowered_casts.has(hit.cast_id):
 		multiplier *= 1.0 + get_legendary_param(LEG_MANA_WINDOW, &"damage_bonus", 0.3)
+	# Shatter Frost: +55% Crit Damage against Chilled / Frozen targets.
+	if hit.is_crit() and talents.has_tag(SHATTER_FROST) and hurtbox.is_chilled():
+		var crit_multiplier: float = CombatCalculator.get_crit_multiplier(hit.crit_tier, stats.crit_damage)
+		multiplier *= (crit_multiplier + talents.get_tag_param(SHATTER_FROST, &"crit_dmg_bonus", 0.55)) / crit_multiplier
+	# Crimson Carnage: direct skill hits deal 25% less upfront; that damage returns as a Bleed.
+	if hit.cast_id != 0 and not hit.is_periodic and talents.has_tag(MILE_CARNAGE):
+		hit.bleed_total = hit.raw_amount * multiplier * talents.get_tag_param(MILE_CARNAGE, &"bleed_pct", 1.0)
+		multiplier *= 1.0 + talents.get_tag_param(MILE_CARNAGE, &"upfront_penalty", -0.25)
 	hit.raw_amount *= multiplier
 
 
-## Reaper's Momentum: a kill on a target that was below 30% HP.
-func on_target_killed(health_ratio_before: float) -> void:
-	if not has_legendary(LEG_EXECUTE) or health_ratio_before >= EXECUTE_THRESHOLD:
+## Opening Momentum (leg_univ_first_strike): a hit on a target above 80% HP grants Move/Attack
+## Speed for a few seconds (3.0s internal cooldown).
+func _try_first_strike_buff() -> void:
+	if not has_legendary(LEG_FIRST_STRIKE) or _clock < _first_strike_ready_at:
 		return
+	_first_strike_ready_at = _clock + get_legendary_param(LEG_FIRST_STRIKE, &"icd", FIRST_STRIKE_BUFF_ICD)
 	var buff_mods: Dictionary[StringName, float] = {
-		StatIds.MOVE_SPEED: get_legendary_param(LEG_EXECUTE, &"move_speed", 0.2),
-		StatIds.ATTACK_SPEED: get_legendary_param(LEG_EXECUTE, &"attack_speed", 0.15),
+		StatIds.MOVE_SPEED: get_legendary_param(LEG_FIRST_STRIKE, &"move_speed", 0.2),
+		StatIds.ATTACK_SPEED: get_legendary_param(LEG_FIRST_STRIKE, &"attack_speed", 0.15),
 	}
-	add_buff(TimedBuff.create(&"leg_reapers_momentum", "Reaper's Momentum", get_legendary_param(LEG_EXECUTE, &"duration", 3.0), buff_mods))
+	add_buff(TimedBuff.create(&"leg_opening_momentum", "Opening Momentum", get_legendary_param(LEG_FIRST_STRIKE, &"duration", 3.0), buff_mods))
 
 
 # --- Skill tree & spec loadouts -------------------------------------------------
 
+## The skill on hotbar slot 0 (Basic) .. 4 for the active loadout (null = empty slot).
+func get_equipped_skill(slot: int) -> SkillDef:
+	if slot <= 0:
+		return class_def.basic_skill
+	return class_def.find_skill(character.get_active_loadout().get_equipped(slot))
+
+
 ## Rebuilds talent effects from the active loadout (after any tree/level change).
 func refresh_progression() -> void:
+	SkillTreeRules.sync_equipped(class_def, character.get_active_loadout())
 	var old_talents: TalentEffects = talents
 	talents = TalentEffects.build(class_def, character.get_active_loadout())
 	for skill_id: StringName in _charges_used.keys():
@@ -382,6 +479,31 @@ func reset_active_loadout(respec_locked: bool) -> SkillTreeRules.Result:
 	return result
 
 
+## Spends one Core Stat Point (STR/DEX/INT/WIS/VIT) and refreshes every derived stat.
+func allocate_core_point(stat_id: StringName) -> bool:
+	if not character.allocate_core_point(stat_id):
+		return false
+	var hp_ratio: float = float(current_hp) / float(maxi(stats.max_hp, 1))
+	recalculate()
+	current_hp = maxi(1, roundi(float(stats.max_hp) * hp_ratio))
+	progression_changed.emit()
+	return true
+
+
+func equip_skill(skill_id: StringName, slot: int, respec_locked: bool) -> SkillTreeRules.Result:
+	var result: SkillTreeRules.Result = SkillTreeRules.equip_skill(class_def, character.get_active_loadout(), skill_id, slot, respec_locked)
+	if result == SkillTreeRules.Result.OK:
+		refresh_progression()
+	return result
+
+
+func unequip_skill(slot: int, respec_locked: bool) -> SkillTreeRules.Result:
+	var result: SkillTreeRules.Result = SkillTreeRules.unequip_skill(character.get_active_loadout(), slot, respec_locked)
+	if result == SkillTreeRules.Result.OK:
+		refresh_progression()
+	return result
+
+
 func switch_loadout(index: int, respec_locked: bool) -> SkillTreeRules.Result:
 	if index == character.active_loadout_index:
 		return SkillTreeRules.Result.OK
@@ -412,6 +534,7 @@ func refresh_after_offline() -> void:
 ## Level changes add HP/attack and skill points; levelling up also fully heals.
 func set_level(new_level: int) -> void:
 	character.level = maxi(1, new_level)
+	AccountManager.refresh_roster_slots()
 	refresh_progression()
 	restore_full_health()
 
@@ -473,7 +596,7 @@ func register_combat_activity() -> void:
 func start_cooldown(skill_id: StringName, base_cooldown: float) -> void:
 	if base_cooldown <= 0.0:
 		return
-	var scaled: float = CombatCalculator.scale_cooldown(base_cooldown, stats.haste)
+	var scaled: float = CombatCalculator.scale_cooldown(base_cooldown, stats.haste, stats.cooldown_reduction)
 	if talents.get_max_charges(skill_id) > 1:
 		_charges_used[skill_id] = _charges_used.get(skill_id, 0) + 1
 		if _cooldowns.has(skill_id):
@@ -530,17 +653,8 @@ func set_debug_overcrit(enabled: bool) -> void:
 
 # --- Hits ----------------------------------------------------------------------
 
-## Bloodlust: +X% Physical Damage per current Rage, added to the physical multiplier.
-func get_bloodlust_bonus() -> float:
-	return modifiers.get_value(StatIds.PHYSICAL_DMG_PER_RAGE) * current_resource
-
-
 func roll_hit(damage_coeff: float, damage_type: StringName, extra_multiplier: float = 1.0) -> HitData:
-	var multiplier: float = extra_multiplier
-	var bloodlust: float = get_bloodlust_bonus()
-	if damage_type == StatIds.PHYSICAL and bloodlust > 0.0 and stats.physical_damage_mult > 0.0:
-		multiplier *= (stats.physical_damage_mult + bloodlust) / stats.physical_damage_mult
-	return CombatCalculator.roll_hit(stats, damage_coeff, damage_type, multiplier * efficiency)
+	return CombatCalculator.roll_hit(stats, damage_coeff, damage_type, extra_multiplier * get_milestone_damage_multiplier(damage_type) * efficiency)
 
 
 ## Called by skills for every hit they deliver (combat activity + Life on Hit).
@@ -587,21 +701,13 @@ func take_damage(raw_damage: float, damage_type: StringName) -> int:
 	current_hp = maxi(0, current_hp - amount)
 	_time_since_damage = 0.0
 	register_combat_activity()
-	if class_def.resource_on_damage_taken > 0.0 and _damage_resource_cooldown <= 0.0:
+	if class_def.resource_on_damage_taken > 0.0 and _damage_resource_cooldown <= 0.0 and not talents.has_tag(MILE_MOMENTUM):
 		gain_resource(class_def.resource_on_damage_taken)
 		_damage_resource_cooldown = class_def.resource_on_damage_taken_icd
 	damage_taken.emit(amount)
 	if current_hp == 0:
 		defeated.emit()
 	return amount
-
-
-## Blade Wall: the share of mitigated damage sent back to the attacker.
-func get_reflected_damage(raw_damage: float, final_amount: int) -> float:
-	var reflect: float = modifiers.get_value(StatIds.REFLECT_MITIGATED_PCT)
-	if reflect <= 0.0:
-		return 0.0
-	return maxf(0.0, raw_damage - float(final_amount)) * reflect
 
 
 func restore_full_health() -> void:

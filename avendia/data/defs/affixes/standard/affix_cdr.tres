@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"affix_cdr"
+display_name = "Cooldown Reduction"
+stat_key = &"COOLDOWN_REDUCTION"
+tier1_min = 0.02
+tier1_max = 0.05
+zone_scaling_mode = &"TEMPO"
+allowed_slots = Array[StringName]([])
+rollable_on_gear = false
+is_exclusive = false
+description = "Amethyst-gem-backed stat; not part of the standard gear affix pool."

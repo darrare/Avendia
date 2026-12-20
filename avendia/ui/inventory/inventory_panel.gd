@@ -1,17 +1,19 @@
 class_name InventoryPanel
 extends CanvasLayer
 ## Inventory window for the controlled character and the shared account:
-## Equipment (paper doll, Auto-Potion Belt, Shared Bag), Material Storage and the
-## Crafting Anvil (craft, Masterwork, reroll, salvage). A details pane shows the
-## selected cell and its actions. Every action goes through the rule classes and
+## Equipment (paper doll, HEAL slot / Auto-Potion Belt, bag with Sort / Lock / Loot Filter),
+## Material Storage and the Anvil tab (Masterwork, reroll, salvage; creating gear moves to the
+## Crafting Bench). A details pane shows the selected cell, the equip-compare panel and actions. Every action goes through the rule classes and
 ## then refreshes the character's combat stats.
 
 signal open_changed(is_open: bool)
 
 enum Tab { EQUIPMENT, STORAGE, ANVIL }
 
-const TAB_NAMES: Array[String] = ["Equipment", "Material Storage", "Crafting Anvil"]
+## Header buttons (the Anvil has none: it opens only from Blacksmith Hal).
+const TAB_NAMES: Array[String] = ["Equipment", "Material Storage"]
 const DETAILS_WIDTH: float = 460.0
+const LOOT_FILTER_NAMES: Array[String] = ["Off", "Common", "Uncommon and below", "Rare and below"]
 
 var current_tab: Tab = Tab.EQUIPMENT
 var selection: InventorySelection = InventorySelection.new()
@@ -58,7 +60,7 @@ func toggle(tab: Tab = Tab.EQUIPMENT) -> void:
 
 func open_tab(tab: Tab) -> void:
 	if not AccountManager.has_flag(UnlockFlags.BAG):
-		AccountManager.notify_blocked("Your Bag unlocks after \"Welcome to Greenhollow\"")
+		AccountManager.notify_blocked("Your Bag is not unlocked yet: keep following the tutorial quests")
 		return
 	if tab == Tab.ANVIL and not AccountManager.has_flag(UnlockFlags.ANVIL):
 		AccountManager.notify_blocked("The Anvil is broken: help Blacksmith Hal with \"Mending the Anvil\"")
@@ -84,7 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if visible or AccountManager.has_flag(UnlockFlags.BAG):
 			toggle(current_tab if visible else Tab.EQUIPMENT)
 		else:
-			AccountManager.notify_blocked("Your Bag unlocks after \"Welcome to Greenhollow\"")
+			AccountManager.notify_blocked("Your Bag is not unlocked yet: keep following the tutorial quests")
 		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed(&"ui_cancel"):
 		set_open(false)
@@ -139,7 +141,7 @@ func salvage_item(uuid: String) -> Dictionary[StringName, int]:
 	_confirm_salvage_uuid = ""
 	if selection.value == uuid:
 		selection.clear()
-	_finish("" if not refund.is_empty() else "Only bag items can be salvaged", "Salvaged: " + ItemText.format_materials(refund).replace("[", "").replace("]", ""))
+	_finish("" if not refund.is_empty() else "Locked or equipped gear can't be salvaged", "Salvaged: " + ItemText.format_materials(refund).replace("[", "").replace("]", ""))
 	return refund
 
 
@@ -149,22 +151,6 @@ func deposit_all() -> int:
 		selection.clear()
 	_finish("" if moved > 0 else "No materials in the bag", "Deposited %d material stack%s into Storage" % [moved, "" if moved == 1 else "s"])
 	return moved
-
-
-func craft_recipe(def_id: StringName) -> ItemInstance:
-	var def: ItemDef = ItemCatalog.get_item(def_id)
-	if def == null:
-		_finish("Unknown recipe", "")
-		return null
-	var reason: String = CraftingRules.can_craft(get_account(), def)
-	if reason != "":
-		_finish(reason, "")
-		return null
-	var luck: float = _player.combat.modifiers.get_value(StatIds.LUCK)
-	var item: ItemInstance = CraftingRules.craft(get_account(), def, luck, _player.combat.stats.rare_drop_chance)
-	AccountManager.report_progress(QuestObjectiveDef.CRAFT, def.slot_type, 1)
-	_finish("", "Crafted %s %s (%s percentile)" % [String(item.rarity).capitalize(), def.display_name, ItemText.ordinal(roundi(item.base_percentile * 100.0))])
-	return item
 
 
 func masterwork_item(uuid: String) -> String:
@@ -189,34 +175,58 @@ func reroll_milestone(uuid: String, milestone_number: int) -> String:
 
 func assign_potion(potion_id: StringName, belt_index: int = -1) -> String:
 	var character: CharacterData = _player.character
+	var potion: PotionDef = ItemCatalog.get_potion(potion_id)
 	var index: int = belt_index
 	if index < 0:
 		index = 0
 		for i: int in character.belt_slots_unlocked:
-			if character.potion_belt[i].potion_id == &"" or character.potion_belt[i].potion_id == potion_id:
+			var slot_potion: PotionDef = ItemCatalog.get_potion(character.potion_belt[i].potion_id)
+			if character.potion_belt[i].potion_id == &"" or (slot_potion != null and potion != null and slot_potion.family == potion.family):
 				index = i
 				break
 	var reason: String = PotionBeltRules.assign(get_account(), character, potion_id, index)
 	if reason == "":
-		selection = InventorySelection.from_key(InventorySelection.make_key(InventorySelection.Kind.BELT, str(index)))
-	return _finish(reason, "Added to the Auto-Potion Belt")
+		var key_value: String = InventorySelection.HEAL_VALUE if potion != null and potion.kind == PotionDef.KIND_HEAL else str(index)
+		selection = InventorySelection.from_key(InventorySelection.make_key(InventorySelection.Kind.BELT, key_value))
+	return _finish(reason, "Added to the HEAL slot" if potion != null and potion.kind == PotionDef.KIND_HEAL else "Added to the Auto-Potion Belt")
 
 
 func remove_potion(belt_index: int) -> String:
 	return _finish(PotionBeltRules.remove(get_account(), _player.character, belt_index), "Potions returned to the bag")
 
 
-func unlock_belt_slot() -> String:
-	return _finish(PotionBeltRules.unlock_third_slot(get_account(), _player.character), "3rd belt slot unlocked")
+func remove_heal_potion() -> String:
+	return _finish(PotionBeltRules.remove_heal(get_account(), _player.character), "Healing Draughts returned to the bag")
 
 
-func toggle_debug_augment() -> void:
-	var augment: StringName = CraftingRules.get_augment_id(1)
-	if get_account().has_augment(augment):
-		get_account().lock_augment(augment)
-	else:
-		get_account().unlock_augment(augment)
-	_refresh()
+## Sorts the bag (Category -> Slot/Tier -> Rarity -> ID); locked slots stay where they are.
+func sort_bag() -> void:
+	get_account().bag.sort_unlocked()
+	selection.clear()
+	_finish("", "Bag sorted (locked slots untouched)")
+
+
+## Locks / unlocks the selected bag item or stack. Locked slots skip Sort, Salvage and Deposit All.
+func toggle_lock() -> bool:
+	var bag: ItemBag = get_account().bag
+	var locked: bool = false
+	match selection.kind:
+		InventorySelection.Kind.BAG_ITEM:
+			var item: ItemInstance = bag.find_item(selection.value)
+			if item == null:
+				return false
+			locked = bag.toggle_item_lock(item)
+		InventorySelection.Kind.STACK:
+			locked = bag.toggle_stack_lock(StringName(selection.value))
+		_:
+			return false
+	_finish("", "Slot locked" if locked else "Slot unlocked")
+	return locked
+
+
+func set_loot_filter(max_rarity: int) -> void:
+	get_account().loot_filter_max_rarity = clampi(max_rarity, AccountData.LOOT_FILTER_OFF, AccountData.LOOT_FILTER_MAX)
+	_finish("", "Loot filter: %s" % LOOT_FILTER_NAMES[get_account().loot_filter_max_rarity + 1])
 
 
 ## Activation (double-click / right-click): the natural action for a cell.
@@ -231,7 +241,10 @@ func activate(cell_key: String) -> void:
 			if ItemCatalog.is_potion(StringName(selection.value)):
 				assign_potion(StringName(selection.value))
 		InventorySelection.Kind.BELT:
-			remove_potion(selection.value.to_int())
+			if selection.value == InventorySelection.HEAL_VALUE:
+				remove_heal_potion()
+			else:
+				remove_potion(selection.value.to_int())
 
 
 ## Shared tail of every action: refresh gear stats, the window and the status line.
@@ -267,7 +280,8 @@ func _refresh() -> void:
 	_gold_label.text = "Gold %d" % account.gold
 	for i: int in _tabs.size():
 		_tabs[i].visible = i == current_tab
-		_tab_buttons[i].disabled = i == current_tab or (i == Tab.ANVIL and not AccountManager.has_flag(UnlockFlags.ANVIL))
+		if i < _tab_buttons.size():
+			_tab_buttons[i].disabled = i == current_tab
 	var key: String = selection.get_key()
 	match current_tab:
 		Tab.EQUIPMENT:
@@ -309,46 +323,75 @@ func _refresh_details(account: AccountData) -> void:
 				selection.clear()
 			else:
 				text = ItemText.describe_stack(stack_id, account.bag.get_stack_count(stack_id))
+				var is_heal: bool = ItemCatalog.get_potion(stack_id) != null and ItemCatalog.get_potion(stack_id).kind == PotionDef.KIND_HEAL
 				if ItemCatalog.is_potion(stack_id):
-					_add_action("Add to Belt", assign_potion.bind(stack_id, -1), "")
+					_add_action("Add to HEAL\nSlot" if is_heal else "Add to Belt", assign_potion.bind(stack_id, -1), "")
 				else:
 					_add_action("Deposit All\nMaterials", deposit_all, "")
+				_add_action("Unlock\nSlot" if account.bag.is_stack_locked(stack_id) else "Lock\nSlot", toggle_lock, "")
 		InventorySelection.Kind.STORAGE:
 			var material_id: StringName = StringName(selection.value)
-			text = ItemText.describe_stack(material_id, account.storage.get_count(material_id))
+			text = ItemText.describe_stack(material_id, account.material_storage.get_count(material_id))
 		InventorySelection.Kind.BELT:
-			var index: int = selection.value.to_int()
-			if index >= character.belt_slots_unlocked:
-				text = "[font_size=30]Locked Belt Slot[/font_size]\n\nUnlock a 3rd Auto-Potion slot for %d gold." % PotionBeltRules.THIRD_SLOT_GOLD
-				_add_action("Unlock\n(%dg)" % PotionBeltRules.THIRD_SLOT_GOLD, unlock_belt_slot, "" if account.gold >= PotionBeltRules.THIRD_SLOT_GOLD else "Not enough gold")
-			elif character.potion_belt[index].potion_id == &"":
-				text = "[font_size=30]Belt Slot %d[/font_size]\n\nEmpty. Select a potion in the bag and press Add to Belt." % (index + 1)
+			if selection.value == InventorySelection.HEAL_VALUE:
+				if character.heal_slot_id == &"" or character.heal_slot_count <= 0:
+					text = "[font_size=30]HEAL Slot[/font_size]\n\nEmpty. Select a Healing Draught in the bag and press Add to HEAL Slot.\nIt heals flat HP (3 s cooldown), drinks with [b]H[/b] and automatically below %d%% HP." % roundi(character.auto_heal_threshold * 100.0)
+				else:
+					text = ItemText.describe_stack(character.heal_slot_id, character.heal_slot_count)
+					_add_action("Remove\nfrom HEAL", remove_heal_potion, "")
 			else:
-				var slot_data: PotionBeltSlot = character.potion_belt[index]
-				text = ItemText.describe_stack(slot_data.potion_id, slot_data.count)
-				text += "\n\n[color=#8ef08e]Active dose: %ds left[/color]" % ceili(slot_data.remaining) if slot_data.is_active() else ""
-				_add_action("Remove\nfrom Belt", remove_potion.bind(index), "")
-		InventorySelection.Kind.RECIPE:
-			var def: ItemDef = ItemCatalog.get_item(StringName(selection.value))
-			if def != null:
-				text = _recipe_text(account, def)
-				_add_action("Craft", func() -> void: craft_recipe(def.id), CraftingRules.can_craft(account, def))
+				var index: int = selection.value.to_int()
+				if index >= character.belt_slots_unlocked:
+					text = "[font_size=30]Locked Belt Slot[/font_size]\n\nThe 3rd Auto-Potion slot is a reward of Mira's Yellow quest \"Healing Remedy\"."
+				elif character.potion_belt[index].potion_id == &"":
+					text = "[font_size=30]Belt Slot %d[/font_size]\n\nEmpty. Select a potion in the bag and press Add to Belt." % (index + 1)
+				else:
+					var slot_data: PotionBeltSlot = character.potion_belt[index]
+					var counts: Dictionary[StringName, int] = slot_data.get_counts()
+					text = ""
+					for belt_potion: StringName in counts:
+						text += ItemText.describe_stack(belt_potion, counts[belt_potion]) + "\n\n"
+					if slot_data.is_active():
+						text += "[color=#8ef08e]Active dose: %ds left[/color]" % ceili(slot_data.remaining)
+					_add_action("Remove\nfrom Belt", remove_potion.bind(index), "")
 	_details_text.text = text
 
 
+## Equip-compare panel: simulates swapping the selected bag item into its slot (CombatCalculator
+## .simulate_equip_delta) and lists the Effective Damage / Defense deltas plus every stat delta.
 func _comparison_text(item: ItemInstance) -> String:
 	if selection.kind != InventorySelection.Kind.BAG_ITEM:
 		return ""
-	var def: ItemDef = ItemCatalog.get_item(item.def_id)
-	if def == null:
-		return ""
 	var target: StringName = EquipmentRules.get_default_slot(_player.character, item)
+	if target == &"" or EquipmentRules.can_equip(_player.character, item, target) != "":
+		return ""
+	var delta: Dictionary = CombatCalculator.simulate_equip_delta(_player.combat, target, item)
+	var damage_pct: float = delta.get("damage_pct", 0.0)
+	var defense_pct: float = delta.get("defense_pct", 0.0)
+	var stat_diff: Dictionary[StringName, float] = {}
+	var raw_diff: Dictionary = delta.get("stat_diff", {})
+	for stat_id: StringName in raw_diff:
+		stat_diff[stat_id] = raw_diff[stat_id]
 	var equipped: ItemInstance = _player.character.get_equipped(target)
-	if equipped == null:
-		return "\n[color=#8ef08e]%s slot is empty[/color]" % EquipmentSlots.get_display_name(target)
-	var delta: float = item.get_base_value() - equipped.get_base_value()
-	var delta_text: String = ItemText.format_base(def, absf(delta))
-	return "\n[color=#%s]%s %s vs. equipped %s[/color]" % ["8ef08e" if delta >= 0.0 else "ff8a7a", "+" if delta >= 0.0 else "−", delta_text, ItemText.get_item_name(equipped)]
+	var lines: PackedStringArray = PackedStringArray()
+	lines.append("")
+	lines.append("[font_size=22]vs. %s (%s)[/font_size]" % [ItemText.get_item_name(equipped) if equipped != null else "empty slot", EquipmentSlots.get_display_name(target)])
+	lines.append("%s Effective Damage   %s Effective Defense" % [_delta_text(damage_pct, "%"), _delta_text(defense_pct, "%")])
+	var ids: Array[StringName] = []
+	ids.assign(stat_diff.keys())
+	ids.sort()
+	for stat_id: StringName in ids:
+		var value: float = stat_diff[stat_id]
+		var color: String = "8ef08e" if value > 0.0 else "ff8a7a"
+		lines.append("[color=#%s]%s[/color]" % [color, StatIds.format_bonus(stat_id, value)])
+	if ids.is_empty():
+		lines.append("[color=#aab3cc]No stat change[/color]")
+	return "\n".join(lines)
+
+
+static func _delta_text(value: float, suffix: String) -> String:
+	var color: String = "8ef08e" if value > 0.05 else ("ff8a7a" if value < -0.05 else "aab3cc")
+	return "[color=#%s]%+.1f%s[/color]" % [color, value, suffix]
 
 
 func _masterwork_text(account: AccountData, item: ItemInstance) -> String:
@@ -374,30 +417,11 @@ func _masterwork_text(account: AccountData, item: ItemInstance) -> String:
 	return "\n".join(lines)
 
 
-func _recipe_text(account: AccountData, def: ItemDef) -> String:
-	var window: Vector2 = CraftingRules.get_percentile_range(account, def)
-	var lines: PackedStringArray = PackedStringArray()
-	lines.append("[font_size=30]%s[/font_size]" % def.display_name)
-	var archetype: String = "Universal"
-	if def.required_archetype != &"":
-		var class_def: ClassJobDef = ClassCatalog.get_class_def(def.required_archetype)
-		archetype = class_def.display_name if class_def != null else String(def.required_archetype)
-	lines.append("[color=#aab3cc]%s · %s · Zone %d[/color]" % [EquipmentSlots.get_display_name(def.slot_type), archetype, def.zone_tier])
-	lines.append("")
-	lines.append("Base: %s – %s" % [ItemText.format_base(def, def.base_min), ItemText.format_base(def, def.base_max)])
-	lines.append("Crafted roll: %s–%s percentile" % [ItemText.ordinal(roundi(window.x * 100.0)), ItemText.ordinal(roundi(window.y * 100.0))])
-	lines.append("Rarity: Uncommon to Epic (Legendary only drops)")
-	lines.append("")
-	lines.append("Materials: %s" % ItemText.format_materials(def.craft_cost, account))
-	var gold_color: String = "8ef08e" if account.gold >= def.craft_gold else "ff8a7a"
-	lines.append("Gold: [color=#%s]%d (%d)[/color]" % [gold_color, def.craft_gold, account.gold])
-	return "\n".join(lines)
-
-
 func _add_item_actions(account: AccountData, character: CharacterData, item: ItemInstance) -> void:
 	if selection.kind == InventorySelection.Kind.BAG_ITEM:
 		var target: StringName = EquipmentRules.get_default_slot(character, item)
 		_add_action("Equip", equip_item.bind(item.uuid, &""), EquipmentRules.can_equip(character, item, target))
+		_add_action("Unlock\nSlot" if account.bag.is_item_locked(item) else "Lock\nSlot", toggle_lock, "")
 		var def: ItemDef = ItemCatalog.get_item(item.def_id)
 		if def != null and def.slot_type == EquipmentSlots.RING_ITEM:
 			_add_action("Equip\nRing 2", equip_item.bind(item.uuid, EquipmentSlots.RING_2), EquipmentRules.can_equip(character, item, EquipmentSlots.RING_2))
@@ -409,7 +433,7 @@ func _add_item_actions(account: AccountData, character: CharacterData, item: Ite
 			_add_action("Reroll\n+%d spike" % ((i + 1) * MasterworkRules.MILESTONE_INTERVAL), reroll_milestone.bind(item.uuid, i), MasterworkRules.can_reroll(account, item, i))
 	if selection.kind == InventorySelection.Kind.BAG_ITEM:
 		var confirming: bool = _confirm_salvage_uuid == item.uuid
-		_add_action("Confirm\nSalvage?" if confirming else "Salvage", _on_salvage_pressed.bind(item.uuid), "")
+		_add_action("Confirm\nSalvage?" if confirming else "Salvage", _on_salvage_pressed.bind(item.uuid), "Locked slots are immune to Salvage" if account.bag.is_item_locked(item) else "")
 
 
 func _on_salvage_pressed(uuid: String) -> void:
@@ -480,17 +504,19 @@ func _build_layout() -> void:
 	var tab_host: Control = Control.new()
 	tab_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tab_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tab_host.clip_contents = true
 	body.add_child(tab_host)
 	_equipment_tab = EquipmentTab.new()
 	_equipment_tab.cell_pressed.connect(select)
 	_equipment_tab.cell_activated.connect(activate)
 	_equipment_tab.deposit_requested.connect(func() -> void: deposit_all())
+	_equipment_tab.sort_requested.connect(sort_bag)
+	_equipment_tab.loot_filter_changed.connect(set_loot_filter)
 	_storage_tab = StorageTab.new()
 	_storage_tab.cell_pressed.connect(select)
 	_storage_tab.deposit_requested.connect(func() -> void: deposit_all())
 	_anvil_tab = AnvilTab.new()
 	_anvil_tab.cell_pressed.connect(select)
-	_anvil_tab.augment_toggle_requested.connect(toggle_debug_augment)
 	for tab: Control in [_equipment_tab, _storage_tab, _anvil_tab] as Array[Control]:
 		tab.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		tab_host.add_child(tab)

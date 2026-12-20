@@ -6,24 +6,24 @@
 [sub_resource type="Resource" id="Resource_o0"]
 script = ExtResource("2_obj")
 objective_type = &"BREW"
-target_id = &"pot_atk_t1"
+target_id = &"pot_might_1"
 target_count = 10
-description = "Brew 10 Sunpetal Draughts"
+description = "Brew 10 Might Draughts"
 consume_on_turn_in = false
 
 [sub_resource type="Resource" id="Resource_o1"]
 script = ExtResource("2_obj")
 objective_type = &"EQUIP_POTION"
-target_id = &"pot_atk_t1"
+target_id = &"pot_might_1"
 target_count = 1
-description = "Equip Sunpetal Draughts in your Belt"
+description = "Equip Might Draughts in your Belt"
 consume_on_turn_in = false
 
 [resource]
 script = ExtResource("1_def")
 id = &"quest_z1_y3"
 title = "Alchemist's Apprentice"
-description = "Brew Sunpetal Draughts and equip them in your Auto-Potion Belt. Mira rewards a third belt slot."
+description = "Brew Might Draughts and equip them in your Auto-Potion Belt."
 quest_type = &"YELLOW_SIDE"
 giver_id = &"npc_mira"
 turn_in_id = &""
@@ -42,7 +42,7 @@ reward_items = Dictionary[StringName, int]({
 accept_unlock_flags = Array[StringName]([])
 reward_unlock_flags = Array[StringName]([])
 reward_skill_points = 0
-reward_belt_slot = true
+reward_belt_slot = false
 bonus_item_id = &""
-bonus_item_chance = 0
+bonus_item_chance = 0.0
 coming_soon = false

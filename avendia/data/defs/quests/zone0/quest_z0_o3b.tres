@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"VISIT_MAP"
+target_id = &"map_z0_m4"
+target_count = 1
+description = "Travel to Ascent Ridge"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z0_o3b"
+title = "To Ascent Ridge"
+description = "Gatherer: nicely done. Head east to Ascent Ridge and find the Pathfinder at the foot of the climb."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_z0_gatherer"
+turn_in_id = &"npc_z0_pathfinder"
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 1
+prerequisite_quest_id = &"quest_z0_o3"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 10
+reward_gold = 5
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0.0
+coming_soon = false

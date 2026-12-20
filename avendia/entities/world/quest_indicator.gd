@@ -10,6 +10,7 @@ var giver_id: StringName = &""
 
 var _label: Label
 var _time: float = 0.0
+var _ready_pulse: bool = false
 
 
 func _ready() -> void:
@@ -39,11 +40,22 @@ func refresh() -> void:
 	if giver_id == &"" or _label == null:
 		visible = false
 		return
-	var mark: StringName = QuestGiverRules.get_indicator(giver_id, AccountManager.data, AccountManager.get_active_character())
+	var character: CharacterData = AccountManager.get_active_character()
+	var mark: StringName = QuestGiverRules.get_indicator(giver_id, AccountManager.data, character)
 	visible = mark != &""
+	_ready_pulse = false
 	if visible:
 		_label.text = String(mark)
-		_label.add_theme_color_override(&"font_color", READY_COLOR if mark == QuestGiverRules.INDICATOR_READY else OFFER_COLOR)
+		var color: Color = OFFER_COLOR
+		var outline: Color = Color(0.1, 0.05, 0.0)
+		if mark == QuestGiverRules.INDICATOR_READY:
+			# Keeps the quest's own colour; "complete" is shown by the `?`, a bright outline and a pulse.
+			var ready: Array[QuestDef] = QuestGiverRules.get_ready(giver_id, AccountManager.data, character)
+			color = QuestDef.get_type_color(ready[0].quest_type) if not ready.is_empty() else READY_COLOR
+			outline = Color(1.0, 1.0, 0.92)
+			_ready_pulse = true
+		_label.add_theme_color_override(&"font_color", color)
+		_label.add_theme_color_override(&"font_outline_color", outline)
 
 
 func _on_character_changed(_character: CharacterData) -> void:
@@ -54,6 +66,8 @@ func _process(delta: float) -> void:
 	if visible:
 		_time += delta
 		position.y = _base_y() + sin(_time * 3.2) * 8.0
+		var pulse: float = 1.0 + (0.12 * sin(_time * 6.0) if _ready_pulse else 0.0)
+		scale = Vector2(pulse, pulse)
 
 
 func _base_y() -> float:

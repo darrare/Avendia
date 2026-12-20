@@ -66,9 +66,12 @@ func _refresh() -> void:
 		child.queue_free()
 	_maps = MapCatalog.get_all_maps()
 	_graph.queue_redraw()
+	var zone_0_done: bool = AccountManager.has_flag(UnlockFlags.ZONE_0_COMPLETE)
 	for map: MapDef in _maps:
 		if map.is_debug and not OS.is_debug_build():
 			continue
+		if map.zone_id == MapDef.ZONE_0 and zone_0_done:
+			continue  # Zone 0 is removed from the World Map once complete
 		_add_node(map, character)
 	_build_info(character)
 
@@ -98,6 +101,8 @@ func _draw_graph() -> void:
 		for other_id: StringName in map.connected_map_ids:
 			var other: MapDef = MapCatalog.get_map(other_id)
 			if other == null or other.is_debug or String(map.id) > String(other_id):
+				continue
+			if map.zone_id == MapDef.ZONE_0 and AccountManager.has_flag(UnlockFlags.ZONE_0_COMPLETE):
 				continue
 			_graph.draw_line(_node_center(map), _node_center(other), Color(0.75, 0.62, 0.38, 0.9), 8.0, true)
 			_graph.draw_line(_node_center(map), _node_center(other), Color(0.25, 0.2, 0.12, 0.9), 2.0, true)
@@ -157,7 +162,7 @@ func _build_info(character: CharacterData) -> void:
 		if enemy != null:
 			any_enemy = true
 			_add_icon_row(enemy.tint, "%s  (Lv %d-%d)" % [enemy.display_name, enemy.level_min, enemy.level_max],
-					"HP %d · EXP %d · drops %s" % [enemy.max_hp, enemy.exp_reward, ItemCatalog.get_stack_name(enemy.signature_drop_id) if enemy.signature_drop_id != &"" else "gear & gold"], false)
+					"HP %d · EXP %d · drops %s" % [enemy.max_hp, enemy.exp_reward, ItemCatalog.get_stack_name(enemy.monster_drop_id) if enemy.monster_drop_id != &"" else "gear & gold"], false)
 	if not any_enemy:
 		_info.add_child(UiKit.label("  none", 16, Color(0.55, 0.58, 0.68)))
 	_add_section("People")
@@ -202,12 +207,12 @@ func _add_icon_row(color: Color, text: String, tooltip: String, round_icon: bool
 ## "Cleared 12/40 · opens Dewcap Glade" for the NEXT map's requirement.
 func _clear_text(map: MapDef, maps: Array[MapDef], character: CharacterData) -> String:
 	for next_map: MapDef in maps:
-		if next_map.previous_map_id == map.id and next_map.kills_to_unlock > 0:
-			var have: int = character.map_kills.get(map.id, 0)
-			if have >= next_map.kills_to_unlock:
+		if next_map.gate_map_id == map.id and next_map.gate_kills > 0:
+			var have: int = character.map_kill_counts.get(map.id, 0)
+			if have >= next_map.gate_kills:
 				return "Cleared ✔ (%d monsters defeated)" % have
-			return "Defeat monsters here to open %s: %d/%d" % [next_map.display_name, have, next_map.kills_to_unlock]
-	return "%d monsters defeated" % character.map_kills.get(map.id, 0)
+			return "Defeat monsters here to open %s: %d/%d" % [next_map.display_name, have, next_map.gate_kills]
+	return "%d monsters defeated" % character.map_kill_counts.get(map.id, 0)
 
 
 func _on_teleport(map_id: StringName) -> void:

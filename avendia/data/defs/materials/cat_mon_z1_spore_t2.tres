@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cat_mon_z1_spore_t2"
+display_name = "Refined Spore Catalyst"
+category = &"MONSTER_CATALYSTS"
+zone_tier = 1
+tier = 2
+sort_order = 6
+description = "Tier II catalyst: guarantees 1 Spore family affix and +8% Rarity Upgrade Chance. Never refunded."
+catalyst_tier = 2
+stat_family = &"spore"
+target_affix_ids = Array[StringName]([&"affix_wis", &"affix_res_gen", &"affix_haste"])
+catalyst_power_mult = 1.25
+catalyst_floor = 0.4
+rarity_bonus = 0.08

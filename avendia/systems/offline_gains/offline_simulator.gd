@@ -17,7 +17,7 @@ const TRAVEL_SECONDS: float = 6.0
 const MAX_KILLS_PER_MINUTE: float = 24.0
 ## Extra damage from the active skills on top of basic attacks.
 const SKILL_DPS_FACTOR: float = 1.25
-## Offline monsters drop gear less often than live ones (EnemyDef.gear_chance is the live rate).
+## Offline monsters drop gear less often than live ones (caps each gear loot_table entry).
 const GEAR_CHANCE: float = 0.05
 
 var report: OfflineReport = OfflineReport.new()
@@ -49,14 +49,15 @@ func _init(character: CharacterData, account: AccountData, elapsed_seconds: int,
 	for stack_id: StringName in character.bag.stacks:
 		_known_stacks[stack_id] = true
 	for slot: PotionBeltSlot in _clone.potion_belt:
-		if slot.potion_id != &"":
-			_initial_potions[slot.potion_id] = _initial_potions.get(slot.potion_id, 0) + slot.count
+		var start_counts: Dictionary[StringName, int] = slot.get_counts()
+		for potion_id: StringName in start_counts:
+			_initial_potions[potion_id] = _initial_potions.get(potion_id, 0) + start_counts[potion_id]
 	report.character_id = character.character_id
 	report.character_name = character.display_name
 	report.elapsed_seconds = elapsed_seconds
 	report.was_capped = was_capped
 	report.cap_seconds = account.offline_cap_seconds
-	report.focus = character.auto_focus
+	report.focus = character.last_activity_focus
 	report.start_level = character.level
 	report.end_level = character.level
 
@@ -78,18 +79,16 @@ func finish() -> OfflineReport:
 	_character.experience = _clone.experience
 	if report.kills > 0 and _enemy != null:
 		# Offline kills clear maps and fill Blue kill banks like live ones.
-		_character.map_kills[_clone.map_id] = _character.map_kills.get(_clone.map_id, 0) + report.kills
-		AccountManager.data.quests.bank_kills(_enemy.id, report.kills)
+		_character.map_kill_counts[_clone.map_id] = _character.map_kill_counts.get(_clone.map_id, 0) + report.kills
+		_character.quest_log.bank_kills(_enemy.id, report.kills)
+		AccountManager.data.add_bestiary_kills(_enemy.id, report.kills)
 	for i: int in mini(_character.potion_belt.size(), _clone.potion_belt.size()):
-		var source: PotionBeltSlot = _clone.potion_belt[i]
-		var target: PotionBeltSlot = _character.potion_belt[i]
-		target.potion_id = source.potion_id
-		target.count = source.count
-		target.remaining = source.remaining
+		_character.potion_belt[i].copy_from(_clone.potion_belt[i])
 	var left: Dictionary[StringName, int] = {}
 	for slot: PotionBeltSlot in _clone.potion_belt:
-		if slot.potion_id != &"":
-			left[slot.potion_id] = left.get(slot.potion_id, 0) + slot.count
+		var left_counts: Dictionary[StringName, int] = slot.get_counts()
+		for potion_id: StringName in left_counts:
+			left[potion_id] = left.get(potion_id, 0) + left_counts[potion_id]
 	for potion_id: StringName in _initial_potions:
 		var used: int = _initial_potions[potion_id] - left.get(potion_id, 0)
 		if used > 0:
@@ -104,7 +103,7 @@ func _run_chunk(seconds: float) -> void:
 	# Start a dose if one is due so its buff counts for this chunk's output.
 	if _combat.advance_potion_belt(0.0):
 		_combat.recalculate()
-	if _clone.auto_focus == AutoWorkflow.FOCUS_GATHER:
+	if _clone.last_activity_focus == AutoWorkflow.FOCUS_GATHER:
 		_gather(seconds)
 	else:
 		_hunt(seconds)
@@ -118,13 +117,13 @@ func _hunt(seconds: float) -> void:
 	_kill_carry += _kills_per_minute() * (seconds / 60.0) * EfficiencyRates.OFFLINE
 	var kills: int = floori(_kill_carry)
 	_kill_carry -= float(kills)
-	var modifiers: StatModifiers = _combat.modifiers
 	# Silent Multi-Kill: the same power-rating rule as live play.
 	var multi: int = OverkillRules.get_kill_count(_combat.stats.power_rating, _enemy.max_hp)
 	for i: int in kills:
 		report.kills += multi
-		var luck: float = modifiers.get_value(StatIds.LUCK)
-		var drops: Array[LootPayload] = LootTable.roll_enemy(_enemy, multi, luck, _combat.stats.rare_drop_chance, modifiers.get_value(StatIds.GOLD_FIND), minf(GEAR_CHANCE, _enemy.gear_chance), _clone.class_id)
+		var context: LootContext = LootContext.from_combat(_combat, _clone.class_id)
+		context.gear_chance_cap = GEAR_CHANCE
+		var drops: Array[LootPayload] = LootGenerator.filter_drops(AccountManager.data, LootGenerator.roll_enemy(_enemy, multi, context), report.auto_salvaged)
 		for payload: LootPayload in drops:
 			_add_loot(payload)
 		_award_exp(_enemy.exp_reward * multi)
@@ -148,8 +147,6 @@ func _gather(seconds: float) -> void:
 
 func _award_exp(base_amount: int) -> void:
 	var scaled: int = roundi(float(base_amount) * (1.0 + maxf(_combat.modifiers.get_value(StatIds.EXP_GAIN), 0.0)))
-	if _clone.level >= ExperienceRules.MAX_LEVEL:
-		return
 	report.exp_gained += scaled
 	if ExperienceRules.add_experience(_clone, scaled) > 0:
 		_combat.set_level(_clone.level)
@@ -197,5 +194,5 @@ func _estimate_dps() -> float:
 	var mega: float = clampf(stats.crit_chance - 1.0, 0.0, 1.0)
 	var crit_mult: float = stats.crit_damage * (1.0 - mega) + (stats.crit_damage + CombatCalculator.MEGA_CRIT_BONUS) * mega
 	var expected: float = (1.0 - crit) + crit * crit_mult
-	var hit: float = stats.base_attack * coeff * stats.get_damage_mult(damage_type) * expected
+	var hit: float = stats.get_attack(damage_type) * coeff * expected
 	return hit / interval * SKILL_DPS_FACTOR

@@ -1,8 +1,10 @@
 class_name ClassJobDef
 extends Resource
-## Immutable class/job template (see docs/CONTENT_CLASSES.md §3). Never mutate at runtime.
+## Immutable class/job template (docs/Classes/class_rules.md). Never mutate at runtime.
 
 @export var id: StringName ## e.g. &"class_warrior"
+## 1st Job Web id (&"tree_warrior_t1"); Tabs 2 / 3 add &"tree_<class>_t2" / &"_t3" in later zones.
+@export var tree_id: StringName = &""
 @export var display_name: String
 @export var tier: int = 1 ## 1 = Base (Launch), 2 = 2nd Job (Future), 3 = 3rd Job (Future)
 @export var parent_job_id: StringName = &""
@@ -30,6 +32,19 @@ extends Resource
 @export var resource_color: Color = Color.WHITE
 
 
+## The Basic or active SkillDef with this id (null if the class has none).
+func find_skill(skill_id: StringName) -> SkillDef:
+	if skill_id == &"":
+		return null
+	if basic_skill != null and basic_skill.id == skill_id:
+		return basic_skill
+	for skill: SkillDef in active_skills:
+		if skill != null and skill.id == skill_id:
+			return skill
+	return null
+
+
+## Default (class-order) skill of a hotbar slot; the live bar is SpecLoadout.equipped_skills.
 func get_skill_for_slot(slot: int) -> SkillDef:
 	if slot == 0:
 		return basic_skill

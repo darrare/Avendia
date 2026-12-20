@@ -1,25 +1,27 @@
 [gd_resource type="Resource" script_class="SkillDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_fl5o6"]
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_fl5o6")
+script = ExtResource("1_def")
 id = &"skill_warrior_charge"
 display_name = "Vanguard Rush"
-description = "360 px horizontal dash (96 px tall). Passes through enemies, stops at solid walls, crosses small gaps. 145% STR Physical to all enemies passed + 20% Damage Reduction for 1.5s. +15 Rage."
+description = "360 px horizontal dash (96 px tall). Passes through enemies, stops at solid walls, crosses small platform gaps. 145% ATK Physical to every enemy passed + 20% Damage Reduction for 1.5s. +15 Rage."
 resource_delta = 15.0
 cooldown = 7.0
 damage_coeff = 1.45
 damage_type = &"PHYSICAL"
-hitbox_size = Vector2(360, 96)
-hitbox_offset = Vector2(0, -48)
-modifier_node_ids = Array[StringName]([&"mod_rush_upward", &"mod_rush_charges"])
+hitbox_size = Vector2(360.0, 96.0)
+hitbox_offset = Vector2(0.0, -48.0)
+modifier_node_ids = Array[StringName]([&"mod_rush_upward", &"mod_rush_charges", &"mod_rush_impale"])
 lock_duration = 0.18
+strike_time = 0.0
 hud_glyph = "VR"
-hud_color = Color(1, 0.75, 0.3, 1)
+hud_color = Color(1.0, 0.75, 0.3, 1.0)
 params = Dictionary[StringName, float]({
 &"dash_distance": 360.0,
 &"dash_duration": 0.18,
 &"dr_duration": 1.5,
-&"dr_pct": 0.2
+&"dr_pct": 0.2,
+&"mobility": 1.0
 })

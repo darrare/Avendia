@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"enemy_z1_stalker"
+display_name = "Thornscale Stalker"
+level_min = 13
+level_max = 17
+max_hp = 490
+atk = 39
+exp_reward = 27
+gold_min = 34
+gold_max = 56
+monster_drop_id = &"mat_amber_honey"
+monster_drop_chance = 0.55
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_amulet", "chance": 0.05}, {"item_id": &"item_z1_greatsword", "chance": 0.05}, {"item_id": &"item_z1_staff", "chance": 0.05}])
+behaviors = Array[StringName]([&"LungeAmbush"])
+behavior_params = Dictionary[StringName, float]({
+&"lunge_windup": 0.6,
+&"lunge_distance": 300.0
+})
+move_speed = 90.0
+bestiary_milestones = Array[int]([100, 500, 1000])
+body_size = Vector2(100.0, 64.0)
+tint = Color(0.3, 0.55, 0.3, 1.0)
+shape_kind = &"hornet"

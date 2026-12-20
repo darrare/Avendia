@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mod_nova_shatter"
+display_name = "Shatter Frost"
+description = "Deals +55% bonus Crit Damage against Chilled or Frozen targets."
+node_type = &"MODIFIER"
+job_tier = 1
+target_skill_id = &"skill_mage_nova"
+exclusive_group_id = &"grp_skill_mage_nova"
+prerequisites = Array[StringName]([&"node_mag_nova"])
+graph_pos = Vector2(3.464, 8.95)
+ability_tag_unlocks = Array[StringName]([&"SHATTER_FROST"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"crit_dmg_bonus": 0.55
+})

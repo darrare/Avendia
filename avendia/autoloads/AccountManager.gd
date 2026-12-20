@@ -44,6 +44,7 @@ func create_character(class_id: StringName, raw_name: String) -> CharacterData:
 	var character: CharacterData = roster.create_character(class_id, raw_name)
 	if character != null:
 		character.account_skill_points = data.legacy_skill_points
+		character.map_id = MapCatalog.get_start_map_id(data.has_flag(UnlockFlags.ZONE_0_COMPLETE))
 		roster_changed.emit()
 		if not had_active:
 			active_character_changed.emit(character)
@@ -61,11 +62,11 @@ func switch_to(index: int) -> bool:
 func switch_to_next() -> bool:
 	if roster.size() < 2:
 		return false
-	return switch_to((roster.active_index + 1) % roster.size())
+	return switch_to((roster.active_character_index + 1) % roster.size())
 
 
 func delete_character(index: int) -> String:
-	var was_active: bool = index == roster.active_index
+	var was_active: bool = index == roster.active_character_index
 	var previous: CharacterData = roster.get_active()
 	var reason: String = roster.delete_character(index, data)
 	if reason == "":
@@ -78,11 +79,36 @@ func delete_character(index: int) -> String:
 # --- Quests & unlocks (Phase 5A) ------------------------------------------------------
 
 func has_flag(flag: StringName) -> bool:
-	return data.quests.has_flag(flag)
+	return data.has_flag(flag)
 
 
+## A hotbar slot is usable once the active character's loadout has a skill equipped in it
+## (slot 0 = the free Basic skill). Slots 1..4 start empty and fill from unlocked ACTIVE_SKILL
+## nodes (SpecLoadout.equipped_skills).
 func is_skill_slot_unlocked(slot: int) -> bool:
-	return data.quests.has_flag(UnlockFlags.skill_slot_flag(slot))
+	if slot <= 0:
+		return true
+	var character: CharacterData = roster.get_active()
+	if character == null:
+		return false
+	var class_def: ClassJobDef = ClassCatalog.get_class_def(character.class_id)
+	if class_def == null:
+		return false
+	var loadout: SpecLoadout = character.get_active_loadout()
+	var skill_id: StringName = loadout.get_equipped(slot)
+	return class_def.find_skill(skill_id) != null and SkillTreeRules.is_skill_unlocked(class_def, loadout, skill_id)
+
+
+## Opens roster slots earned by the highest-level character (Lv. 10/20/.../70).
+func refresh_roster_slots() -> void:
+	if roster.sync_unlocked_slots():
+		roster_changed.emit()
+		unlocks_changed.emit()
+
+
+## Roster Slot 2+ is open once the roster has more than the single default slot.
+func is_roster_unlocked() -> bool:
+	return roster.unlocked_slots >= 2
 
 
 ## Single entry point for gameplay events (kills, gathers, brews, crafts...). Updates
@@ -93,15 +119,17 @@ func report_progress(type: StringName, target_id: StringName, amount: int = 1, a
 		return
 	var changed: bool = false
 	if type == QuestObjectiveDef.KILL:
-		data.quests.bank_kills(target_id, amount)
+		var banking: CharacterData = roster.get_active()
+		if banking != null:
+			banking.quest_log.bank_kills(target_id, amount)
 		changed = true
 	var account_quests: Array[QuestDef] = []
 	account_quests.append_array(QuestCatalog.get_by_type(QuestDef.ORANGE))
 	account_quests.append_array(QuestCatalog.get_by_type(QuestDef.TEAL))
-	changed = QuestRules.apply_progress(account_quests, data.quests.orange, type, target_id, amount, as_max) or changed
+	changed = QuestRules.apply_progress(account_quests, data.quest_store, type, target_id, amount, as_max) or changed
 	var character: CharacterData = roster.get_active()
 	if character != null:
-		changed = QuestRules.apply_progress(QuestCatalog.get_by_type(QuestDef.YELLOW), character.yellow, type, target_id, amount, as_max) or changed
+		changed = QuestRules.apply_progress(QuestCatalog.get_by_type(QuestDef.YELLOW), character.quest_log.yellow, type, target_id, amount, as_max) or changed
 	if changed:
 		refresh_quests()
 
@@ -191,7 +219,7 @@ func _accept(def: QuestDef) -> void:
 		return
 	store.accept(def.id)
 	store.discover(def.id)
-	data.quests.set_pinned(def.id, true) # shows in the tracker while there is room
+	data.active_quest_log.set_pinned(def.id, true) # shows in the tracker while there is room
 	_grant_flags(def.accept_unlock_flags)
 
 
@@ -203,7 +231,7 @@ func _finish_quest(def: QuestDef, character: CharacterData) -> void:
 		store.finish(def.id, def.objectives.size())
 	if def.quest_type == QuestDef.TEAL:
 		sync_legacy_skill_points()
-	data.quests.set_pinned(def.id, false)
+	data.active_quest_log.set_pinned(def.id, false)
 	_grant_flags(def.reward_unlock_flags)
 	quest_completed.emit(def, lines)
 
@@ -217,11 +245,8 @@ func sync_legacy_skill_points() -> void:
 func _grant_flags(flags: Array[StringName]) -> void:
 	var granted: bool = false
 	for flag: StringName in flags:
-		if data.quests.grant_flag(flag):
+		if data.grant_flag(flag):
 			granted = true
-			if flag == UnlockFlags.ROSTER_SLOT_2:
-				roster.slots_unlocked = maxi(roster.slots_unlocked, 2)
-				roster_changed.emit()
 	if granted:
 		unlocks_changed.emit()
 

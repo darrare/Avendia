@@ -7,8 +7,10 @@ extends RefCounted
 
 ## Vertical offset (body centre to goal) still counted as the same tier.
 const SAME_TIER_DY: float = 70.0
-## Jump (~105 px) plus the vertical double jump (~92 px).
-const MAX_JUMP_RISE: float = 190.0
+## Jump plus vertical double jump as actually simulated per physics frame: the discrete
+## integration loses ~15 px against the ideal 105 + 92, so ~181 px is the hard ceiling and
+## the feet still need clearance to land. Anything taller needs a ladder or lift skill.
+const MAX_JUMP_RISE: float = 172.0
 const MIN_PLATFORM_RISE: float = 40.0
 const PLATFORM_EDGE_MARGIN: float = 34.0
 const LADDER_ALIGN_DX: float = 12.0
@@ -16,8 +18,10 @@ const LADDER_MATCH_DY: float = 60.0
 const DROP_ALIGN_DX: float = 150.0
 ## Only the ground jump is rate-limited; the air jump must fire near the apex.
 const JUMP_COOLDOWN: float = 0.3
+## Ground take-off keeps this far inside a ledge's span (capped at a quarter of its width).
+const JUMP_EDGE_INSET: float = 28.0
 ## Height of the single jump alone (the lift fires near its apex).
-const SINGLE_JUMP_RISE: float = 105.0
+const SINGLE_JUMP_RISE: float = 100.0
 ## Margin kept under a lift's full reach.
 const LIFT_MARGIN: float = 20.0
 const LIFT_ALIGN_DX: float = 14.0
@@ -42,6 +46,9 @@ var _ladders: Array[Ladder] = []
 var _anchor: Vector2 = Vector2.ZERO
 var _stuck_timer: float = 0.0
 var _jump_cooldown: float = 0.0
+## Platform chosen at take-off; kept for the whole jump (once the feet get close to it the
+## rise filter in _find_platform_above would otherwise drop it and the air jump never fires).
+var _air_platform: Rect2 = Rect2()
 
 
 ## Tells the navigator which skill (if any) can lift the character upward:
@@ -75,6 +82,8 @@ func step(player: Player, goal: Vector2, stop_dx: float, delta: float) -> bool:
 	_ensure_map(player)
 	_jump_cooldown = maxf(0.0, _jump_cooldown - delta)
 	unreachable = false
+	if player.is_on_floor() and _jump_cooldown <= 0.0:
+		_air_platform = Rect2()
 	var input: PlayerInput = player.input
 	input.virtual_axis = Vector2.ZERO
 	var body: Vector2 = player.get_body_center()
@@ -87,6 +96,10 @@ func step(player: Player, goal: Vector2, stop_dx: float, delta: float) -> bool:
 	_track_progress(player.global_position, delta)
 	if player.is_climbing:
 		_drive_climbing(player, dx, dy)
+	elif _air_platform.size != Vector2.ZERO and not player.is_on_floor():
+		# Committed jump: keep driving it even once the goal drops inside the "same tier" band
+		# mid-rise, or the air jump never fires at the peak.
+		_drive_up(player, goal, dx, maxf(-dy, 0.0))
 	elif absf(dy) <= SAME_TIER_DY:
 		input.virtual_axis.x = signf(dx)
 	elif dy < 0.0:
@@ -128,7 +141,9 @@ func _drive_up(player: Player, goal: Vector2, dx: float, rise: float) -> void:
 			return
 	var lift_reach: float = lift_up - LIFT_MARGIN if lift_slot >= 0 else 0.0
 	var max_rise: float = MAX_JUMP_RISE if lift_slot < 0 else maxf(MAX_JUMP_RISE, SINGLE_JUMP_RISE + lift_reach)
-	var platform: Rect2 = _find_platform_above(feet, goal, max_rise)
+	var platform: Rect2 = _air_platform
+	if platform.size == Vector2.ZERO:
+		platform = _find_platform_above(feet, goal, max_rise)
 	if platform.size == Vector2.ZERO:
 		input.virtual_axis.x = signf(dx)
 		unreachable = rise > MAX_JUMP_RISE and _find_ladder(feet, goal.y + 45.0) == null
@@ -137,19 +152,26 @@ func _drive_up(player: Player, goal: Vector2, dx: float, rise: float) -> void:
 		_drive_lift(player, platform, lift_reach)
 		return
 	var target_x: float = clampf(feet.x, platform.position.x + PLATFORM_EDGE_MARGIN, platform.end.x - PLATFORM_EDGE_MARGIN)
-	var under: bool = feet.x >= platform.position.x + 4.0 and feet.x <= platform.end.x - 4.0
+	# Take off well inside the platform's span: air steering is slow, so a jump from the very edge
+	# can run out of height before the feet are over the ledge.
+	var inset: float = minf(JUMP_EDGE_INSET, platform.size.x * 0.25)
+	var under: bool = feet.x >= platform.position.x + inset and feet.x <= platform.end.x - inset
 	var platform_rise: float = feet.y - platform.position.y
 	if player.is_on_floor():
 		if under and _jump_cooldown <= 0.0:
 			input.virtual_axis.y = -1.0
 			input.press_once(&"jump")
 			_jump_cooldown = JUMP_COOLDOWN
+			_air_platform = platform
 		elif not under:
 			input.virtual_axis.x = signf(target_x - feet.x)
 	else:
 		if absf(target_x - feet.x) > 8.0:
 			input.virtual_axis.x = signf(target_x - feet.x)
-		if under and player.air_jumps_remaining > 0 and player.velocity.y >= -150.0 and platform_rise > 12.0:
+		# Fire on the frame closest to the true apex: the double jump resets velocity, so its
+		# height only stacks fully on top of the first jump when taken at the peak.
+		var apex_velocity: float = -1.5 * player.gravity * player.get_physics_process_delta_time()
+		if player.air_jumps_remaining > 0 and player.velocity.y >= apex_velocity and platform_rise > 12.0 and feet.x >= platform.position.x + 4.0 and feet.x <= platform.end.x - 4.0:
 			input.virtual_axis.y = -1.0
 			input.press_once(&"jump")
 

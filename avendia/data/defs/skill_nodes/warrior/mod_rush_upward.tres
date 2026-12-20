@@ -1,17 +1,20 @@
 [gd_resource type="Resource" script_class="SkillNodeDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_x27oq"]
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_x27oq")
+script = ExtResource("1_def")
 id = &"mod_rush_upward"
 display_name = "Skybreaker Leap"
 description = "Holding Up turns Vanguard Rush into a diagonal upward leap (320 px up, 220 px forward) through one-way platforms."
 node_type = &"MODIFIER"
+job_tier = 1
 target_skill_id = &"skill_warrior_charge"
 exclusive_group_id = &"grp_skill_warrior_charge"
-ui_grid_pos = Vector2i(2, 0)
+prerequisites = Array[StringName]([&"node_war_charge"])
+graph_pos = Vector2(9.614, 7.53)
 ability_tag_unlocks = Array[StringName]([&"SKYBREAKER_LEAP"])
+max_rank = 1
 params = Dictionary[StringName, float]({
 &"leap_up": 320.0,
 &"leap_forward": 220.0,

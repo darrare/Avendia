@@ -49,9 +49,9 @@ reward_items = Dictionary[StringName, int]({
 &"mat_sunpetal": 12
 })
 accept_unlock_flags = Array[StringName]([&"UNLOCK_AUTO_MODE"])
-reward_unlock_flags = Array[StringName]([&"UNLOCK_POTION_BELT", &"UNLOCK_SKILL_3"])
+reward_unlock_flags = Array[StringName]([&"UNLOCK_POTION_BELT"])
 reward_skill_points = 0
 reward_belt_slot = false
 bonus_item_id = &""
-bonus_item_chance = 0
+bonus_item_chance = 0.0
 coming_soon = false

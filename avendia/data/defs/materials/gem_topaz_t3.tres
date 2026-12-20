@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"gem_topaz_t3"
+display_name = "Radiant Topaz"
+category = &"GEMS"
+zone_tier = 1
+tier = 3
+sort_order = 12
+description = "+10% Crit Dmg when socketed (Weapon, Chest, Amulet, Ring)."
+gem_stat_key = &"CRIT_DMG"
+gem_stat_value = 0.1

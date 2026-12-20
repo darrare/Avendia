@@ -5,12 +5,20 @@
 [resource]
 script = ExtResource("1_def")
 id = &"brew_pot_luck_t1"
-display_name = "Four-Leaf Tincture (Rank I)"
+display_name = "Four-Leaf Tincture"
 category = &"POTION"
+station = &"CAULDRON"
 inputs = Dictionary[StringName, int]({
-&"mat_dewcap_shroom": 40,
-&"mat_amber_honey": 10
+&"mat_dewcap_shroom": 5,
+&"mat_amber_honey": 3
 })
 output_id = &"pot_luck_t1"
 output_count = 1
+gold_cost = 10
+base_seconds = 8.0
+mastery_level = 2
+base_exp = 2.0
+is_tutorial = false
+fixed_ratio = false
+liquid_color = Color(0.4, 0.95, 0.5, 1.0)
 required_tier = 1

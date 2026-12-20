@@ -34,6 +34,24 @@ func get_value(stat_id: StringName) -> int:
 	return 0
 
 
+## Adds `amount` to one of the five core stats (STR/DEX/INT/WIS/VIT). False for any other id.
+func add_points(stat_id: StringName, amount: int = 1) -> bool:
+	match stat_id:
+		StatIds.STR:
+			strength += amount
+		StatIds.DEX:
+			dexterity += amount
+		StatIds.INT:
+			intelligence += amount
+		StatIds.WIS:
+			wisdom += amount
+		StatIds.VIT:
+			vitality += amount
+		_:
+			return false
+	return true
+
+
 func duplicate_stats() -> CoreStats:
 	return CoreStats.from_dict(to_dict())
 

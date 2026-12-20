@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ess_z1_verdant"
+display_name = "Verdant Essence"
+category = &"ZONE_ESSENCES"
+zone_tier = 1
+tier = 1
+sort_order = 0
+description = "Zone 1 Masterwork core: Anvil milestones (+5) and milestone rerolls. Never refunded."

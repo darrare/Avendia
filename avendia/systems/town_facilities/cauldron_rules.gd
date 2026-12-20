@@ -15,7 +15,7 @@ const TIER_MATERIALS: Array[Dictionary] = [
 	{},
 	{&"mat_slime_gel": 25},
 	{&"mat_pollen_dust": 60},
-	{&"cat_verdant_essence": 5},
+	{&"ess_z1_verdant": 5},
 ]
 ## Bays 2 and 3 (index 0/1): Gold + monster drops (amounts are a design assumption).
 const BAY_GOLD: Array[int] = [300, 1000]
@@ -42,7 +42,7 @@ static func get_tier_name(tier: int) -> String:
 
 
 static func is_bay_open(account: AccountData, bay_index: int) -> bool:
-	return account.cauldron.is_bay_open(bay_index, account.quests.has_flag(UnlockFlags.CAULDRON_BAY_1))
+	return account.cauldron.is_bay_open(bay_index, account.has_flag(UnlockFlags.CAULDRON_BAY_1))
 
 
 ## How many more brews of `recipe` fit in the bay and the account can pay for.
@@ -95,7 +95,7 @@ static func cancel(account: AccountData, bay_index: int) -> String:
 	if recipe == null or bay.queued <= 0:
 		return "Nothing queued"
 	for material_id: StringName in recipe.inputs:
-		account.storage.add(material_id, recipe.inputs[material_id] * bay.queued)
+		account.material_storage.add(material_id, recipe.inputs[material_id] * bay.queued)
 	bay.queued = 0
 	bay.progress = 0.0
 	if bay.ready <= 0:
@@ -153,7 +153,7 @@ static func collect(account: AccountData, bay_index: int) -> String:
 		if not PotionBeltRules.try_stock(recipe.output_id, bay.ready) and not account.bag.add_stack(recipe.output_id, bay.ready):
 			return "Bag is full"
 	else:
-		account.storage.add(recipe.output_id, bay.ready)
+		account.material_storage.add(recipe.output_id, bay.ready)
 	bay.ready = 0
 	if bay.queued <= 0:
 		bay.recipe_id = &""
@@ -174,7 +174,7 @@ const TUTORIAL_RECIPES: Array[StringName] = [&"brew_herbal_resin", &"brew_pot_he
 
 
 static func is_tutorial_done(account: AccountData) -> bool:
-	return account.quests.has_flag(UnlockFlags.CAULDRON_TUTORIAL_DONE)
+	return account.has_flag(UnlockFlags.CAULDRON_TUTORIAL_DONE)
 
 
 static func is_recipe_visible(account: AccountData, recipe: BrewRecipeDef) -> bool:

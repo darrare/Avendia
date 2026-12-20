@@ -1,12 +1,14 @@
 class_name InventorySelection
 extends RefCounted
 ## What the inventory window has selected. Cells use the same keys
-## ("bag:<uuid>", "stack:<id>", "eq:<slot>", "belt:<i>", "store:<id>",
-## "recipe:<id>") so the selected cell can be highlighted.
+## ("bag:<uuid>", "stack:<id>", "eq:<slot>", "belt:<i or heal>", "store:<id>")
+## so the selected cell can be highlighted.
 
-enum Kind { NONE, BAG_ITEM, STACK, EQUIPPED, BELT, STORAGE, RECIPE }
+enum Kind { NONE, BAG_ITEM, STACK, EQUIPPED, BELT, STORAGE }
 
-const PREFIXES: Array[String] = ["", "bag", "stack", "eq", "belt", "store", "recipe"]
+## Value of the BELT key that stands for the dedicated HEAL slot.
+const HEAL_VALUE: String = "heal"
+const PREFIXES: Array[String] = ["", "bag", "stack", "eq", "belt", "store"]
 
 var kind: Kind = Kind.NONE
 var value: String = ""

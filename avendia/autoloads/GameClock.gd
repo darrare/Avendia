@@ -34,6 +34,7 @@ var _pending_reports: Dictionary[String, OfflineReport] = {}
 func _ready() -> void:
 	AccountManager.active_character_changed.connect(_on_active_character_changed)
 	AccountManager.roster_changed.connect(_stamp_unstamped)
+	AccountManager.account_changed.connect(_on_account_replaced)
 	SaveManager.loaded.connect(func(_from_disk: bool) -> void: _begin_session())
 	_begin_session()
 
@@ -113,6 +114,17 @@ func _begin_session() -> void:
 	_controlled = AccountManager.get_active_character()
 	if _controlled != null:
 		_collect(_controlled)
+
+
+## The whole account was swapped (load, reset, debug wipe). Character ids restart at
+## char_000, so a held report or running simulation from the old account must never
+## reach a new hero that happens to reuse its id.
+func _on_account_replaced() -> void:
+	_simulator = null
+	_simulating = null
+	_waiting.clear()
+	_pending_reports.clear()
+	_controlled = null
 
 
 func _on_active_character_changed(character: CharacterData) -> void:

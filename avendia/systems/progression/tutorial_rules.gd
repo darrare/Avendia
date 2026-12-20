@@ -3,7 +3,7 @@ extends RefCounted
 ## Contextual first-time tips (shown once per account by the TutorialDirector).
 
 const TIPS: Dictionary[StringName, Dictionary] = {
-	&"talk_npc": {"title": "Someone needs help!", "text": "Walk up to Farmer Tobin and press E (or click him) to talk. People with a ! over their head have a quest; a ? means you can hand one in."},
+	&"talk_npc": {"title": "Someone needs help!", "text": "Walk up to the Instructor and press E (or click them) to talk. People with a ! over their head have a quest; a ? means you can hand one in."},
 	&"quest_tracker": {"title": "Quest tracker", "text": "Press L for the Quest Log and use \"Track on screen\" to pick up to 5 quests for the tracker. Click a tracked quest to fold its details, or hide the whole tracker."},
 	&"bank": {"title": "Account Bank", "text": "Every character has its own bag and gold. Use the bank to pass gear, potions and gold to your other characters. Materials are shared automatically through Material Storage."},
 	&"gear_drop": {"title": "Gear dropped!", "text": "Press I to open your Bag, select the item and equip it (double-click or right-click). Better gear makes you stronger."},

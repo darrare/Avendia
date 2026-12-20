@@ -1,7 +1,8 @@
 class_name QuestProgressStore
 extends RefCounted
-## Active / completed quests plus per-objective progress. Used for the account's
-## Orange chain (QuestLog) and for each character's Yellow side quests.
+## Active / completed quests plus per-objective progress. Used as the account's
+## `quest_store` (Orange chain + legacy_skill_points + once-per-account tutorial tips)
+## and for each character's Yellow side quests (QuestLog.yellow).
 
 var active: Array[StringName] = []
 var completed: Array[StringName] = []
@@ -10,6 +11,19 @@ var progress: Dictionary[StringName, int] = {}
 ## Quests the player has heard about (offered by an NPC or auto-accepted): only these
 ## appear in the Quest Log.
 var discovered: Array[StringName] = []
+## Account store only: skill points granted to EVERY character by Orange skill-point chains.
+var legacy_skill_points: int = 0
+## Account store only: tutorial tips already shown (TutorialRules ids), once per account.
+var tutorials_seen: Array[StringName] = []
+
+
+func has_seen_tutorial(tip_id: StringName) -> bool:
+	return tutorials_seen.has(tip_id)
+
+
+func mark_tutorial_seen(tip_id: StringName) -> void:
+	if not tutorials_seen.has(tip_id):
+		tutorials_seen.append(tip_id)
 
 
 static func make_key(quest_id: StringName, index: int) -> StringName:
@@ -67,7 +81,12 @@ func to_dict() -> Dictionary:
 	var seen_names: Array[String] = []
 	for id: StringName in discovered:
 		seen_names.append(String(id))
+	var tip_names: Array[String] = []
+	for tip: StringName in tutorials_seen:
+		tip_names.append(String(tip))
 	return {
+		"legacy_skill_points": legacy_skill_points,
+		"tutorials_seen": tip_names,
 		"discovered": seen_names,
 		"active": active_names,
 		"completed": done_names,
@@ -84,4 +103,7 @@ static func from_dict(data: Dictionary) -> QuestProgressStore:
 	for entry: Variant in SerializationUtil.get_array(data, "discovered"):
 		store.discovered.append(StringName(str(entry)))
 	store.progress = SerializationUtil.get_count_map(data, "progress")
+	store.legacy_skill_points = maxi(0, SerializationUtil.get_int(data, "legacy_skill_points", 0))
+	for entry: Variant in SerializationUtil.get_array(data, "tutorials_seen"):
+		store.tutorials_seen.append(StringName(str(entry)))
 	return store

@@ -23,3 +23,18 @@ func add_all(values: Dictionary[StringName, float], scale: float = 1.0) -> void:
 
 func get_value(stat_id: StringName) -> float:
 	return _values.get(stat_id, 0.0)
+
+
+func get_keys() -> Array[StringName]:
+	var keys: Array[StringName] = []
+	keys.assign(_values.keys())
+	return keys
+
+
+## Every stat id present in either set.
+static func union_keys(first: StatModifiers, second: StatModifiers) -> Array[StringName]:
+	var keys: Array[StringName] = first.get_keys()
+	for stat_id: StringName in second.get_keys():
+		if not keys.has(stat_id):
+			keys.append(stat_id)
+	return keys

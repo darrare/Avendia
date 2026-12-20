@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_m10"
+zone_id = &"zone_greenhollow_meadows"
+display_name = "Hollowtrunk Warren"
+scene_path = "res://maps/zone1/m10/map_z1_m10.tscn"
+recommended_level = 10
+level_range = "Lv. 10-12"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m8", &"map_z1_m12"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z1_stump", "max_count": 5}, {"enemy_id": &"enemy_z1_sapling", "max_count": 6}])
+gather_node_ids = Array[StringName]([])
+gate_map_id = &""
+gate_kills = 0
+requires_visited_id = &"map_z1_m8"
+requires_quest_id = &""
+world_map_position = Vector2(0.77, 0.76)
+sort_index = 24
+boss_id = &""
+feature_ids = Array[StringName]([&"rich_copper_vein", &"quest_helm_giver"])
+npc_ids = Array[StringName]([])

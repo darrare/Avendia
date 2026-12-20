@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cat_mon_z1_pollen_t4"
+display_name = "Grand Pollen Catalyst"
+category = &"MONSTER_CATALYSTS"
+zone_tier = 1
+tier = 4
+sort_order = 18
+description = "Tier IV catalyst: guarantees 1 Pollen family affix and +8% Rarity Upgrade Chance. Never refunded."
+catalyst_tier = 4
+stat_family = &"pollen"
+target_affix_ids = Array[StringName]([&"affix_int", &"affix_aoe_rad", &"affix_exp"])
+catalyst_power_mult = 2.1
+catalyst_floor = 0.85
+rarity_bonus = 0.08

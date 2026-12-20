@@ -15,8 +15,6 @@ static func create(skill: SkillDef, player: Player) -> SkillBehavior:
 			behavior = VanguardRushBehavior.new()
 		&"skill_warrior_whirlwind":
 			behavior = IronTempestBehavior.new()
-		&"skill_warrior_banner":
-			behavior = WarlordsCryBehavior.new()
 		&"skill_mage_basic":
 			behavior = ArcaneBoltBehavior.new()
 		&"skill_mage_fireball":
@@ -25,8 +23,6 @@ static func create(skill: SkillDef, player: Player) -> SkillBehavior:
 			behavior = FrostRingBehavior.new()
 		&"skill_mage_blink":
 			behavior = PhaseBlinkBehavior.new()
-		&"skill_mage_siphon":
-			behavior = AetherSurgeBehavior.new()
 		_:
 			behavior = MeleeStrikeBehavior.new()
 	behavior.setup(skill, player)

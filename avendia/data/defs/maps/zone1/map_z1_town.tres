@@ -5,17 +5,22 @@
 [resource]
 script = ExtResource("1_def")
 id = &"map_z1_town"
+zone_id = &"zone_greenhollow_meadows"
 display_name = "Greenhollow Village"
 scene_path = "res://maps/zone1/town/map_z1_town.tscn"
 recommended_level = 1
 level_range = "Town"
 is_town = true
 is_debug = false
-connected_map_ids = Array[StringName]([&"map_z1_m2", &"map_z1_m3"])
+connected_map_ids = Array[StringName]([&"map_z1_m1"])
 enemy_spawns = Array[Dictionary]([])
 gather_node_ids = Array[StringName]([])
-previous_map_id = &"map_z1_m2"
-kills_to_unlock = 20
+gate_map_id = &""
+gate_kills = 0
 requires_visited_id = &""
-world_map_position = Vector2(0.46, 0.6)
-sort_index = 3
+requires_quest_id = &""
+world_map_position = Vector2(0.06, 0.5)
+sort_index = 10
+boss_id = &""
+feature_ids = Array[StringName]([&"monolith", &"bank", &"material_storage", &"crafting_bench", &"anvil", &"cauldron"])
+npc_ids = Array[StringName]([&"npc_odell", &"npc_bram", &"npc_vesper", &"npc_mira", &"npc_rowan"])

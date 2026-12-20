@@ -152,7 +152,7 @@ func _add_card(def: QuestDef, account: AccountData, character: CharacterData, co
 				18, Color(0.55, 1.0, 0.6) if met else Color(0.9, 0.92, 1.0)))
 	info.add_child(UiKit.label(QuestRules.describe_rewards(def), 16, Color(1.0, 0.85, 0.4)))
 	if active:
-		var pinned: bool = account.quests.is_pinned(def.id)
+		var pinned: bool = account.active_quest_log.is_pinned(def.id)
 		var track: Button = Button.new()
 		track.text = "★ Tracked (click to untrack)" if pinned else "☆ Track on screen"
 		track.focus_mode = Control.FOCUS_NONE
@@ -162,11 +162,11 @@ func _add_card(def: QuestDef, account: AccountData, character: CharacterData, co
 		info.add_child(track)
 	var turn_in: StringName = def.get_turn_in_id()
 	if QuestRules.is_turn_in_ready(def, account, character) and turn_in != &"AUTO":
-		info.add_child(UiKit.label("Ready! Turn in at %s (%s)" % [QuestGiverRules.get_giver_name(turn_in), _map_name(turn_in)], 18, Color(1.0, 0.9, 0.25)))
+		info.add_child(UiKit.label("✔ Ready! Turn in at %s (%s)" % [QuestGiverRules.get_giver_name(turn_in), _map_name(turn_in)], 18, color))
 
 
 func _on_track(quest_id: StringName) -> void:
-	var log: QuestLog = AccountManager.data.quests
+	var log: QuestLog = AccountManager.data.active_quest_log
 	if not log.set_pinned(quest_id, not log.is_pinned(quest_id)):
 		_status.text = "You can track up to %d quests: untrack one first" % QuestLog.MAX_PINNED
 	else:

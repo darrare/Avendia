@@ -1,19 +1,17 @@
 class_name QuestLog
 extends RefCounted
-## Account-wide quest state: the Orange mainline chain (done once per account),
-## the unlock flags it grants, and the Blue repeatable kill banks.
+## Per-character quest state (CharacterData.quest_log): Yellow one-off side quests, the
+## Blue repeatable kill bank, and this character's Quest Tracker pins. Orange quests,
+## UnlockFlags and legacy_skill_points are account-wide (AccountData).
 
 ## Banked kills never exceed this (the bank is only a turn-in counter).
 const BLUE_BANK_CAP: int = 999
-
-var orange: QuestProgressStore = QuestProgressStore.new()
-var flags: Array[StringName] = []
-## enemy_id -> banked kills not yet turned in (Blue quests).
-var blue_kills: Dictionary[StringName, int] = {}
-## Tutorial tips already shown (TutorialRules ids); account-wide: shown once per account.
-var tutorials_seen: Array[StringName] = []
 ## Quests shown in the on-screen tracker (picked in the Quest Log, at most MAX_PINNED).
 const MAX_PINNED: int = 5
+
+var yellow: QuestProgressStore = QuestProgressStore.new()
+## enemy_id -> banked kills not yet turned in (Blue quests).
+var blue_kills: Dictionary[StringName, int] = {}
 var pinned: Array[StringName] = []
 ## Pinned quests whose detail lines are folded away in the tracker.
 var collapsed: Array[StringName] = []
@@ -45,29 +43,9 @@ func toggle_collapsed(quest_id: StringName) -> void:
 		collapsed.append(quest_id)
 
 
-func has_flag(flag: StringName) -> bool:
-	return flag == &"" or flags.has(flag)
-
-
-## Returns true if the flag was new.
-func grant_flag(flag: StringName) -> bool:
-	if flag == &"" or flags.has(flag):
-		return false
-	flags.append(flag)
-	return true
-
-
-func has_seen_tutorial(tip_id: StringName) -> bool:
-	return tutorials_seen.has(tip_id)
-
-
-func mark_tutorial_seen(tip_id: StringName) -> void:
-	if not tutorials_seen.has(tip_id):
-		tutorials_seen.append(tip_id)
-
-
 func bank_kills(enemy_id: StringName, amount: int) -> void:
-	blue_kills[enemy_id] = mini(BLUE_BANK_CAP, blue_kills.get(enemy_id, 0) + amount)
+	var banked: int = blue_kills.get(enemy_id, 0)
+	blue_kills[enemy_id] = mini(BLUE_BANK_CAP, banked + amount)
 
 
 func get_banked_kills(enemy_id: StringName) -> int:
@@ -75,16 +53,11 @@ func get_banked_kills(enemy_id: StringName) -> int:
 
 
 func spend_banked_kills(enemy_id: StringName, amount: int) -> void:
-	blue_kills[enemy_id] = maxi(0, blue_kills.get(enemy_id, 0) - amount)
+	var banked: int = blue_kills.get(enemy_id, 0)
+	blue_kills[enemy_id] = maxi(0, banked - amount)
 
 
 func to_dict() -> Dictionary:
-	var flag_names: Array[String] = []
-	for flag: StringName in flags:
-		flag_names.append(String(flag))
-	var tip_names: Array[String] = []
-	for tip: StringName in tutorials_seen:
-		tip_names.append(String(tip))
 	var pin_names: Array[String] = []
 	for pin: StringName in pinned:
 		pin_names.append(String(pin))
@@ -95,24 +68,18 @@ func to_dict() -> Dictionary:
 		"pinned": pin_names,
 		"collapsed": collapsed_names,
 		"tracker_minimized": tracker_minimized,
-		"tutorials_seen": tip_names,
-		"orange": orange.to_dict(),
-		"flags": flag_names,
+		"yellow": yellow.to_dict(),
 		"blue_kills": SerializationUtil.count_map_to_dict(blue_kills),
 	}
 
 
 static func from_dict(data: Dictionary) -> QuestLog:
-	var log: QuestLog = QuestLog.new()
-	log.orange = QuestProgressStore.from_dict(SerializationUtil.get_dict(data, "orange"))
-	for entry: Variant in SerializationUtil.get_array(data, "flags"):
-		log.flags.append(StringName(str(entry)))
-	log.blue_kills = SerializationUtil.get_count_map(data, "blue_kills")
-	for entry: Variant in SerializationUtil.get_array(data, "tutorials_seen"):
-		log.tutorials_seen.append(StringName(str(entry)))
+	var quest_log: QuestLog = QuestLog.new()
+	quest_log.yellow = QuestProgressStore.from_dict(SerializationUtil.get_dict(data, "yellow"))
+	quest_log.blue_kills = SerializationUtil.get_count_map(data, "blue_kills")
 	for entry: Variant in SerializationUtil.get_array(data, "pinned"):
-		log.pinned.append(StringName(str(entry)))
+		quest_log.pinned.append(StringName(str(entry)))
 	for entry: Variant in SerializationUtil.get_array(data, "collapsed"):
-		log.collapsed.append(StringName(str(entry)))
-	log.tracker_minimized = bool(data.get("tracker_minimized", false))
-	return log
+		quest_log.collapsed.append(StringName(str(entry)))
+	quest_log.tracker_minimized = SerializationUtil.get_bool(data, "tracker_minimized", false)
+	return quest_log

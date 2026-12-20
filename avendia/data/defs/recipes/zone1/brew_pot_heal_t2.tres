@@ -7,10 +7,18 @@ script = ExtResource("1_def")
 id = &"brew_pot_heal_t2"
 display_name = "Greater Healing Draught"
 category = &"POTION"
+station = &"CAULDRON"
 inputs = Dictionary[StringName, int]({
-&"mat_sunpetal": 40,
-&"mat_dewcap_shroom": 12
+&"mat_dewcap_shroom": 6,
+&"mat_herbal_resin": 1
 })
 output_id = &"pot_heal_t2"
 output_count = 1
-required_tier = 2
+gold_cost = 25
+base_seconds = 8.0
+mastery_level = 4
+base_exp = 3.0
+is_tutorial = false
+fixed_ratio = false
+liquid_color = Color(0.95, 0.3, 0.55, 1.0)
+required_tier = 1

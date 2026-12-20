@@ -5,10 +5,12 @@ extends SkillBehavior
 ## Modifiers:
 ## - Glacial Spike (GLACIAL_SPIKE): 0.5 s later, a 120x260 ice spire rises from the
 ##   Mage's feet (hits platforms above) for 165% INT Magical.
-## - Cryo Ward (CRYO_WARD): +20% Damage Reduction and +20% Magic Res for 4 s.
+## - Shatter Frost (SHATTER_FROST): +55% Crit Damage vs. Chilled / Frozen targets (applied by
+##   PlayerCombatState.modify_outgoing_hit).
+## - Flash Freeze (FLASH_FREEZE): non-boss enemies are Frozen solid for 1.5 s instead of slowed.
 
 const SPIKE: StringName = &"GLACIAL_SPIKE"
-const WARD: StringName = &"CRYO_WARD"
+const FREEZE: StringName = &"FLASH_FREEZE"
 
 
 func on_begin() -> void:
@@ -18,16 +20,11 @@ func on_begin() -> void:
 
 
 func on_strike() -> void:
+	var freeze_seconds: float = tag_param(FREEZE, &"freeze_duration", 1.5) if has_tag(FREEZE) else 0.0
 	strike_at(player.global_position + skill.hitbox_offset, skill.hitbox_size, skill.damage_coeff, 0.0,
-		get_param(&"slow_pct", 0.5), get_param(&"slow_duration", 2.5))
+		get_param(&"slow_pct", 0.5), get_param(&"slow_duration", 2.5), freeze_seconds)
 	if has_tag(SPIKE):
 		schedule(tag_param(SPIKE, &"delay", 0.5), _glacial_spike)
-	if has_tag(WARD):
-		var ward: Dictionary[StringName, float] = {
-			StatIds.DAMAGE_REDUCTION: tag_param(WARD, &"dr_pct", 0.2),
-			StatIds.MAGIC_RES_PCT: tag_param(WARD, &"magic_res_pct", 0.2),
-		}
-		get_combat().add_buff(TimedBuff.create(&"buff_cryo_ward", "Cryo Ward", tag_param(WARD, &"duration", 4.0), ward))
 
 
 func _glacial_spike() -> void:

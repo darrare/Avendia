@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ItemDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"item_z1_chase_amulet"
+display_name = "Suncrest Charm"
+slot_type = &"slot_amulet"
+zone_tier = 1
+base_stat_type = &"ALL_STATS"
+base_min = 7.0
+base_max = 11.0
+gem_sockets = 2
+acquisition_mode = &"DROP"
+implicit_stats = Dictionary[StringName, float]({
+&"DROP_RARITY": 12.0,
+&"MOVE_SPEED": 0.08
+})
+description = "Suncrest Moth chase drop: big Drop Rarity / Move Speed."
+craft_cost = Dictionary[StringName, int]({
+})
+craft_gold = 0
+masterwork_reagent_id = &"mat_dewcap_shroom"

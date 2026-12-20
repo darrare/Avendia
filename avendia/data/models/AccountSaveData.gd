@@ -4,7 +4,9 @@ extends RefCounted
 ## Storage, augments), the character roster (every CharacterData with its
 ## equipment, Auto-Potion Belt and spec loadouts) and small UI preferences.
 
-## v4: per-character bags and gold, account bank. v2 (Phase 5A): quests, cauldrons, maps. Older saves are discarded on load.
+## v4 (key map: docs/data_ids.md §4). The schema changed in place during the Zone 1 rebuild:
+## from_dict falls back to defaults for missing keys, but dev saves from before should be wiped (F4 debug panel -> Wipe Save & New Game).
+## Saves older than v4 are discarded on load.
 const SAVE_VERSION: int = 4
 
 var save_version: int = SAVE_VERSION

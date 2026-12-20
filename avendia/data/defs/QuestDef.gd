@@ -10,6 +10,18 @@ const BLUE: StringName = &"BLUE_REPEAT"
 ## to every current and future character.
 const TEAL: StringName = &"TEAL_LEGACY"
 
+## Display colour per quest type (tracker, log, dialogs and overhead markers).
+static func get_type_color(type: StringName) -> Color:
+	match type:
+		YELLOW:
+			return Color(1.0, 0.9, 0.3)
+		BLUE:
+			return Color(0.45, 0.7, 1.0)
+		TEAL:
+			return Color(0.25, 0.85, 0.8)
+	return Color(1.0, 0.62, 0.2)
+
+
 @export var id: StringName
 @export var title: String
 @export_multiline var description: String = ""

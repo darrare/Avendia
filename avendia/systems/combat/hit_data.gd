@@ -26,6 +26,13 @@ var knockback_direction: float = 1.0
 var knockback: float = 0.0
 var slow_percent: float = 0.0
 var slow_duration: float = 0.0
+## Flash Freeze: non-boss targets are frozen solid for this long (instead of slowed).
+var freeze_duration: float = 0.0
+## Damage over time / ground-hazard ticks: not a "direct skill hit" (no Bleed, no Life on Hit).
+var is_periodic: bool = false
+## Crimson Carnage: post-Crit damage of this hit that becomes a Bleed (0 = none). The upfront
+## amount is reduced by the milestone; SkillBehavior.deliver_hit() starts the Bleed.
+var bleed_total: float = 0.0
 ## Vortex Blade: world point the target is pulled toward, and how far (px).
 var pull_to: Vector2 = Vector2.ZERO
 var pull_distance: float = 0.0

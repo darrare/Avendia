@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://entities/world/town_station.tscn" id="5_station"]
 [ext_resource type="Script" path="res://entities/enemies/enemy_spawner.gd" id="6_spawner"]
 [ext_resource type="PackedScene" path="res://entities/world/quest_npc.tscn" id="7_npc"]
+[ext_resource type="PackedScene" path="res://entities/enemies/training_dummy/training_dummy.tscn" id="8_dummy"]
+[ext_resource type="PackedScene" path="res://entities/bosses/boss_base.tscn" id="9_boss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(4240, 380)
@@ -471,6 +473,10 @@ max_count = 1
 patrol_half_width = 400
 
 [node name="Stations" type="Node2D" parent="."]
+
+[node name="Dummies" type="Node2D" parent="."]
+
+[node name="Bosses" type="Node2D" parent="."]
 
 [node name="Npcs" type="Node2D" parent="."]
 

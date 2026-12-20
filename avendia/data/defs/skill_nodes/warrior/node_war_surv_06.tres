@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_surv_06"
+display_name = "Plated Hide"
+description = "+3% Armor"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_tempo_06", &"node_war_tempo_05"])
+graph_pos = Vector2(10.952, 5.32)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"ARMOR_PCT": 0.03
+})
+max_rank = 1

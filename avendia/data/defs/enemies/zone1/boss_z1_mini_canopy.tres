@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"boss_z1_mini_canopy"
+display_name = "Suncrest Moth"
+level_min = 13
+level_max = 13
+max_hp = 3200
+atk = 44
+armor_pct = 0.1
+magic_res_pct = 0.1
+exp_reward = 300
+gold_min = 300
+gold_max = 420
+loot_table = Array[Dictionary]([{"item_id": &"item_z1_chase_amulet", "chance": 0.25}, {"item_id": &"ess_z1_verdant", "chance": 0.5}, {"item_id": &"item_z1_amulet", "chance": 0.35}, {"item_id": &"item_z1_ring", "chance": 0.35}, {"item_id": &"item_z1_staff", "chance": 0.35}])
+behaviors = Array[StringName]([&"FlyChaseMover", &"HoverDive"])
+behavior_params = Dictionary[StringName, float]({
+&"dive_windup": 0.9,
+&"dust_burst_count": 5.0
+})
+move_speed = 70.0
+is_boss = true
+boss_rarity_bonus = 45.0
+boss_rarity_bonus_per_tier = 0.0
+rarity_floor = &"RARE"
+augment_drops = Array[Dictionary]([])
+body_size = Vector2(240.0, 180.0)
+tint = Color(0.95, 0.85, 0.55, 1.0)
+shape_kind = &"hornet"

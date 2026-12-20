@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_tempo_05"
+display_name = "Rage Well"
+description = "+8% Rage Generation"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_off_11", &"node_war_off_12"])
+graph_pos = Vector2(9.399, 4.83)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"RESOURCE_GEN": 0.08
+})
+max_rank = 1

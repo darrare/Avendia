@@ -24,6 +24,8 @@ var gear: Array[ItemInstance] = []
 ## Loot that would not have fit in the Shared Bag and was left behind.
 var overflow_count: int = 0
 var potions_consumed: Dictionary[StringName, int] = {}
+## Zone Scrap banked by Field Auto-Salvage (ground-filtered drops) during the simulation.
+var auto_salvaged: Dictionary[StringName, int] = {}
 
 
 func get_levels_gained() -> int:

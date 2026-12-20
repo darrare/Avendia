@@ -37,5 +37,5 @@ reward_unlock_flags = Array[StringName]([])
 reward_skill_points = 0
 reward_belt_slot = false
 bonus_item_id = &""
-bonus_item_chance = 0
+bonus_item_chance = 0.0
 coming_soon = false

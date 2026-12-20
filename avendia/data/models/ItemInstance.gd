@@ -26,7 +26,19 @@ var rolled_base_value: float = 0.0
 var standard_affixes: Array[Dictionary] = [] ## [{ "affix_id": String, "value": float, "spike_count": int }]
 var legendary_affix_id: StringName = &""
 var masterwork_level: int = 0 ## 0..20
-var socketed_gem_ids: Array[StringName] = []
+## Zone the item belongs to (1..4); 0 = unset (falls back to ItemDef.zone_tier).
+var zone_tier: int = 0
+## Essence-milestone rerolls spent on this item (escalating gold: base * min(128, 2^n)).
+var mw_rerolls_used: int = 0
+## Per standard affix: Essence-milestone bonus fraction (0.15..0.25 per roll), parallel to
+## standard_affixes. final = value * (1 + bonus). Missing entries count as 0.
+var affix_milestone_bonus: Array[float] = []
+## Standard-affix indices boosted by a Forge Surge (Crafting Bench, shown as a star).
+var forge_surge_affixes: Array[int] = []
+const MAX_SOCKETS: int = 2
+## Gem sockets punched at the Anvil (0..2); socketed_gems holds one gem id per filled socket.
+var socket_count: int = 0
+var socketed_gems: Array[StringName] = []
 var invested_materials: Dictionary[StringName, int] = {} ## Refundable base materials (salvage)
 ## Runtime extra: which affix each reached milestone boosted, in milestone order
 ## (+5, +10, ...). -1 = the base stat (items without affixes). Lets rerolls move a spike.
@@ -56,7 +68,11 @@ func get_spike_count(index: int) -> int:
 ## Affix value including milestone spikes.
 func get_affix_value(index: int) -> float:
 	var value: float = SerializationUtil.get_float(standard_affixes[index], "value", 0.0)
-	return value * (1.0 + MILESTONE_SPIKE * float(get_spike_count(index)))
+	return value * (1.0 + MILESTONE_SPIKE * float(get_spike_count(index)) + get_milestone_bonus(index))
+
+
+func get_milestone_bonus(index: int) -> float:
+	return affix_milestone_bonus[index] if index >= 0 and index < affix_milestone_bonus.size() else 0.0
 
 
 func get_base_spike_count() -> int:
@@ -90,7 +106,7 @@ func add_invested(materials: Dictionary[StringName, int]) -> void:
 
 func to_dict() -> Dictionary:
 	var gems: Array[String] = []
-	for gem_id: StringName in socketed_gem_ids:
+	for gem_id: StringName in socketed_gems:
 		gems.append(String(gem_id))
 	var invested: Dictionary = {}
 	for material_id: StringName in invested_materials:
@@ -104,7 +120,12 @@ func to_dict() -> Dictionary:
 		"standard_affixes": standard_affixes.duplicate(true),
 		"legendary_affix_id": String(legendary_affix_id),
 		"masterwork_level": masterwork_level,
-		"socketed_gem_ids": gems,
+		"zone_tier": zone_tier,
+		"mw_rerolls_used": mw_rerolls_used,
+		"affix_milestone_bonus": affix_milestone_bonus.duplicate(),
+		"forge_surge_affixes": forge_surge_affixes.duplicate(),
+		"socket_count": socket_count,
+		"socketed_gems": gems,
 		"invested_materials": invested,
 		"milestone_affix_indices": milestone_affix_indices.duplicate(),
 	}
@@ -129,8 +150,20 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 			})
 	inst.legendary_affix_id = StringName(SerializationUtil.get_string(data, "legendary_affix_id", ""))
 	inst.masterwork_level = clampi(SerializationUtil.get_int(data, "masterwork_level", 0), 0, MAX_MASTERWORK)
-	for gem: Variant in SerializationUtil.get_array(data, "socketed_gem_ids"):
-		inst.socketed_gem_ids.append(StringName(str(gem)))
+	inst.zone_tier = clampi(SerializationUtil.get_int(data, "zone_tier", 0), 0, 4)
+	inst.mw_rerolls_used = maxi(0, SerializationUtil.get_int(data, "mw_rerolls_used", 0))
+	for bonus: Variant in SerializationUtil.get_array(data, "affix_milestone_bonus"):
+		if bonus is int or bonus is float:
+			var bonus_value: float = bonus
+			inst.affix_milestone_bonus.append(maxf(0.0, bonus_value))
+	for surge: Variant in SerializationUtil.get_array(data, "forge_surge_affixes"):
+		if surge is int or surge is float:
+			var surge_index: float = surge
+			inst.forge_surge_affixes.append(roundi(surge_index))
+	for gem: Variant in SerializationUtil.get_array(data, "socketed_gems"):
+		inst.socketed_gems.append(StringName(str(gem)))
+	inst.socket_count = clampi(SerializationUtil.get_int(data, "socket_count", 0), 0, MAX_SOCKETS)
+	inst.socket_count = maxi(inst.socket_count, mini(inst.socketed_gems.size(), MAX_SOCKETS))
 	var invested: Dictionary = SerializationUtil.get_dict(data, "invested_materials")
 	for key: Variant in invested:
 		inst.invested_materials[StringName(str(key))] = SerializationUtil.get_int(invested, str(key), 0)

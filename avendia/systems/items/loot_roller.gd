@@ -1,15 +1,17 @@
 class_name LootRoller
 extends RefCounted
-## Gear rolling (docs/CONTENT_ITEMS_AFFIXES.md §1-3):
+## Gear building (docs/GameplayFeatures/items_and_loot.md, affixes.md):
 ## - base percentile: 3-dice Irwin-Hall bell curve shifted upward by Luck,
-## - rarity: weighted tiers (Rare+ weights scaled by INT Rare Drop Chance %),
 ## - affixes: count by rarity, distinct, slot-eligible, zone-scaled,
-## - Legendary: 5 affixes + 1 Legendary Efficiency Affix.
+## - Legendary (drop-only): 5 affixes + 1 Legendary Efficiency Affix,
+## - innate gem sockets: rare chance of 1, very rarely 2 on socket-eligible templates.
+## Drop rarity comes from LootGenerator (score R); Crafting Bench rarity is the weighted table below.
 
 const LUCK_FACTOR: float = 0.005
-## Weights for COMMON, UNCOMMON, RARE, EPIC, LEGENDARY.
-const DROP_RARITY_WEIGHTS: Array[float] = [45.0, 30.0, 15.0, 8.0, 2.0]
-## Anvil crafts: Uncommon to Epic (Legendary only drops).
+## Chance an eligible template rolls an innate socket, and that it rolls a second one.
+const INNATE_SOCKET_CHANCE: float = 0.05
+const INNATE_SECOND_SOCKET_CHANCE: float = 0.01
+## Crafting Bench output (transitional table until Phase 6): Uncommon to Epic, never Legendary.
 const CRAFT_RARITY_WEIGHTS: Array[float] = [0.0, 45.0, 40.0, 15.0, 0.0]
 
 
@@ -52,7 +54,10 @@ static func create_item(def: ItemDef, rarity: StringName, percentile: float) -> 
 	var item: ItemInstance = ItemInstance.new()
 	item.uuid = ItemInstance.generate_uuid()
 	item.def_id = def.id
+	item.zone_tier = def.zone_tier
 	item.rarity = rarity
+	if def.gem_sockets > 0 and randf() < INNATE_SOCKET_CHANCE:
+		item.socket_count = mini(2 if randf() < INNATE_SECOND_SOCKET_CHANCE else 1, mini(def.gem_sockets, ItemInstance.MAX_SOCKETS))
 	item.base_percentile = clampf(percentile, 0.0, 1.0)
 	item.rolled_base_value = round_value(def.base_stat_type, lerpf(def.base_min, def.base_max, item.base_percentile))
 	var candidates: Array[AffixDef] = []
@@ -72,10 +77,6 @@ static func create_item(def: ItemDef, rarity: StringName, percentile: float) -> 
 		if not legendaries.is_empty():
 			item.legendary_affix_id = legendaries[randi() % legendaries.size()].id
 	return item
-
-
-static func roll_drop(def: ItemDef, luck: float, rare_drop_bonus: float) -> ItemInstance:
-	return create_item(def, roll_rarity(DROP_RARITY_WEIGHTS, rare_drop_bonus), roll_percentile(luck))
 
 
 ## Percent stats keep 3 decimals (0.034 = 3.4%); flat stats are whole numbers.

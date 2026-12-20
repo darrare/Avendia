@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mile_mag_overload"
+display_name = "Arcane Overload"
+description = "All Mana-spending spells cost +50% more Mana, but deal +100% increased Magical Damage."
+node_type = &"MILESTONE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_mag_tempo_08", &"node_mag_surv_08", &"node_mag_surv_05", &"node_mag_surv_06"])
+graph_pos = Vector2(6.322, 0.0)
+ability_tag_unlocks = Array[StringName]([&"ARCANE_OVERLOAD"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"mana_cost_mult": 0.5,
+&"damage_bonus": 1.0
+})

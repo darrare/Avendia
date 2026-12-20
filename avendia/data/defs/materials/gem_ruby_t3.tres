@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"gem_ruby_t3"
+display_name = "Radiant Ruby"
+category = &"GEMS"
+zone_tier = 1
+tier = 3
+sort_order = 11
+description = "+3.5% Crit Chance when socketed (Weapon, Chest, Amulet, Ring)."
+gem_stat_key = &"CRIT_CHANCE"
+gem_stat_value = 0.035

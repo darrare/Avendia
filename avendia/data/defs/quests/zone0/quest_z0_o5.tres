@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"BOSS"
+target_id = &"boss_z0_elite"
+target_count = 1
+description = "Defeat the Guardian of the Hollow"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z0_o5"
+title = "Guardian's Trial"
+description = "Herald: the Guardian's slam takes 1.5 seconds to land. Jump over it, strike back, then report to me to be sent to Greenhollow Village."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_z0_herald"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 1
+prerequisite_quest_id = &"quest_z0_o4b"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 100
+reward_gold = 60
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([&"UNLOCK_ZONE_0_COMPLETE", &"UNLOCK_WORLD_MAP"])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0.0
+coming_soon = false

@@ -88,17 +88,17 @@ func refresh() -> void:
 	var roster: RosterData = AccountManager.roster
 	var collapsed: bool = is_collapsed()
 	_shown_collapsed = collapsed
-	visible = not roster.is_empty() and AccountManager.has_flag(UnlockFlags.ROSTER_SLOT_2)
+	visible = not roster.is_empty() and AccountManager.is_roster_unlocked()
 	for portrait: RosterPortrait in _portraits:
 		var i: int = portrait.slot_index
 		var character: CharacterData = roster.get_character(i)
 		if character != null:
-			portrait.show_character(character, i == roster.active_index)
-		elif i < roster.slots_unlocked:
+			portrait.show_character(character, i == roster.active_character_index)
+		elif i < roster.unlocked_slots:
 			portrait.show_empty()
 		else:
 			portrait.show_locked()
-		portrait.visible = (i == roster.active_index) if collapsed else true
+		portrait.visible = (i == roster.active_character_index) if collapsed else true
 		portrait.disabled = portrait.mode == RosterPortrait.Mode.LOCKED
 	_toggle.text = "»" if not collapsed else "«"
 	_toggle.tooltip_text = "Collapse roster" if not collapsed else "Expand roster"

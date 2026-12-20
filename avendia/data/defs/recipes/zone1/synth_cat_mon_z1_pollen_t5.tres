@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"synth_cat_mon_z1_pollen_t5"
+display_name = "Synthesize Ascendant Pollen Catalyst"
+category = &"SYNTHESIS"
+station = &"BENCH"
+inputs = Dictionary[StringName, int]({
+&"mat_pollen_dust": 100000
+})
+output_id = &"cat_mon_z1_pollen_t5"
+output_count = 1
+gold_cost = 0
+base_seconds = 1215.0
+mastery_level = 1
+base_exp = 10.0
+required_tier = 1

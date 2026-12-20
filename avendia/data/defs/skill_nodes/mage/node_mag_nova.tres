@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_mag_nova"
+display_name = "Frost Ring"
+description = "Unlocks Frost Ring for the hotbar. 300x140 px radial ring centered on the Mage for 180% ATK Magical + Chill (50% Slow) for 2.5s. Castable mid-air; halts downward fall for 0.25s."
+node_type = &"ACTIVE_SKILL"
+job_tier = 1
+unlocks_skill_id = &"skill_mage_nova"
+prerequisites = Array[StringName]([&"root_mag_basic"])
+graph_pos = Vector2(4.763, 8.2)
+max_rank = 1

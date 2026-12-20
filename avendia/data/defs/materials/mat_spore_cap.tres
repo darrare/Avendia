@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MaterialDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mat_spore_cap"
+display_name = "Spore Cap"
+category = &"MONSTER_DROPS"
+zone_tier = 1
+tier = 2
+sort_order = 1
+description = "Spongy cap shed by Shroomlings. Synthesizes Spore Catalysts."

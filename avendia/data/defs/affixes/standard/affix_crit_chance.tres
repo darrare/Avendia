@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_ky5sf"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_ky5sf")
+script = ExtResource("1_def")
 id = &"affix_crit_chance"
 display_name = "Crit Chance"
 stat_key = &"CRIT_CHANCE"
@@ -11,3 +11,5 @@ tier1_min = 0.03
 tier1_max = 0.07
 zone_scaling_mode = &"TEMPO"
 allowed_slots = Array[StringName]([&"slot_mainhand", &"slot_offhand", &"slot_gloves", &"slot_helmet", &"slot_ring", &"slot_amulet"])
+rollable_on_gear = true
+is_exclusive = false

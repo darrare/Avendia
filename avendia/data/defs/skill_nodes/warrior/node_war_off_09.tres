@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_off_09"
+display_name = "Rending Strikes"
+description = "+10% Crit Damage"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_off_03", &"node_war_off_04"])
+graph_pos = Vector2(3.597, 6.42)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"CRIT_DMG": 0.1
+})
+max_rank = 1

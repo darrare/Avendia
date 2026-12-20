@@ -18,6 +18,8 @@ const COLLECT_ACCEL: float = 6500.0
 const COLLECT_ARRIVE_DIST: float = 20.0
 const COLLECT_TIMEOUT: float = 0.7
 const KILL_Y: float = 6000.0
+## Group of every ground stack (consolidated station overflow looks stacks up here).
+const STACK_GROUP: StringName = &"ground_stacks"
 ## Nudge drops above the floor so the pickup area overlaps the player's body.
 const REST_OFFSET: float = 2.0
 
@@ -51,6 +53,20 @@ static func spawn(parent: Node, world_position: Vector2, new_payload: LootPayloa
 	return drop
 
 
+## Station overflow (Crafting Bench / Anvil / Cauldron output that doesn't fit the bag): ONE consolidated
+## stack per `item_id` carrying its remaining `qty`. An existing stack beside the station absorbs more.
+static func spawn_consolidated(parent: Node, world_position: Vector2, item_id: StringName, qty: int) -> GroundDrop:
+	if qty <= 0:
+		return null
+	for node: Node in parent.get_tree().get_nodes_in_group(STACK_GROUP):
+		var existing: GroundDrop = node as GroundDrop
+		if existing != null and existing.payload.kind == LootPayload.Kind.STACK and existing.payload.stack_id == item_id and not existing._collecting:
+			existing.payload.amount += qty
+			existing.refresh_label()
+			return existing
+	return spawn(parent, world_position, LootPayload.stack(item_id, qty), Vector2(randf_range(-60.0, 60.0), -700.0))
+
+
 ## Fans several drops out in a fountain above `world_position`.
 static func spawn_burst(parent: Node, world_position: Vector2, payloads: Array[LootPayload]) -> Array[GroundDrop]:
 	var drops: Array[GroundDrop] = []
@@ -66,6 +82,8 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 1 << (PhysicsLayers.PLAYER_BODY - 1)
 	monitorable = false
+	if payload.kind == LootPayload.Kind.STACK:
+		add_to_group(STACK_GROUP)
 	visuals.setup(payload.get_label(), payload.get_color(), payload.kind, payload.item.rarity if payload.kind == LootPayload.Kind.GEAR else &"")
 
 
@@ -181,11 +199,23 @@ func _fly_to_player(delta: float) -> void:
 		_try_collect()
 
 
+## Re-reads the payload's name / quantity (partial pickup, merged station overflow).
+func refresh_label() -> void:
+	visuals.set_label_text(payload.get_label())
+
+
 func _try_collect() -> void:
+	var before: int = payload.amount
+	var taken_label: String = payload.get_label()
 	if payload.collect(AccountManager.data):
-		AccountManager.notify_loot_collected(payload.get_label(), payload.get_color())
+		AccountManager.notify_loot_collected(taken_label, payload.get_color())
 		queue_free()
 		return
+	if payload.kind == LootPayload.Kind.STACK and payload.amount < before:
+		# Partial pickup: the bag took what fit; the rest stays on the ground, in place.
+		var taken: int = before - payload.amount
+		AccountManager.notify_loot_collected("%s x%d" % [ItemCatalog.get_stack_name(payload.stack_id), taken], payload.get_color())
+		refresh_label()
 	_magnet_target = null
 	landed = false
 	_landed_age = 0.0

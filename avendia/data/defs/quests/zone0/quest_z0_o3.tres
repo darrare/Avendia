@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_sunpetal"
+target_count = 3
+description = "Harvest 3 Sunpetals"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o1"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_orchard_log"
+target_count = 3
+description = "Chop 3 Orchard Logs"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o2"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_copper_ore"
+target_count = 3
+description = "Mine 3 Copper Ore"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z0_o3"
+title = "Gatherer's Primer"
+description = "Gatherer: click a node (or stand beside it and press E) to harvest. Try Herbalism, Logging and Mining, then open your Bag (I) and press Deposit All to move materials into shared Material Storage."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_z0_gatherer"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 1
+prerequisite_quest_id = &"quest_z0_o2b"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0"), SubResource("Resource_o1"), SubResource("Resource_o2")])
+reward_exp = 30
+reward_gold = 20
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([&"UNLOCK_BAG"])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0.0
+coming_soon = false

@@ -8,14 +8,18 @@ extends SkillBehavior
 ##   220 px forward) through one-way platforms.
 ## - Relentless March (RELENTLESS_MARCH): 2 charges and +8 Rage (node params),
 ##   +25% Move Speed for 2 s after dashing.
+## - Impaling Charge (IMPALING_CHARGE): drags non-boss enemies along the dash and slams
+##   them at the endpoint for +55% ATK bonus damage.
 
 const SKYBREAKER: StringName = &"SKYBREAKER_LEAP"
 const MARCH: StringName = &"RELENTLESS_MARCH"
+const IMPALE: StringName = &"IMPALING_CHARGE"
 
 var _velocity: Vector2 = Vector2.ZERO
 var _start: Vector2 = Vector2.ZERO
 var _leaping: bool = false
 var _already_hit: Array[Hurtbox] = []
+var _dragged: Array[Hurtbox] = []
 
 
 ## The dash itself is a fixed-time movement, not scaled by Attack Speed.
@@ -36,6 +40,7 @@ func on_begin() -> void:
 		_velocity = Vector2(direction * get_param(&"dash_distance", 360.0) / maxf(_lock, 0.01), 0.0)
 	_start = player.global_position
 	_already_hit.clear()
+	_dragged.clear()
 	var dr: Dictionary[StringName, float] = {StatIds.DAMAGE_REDUCTION: get_param(&"dr_pct", 0.2)}
 	get_combat().add_buff(TimedBuff.create(&"buff_vanguard_rush", "Vanguard Rush", get_param(&"dr_duration", 1.5), dr))
 	player.visuals.play_dash()
@@ -47,6 +52,7 @@ func update(delta: float) -> bool:
 	player.velocity = _velocity
 	player.move()
 	_sweep(previous, player.global_position)
+	_drag_along()
 	var blocked: bool = player.is_on_wall() or (_leaping and player.is_on_ceiling())
 	if blocked or _elapsed >= _lock:
 		_finish()
@@ -55,6 +61,7 @@ func update(delta: float) -> bool:
 
 
 func _finish() -> void:
+	_slam_dragged()
 	var travel: Vector2 = player.global_position - _start
 	var center: Vector2 = (_start + player.global_position) * 0.5 + Vector2(0.0, skill.hitbox_offset.y)
 	AreaFlash.spawn(player.get_parent(), center, Vector2(absf(travel.x) + 48.0, absf(travel.y) + skill.hitbox_size.y), skill.hud_color, 0.25)
@@ -79,3 +86,34 @@ func _sweep(from: Vector2, to: Vector2) -> void:
 			continue
 		_already_hit.append(hurtbox)
 		deliver_hit(hurtbox, make_hit(skill.damage_coeff))
+		if has_tag(IMPALE) and not hurtbox.is_boss:
+			_dragged.append(hurtbox)
+
+
+## Impaling Charge: every impaled enemy is pulled to the Warrior's current position.
+func _drag_along() -> void:
+	for hurtbox: Hurtbox in _dragged:
+		_pull_to_player(hurtbox, absf(player.get_body_center().x - hurtbox.get_center().x))
+
+
+func _pull_to_player(hurtbox: Hurtbox, distance: float) -> void:
+	if not is_instance_valid(hurtbox) or not hurtbox.is_active() or distance < 1.0:
+		return
+	var pull: HitData = HitData.new()
+	pull.is_damaging = false
+	pull.source_skill_id = skill.id
+	pull.cast_id = cast_id
+	pull.pull_to = player.get_body_center()
+	pull.pull_distance = distance
+	pull.knockback_direction = player.facing
+	hurtbox.receive_hit(pull)
+
+
+## Impaling Charge: slam every dragged enemy at the endpoint for the bonus damage.
+func _slam_dragged() -> void:
+	for hurtbox: Hurtbox in _dragged:
+		if not is_instance_valid(hurtbox) or not hurtbox.is_active():
+			continue
+		_pull_to_player(hurtbox, absf(player.get_body_center().x - hurtbox.get_center().x))
+		deliver_hit(hurtbox, make_hit(tag_param(IMPALE, &"slam_coeff", 0.55)))
+	_dragged.clear()

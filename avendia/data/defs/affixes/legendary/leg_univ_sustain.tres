@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_np3tc"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_np3tc")
+script = ExtResource("1_def")
 id = &"leg_univ_sustain"
 display_name = "Aegis Conversion"
 is_legendary_efficiency = true
-description = "15% of Life on Hit overhealing becomes a temporary shield (up to 20% Max HP)."
+description = "15% of Life on Hit overheal becomes a shield up to 20% Max HP."
 params = Dictionary[StringName, float]({
-&"cap_pct": 0.2,
-&"conversion": 0.15
+&"conversion": 0.15,
+&"cap_pct": 0.2
 })

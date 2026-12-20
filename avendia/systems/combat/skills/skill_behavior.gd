@@ -43,8 +43,12 @@ func tag_param(tag: StringName, key: StringName, default_value: float) -> float:
 
 
 ## resource_delta after skill-tree overrides (negative = cost, positive = gain).
+## Mage milestones (Overload / Cadence / Chrono-Alacrity) scale spell costs.
 func get_resource_delta() -> float:
-	return get_combat().talents.get_resource_delta(skill)
+	var delta: float = get_combat().talents.get_resource_delta(skill)
+	if delta < 0.0:
+		return -get_combat().modify_spell_cost(skill.id, -delta)
+	return delta
 
 
 func get_cost() -> float:
@@ -121,7 +125,7 @@ func on_strike() -> void:
 
 # --- Helpers for subclasses ---------------------------------------------------------
 
-## Per-target damage multiplier hook (e.g. Guillotine's execute bonus).
+## Per-target damage multiplier hook (e.g. First Strike's bonus vs. targets above 80% HP).
 func get_target_multiplier(_hurtbox: Hurtbox) -> float:
 	return 1.0
 
@@ -131,11 +135,10 @@ func get_target_multiplier(_hurtbox: Hurtbox) -> float:
 func deliver_hit(hurtbox: Hurtbox, hit: HitData) -> void:
 	var combat: PlayerCombatState = get_combat()
 	combat.modify_outgoing_hit(hit, hurtbox)
-	var ratio_before: float = hurtbox.health_ratio
 	hurtbox.receive_hit(hit)
 	combat.on_hit_dealt(hit)
-	if hit.is_damaging and ratio_before > 0.0 and hurtbox.health_ratio <= 0.0:
-		combat.on_target_killed(ratio_before)
+	if hit.bleed_total > 0.0 and hit.is_damaging and hurtbox.is_active():
+		BleedEffect.start(player.get_parent(), combat, hurtbox, hit.bleed_total, combat.talents.get_tag_param(PlayerCombatState.MILE_CARNAGE, &"bleed_duration", 8.0), hit.damage_type)
 
 
 func make_hit(damage_coeff: float, extra_multiplier: float = 1.0) -> HitData:
@@ -148,7 +151,8 @@ func make_hit(damage_coeff: float, extra_multiplier: float = 1.0) -> HitData:
 
 
 ## Strikes every hurtbox in a world-space rect. Returns the hits delivered.
-func strike_at(center: Vector2, size: Vector2, damage_coeff: float, knockback: float = 0.0, slow_percent: float = 0.0, slow_duration: float = 0.0) -> Array[HitData]:
+## `freeze_duration` > 0 freezes non-boss targets solid (Flash Freeze) instead of slowing them.
+func strike_at(center: Vector2, size: Vector2, damage_coeff: float, knockback: float = 0.0, slow_percent: float = 0.0, slow_duration: float = 0.0, freeze_duration: float = 0.0, periodic: bool = false) -> Array[HitData]:
 	# AoE Radius gear affix enlarges every area strike.
 	size *= 1.0 + get_combat().modifiers.get_value(StatIds.AOE_RADIUS)
 	AreaFlash.spawn(player.get_parent(), center, size, skill.hud_color)
@@ -158,6 +162,10 @@ func strike_at(center: Vector2, size: Vector2, damage_coeff: float, knockback: f
 		hit.knockback = knockback
 		hit.slow_percent = slow_percent
 		hit.slow_duration = slow_duration
+		hit.is_periodic = periodic
+		if freeze_duration > 0.0 and not hurtbox.is_boss:
+			hit.freeze_duration = freeze_duration
+			hit.slow_duration = 0.0
 		deliver_hit(hurtbox, hit)
 		delivered.append(hit)
 	return delivered
@@ -166,6 +174,33 @@ func strike_at(center: Vector2, size: Vector2, damage_coeff: float, knockback: f
 ## strike_at() using an offset from the feet mirrored by facing.
 func strike_offset(offset: Vector2, size: Vector2, damage_coeff: float, knockback: float = 0.0, slow_percent: float = 0.0, slow_duration: float = 0.0) -> Array[HitData]:
 	return strike_at(player.get_facing_point(offset), size, damage_coeff, knockback, slow_percent, slow_duration)
+
+
+## First solid / one-way floor below `point` (within `max_drop` px); `point` itself if none.
+func find_ground_below(point: Vector2, max_drop: float = 320.0) -> Vector2:
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(point, point + Vector2(0.0, max_drop),
+		PhysicsLayers.BIT_WORLD_SOLID | PhysicsLayers.BIT_ONE_WAY_PLATFORM)
+	var hit: Dictionary = player.get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return point
+	var position: Variant = hit.get("position", point)
+	return position if position is Vector2 else point
+
+
+## Spawns a lingering ground zone whose ticks deal `coeff_per_tick` ATK (periodic, no Bleed).
+func spawn_ground_zone(feet_point: Vector2, size: Vector2, duration: float, interval: float, coeff_per_tick: float, color: Color) -> void:
+	var center: Vector2 = feet_point - Vector2(0.0, size.y * 0.5)
+	GroundHazard.spawn(player.get_parent(), center, size, duration, interval, _on_zone_tick.bind(coeff_per_tick), color)
+
+
+func _on_zone_tick(center: Vector2, size: Vector2, coeff: float) -> void:
+	if player == null or not is_instance_valid(player) or player.combat == null:
+		return
+	for hurtbox: Hurtbox in CombatQuery.hurtboxes_in_rect(player.get_world_2d(), center, size):
+		var hit: HitData = make_hit(coeff)
+		hit.stack_numbers = false  # damage over time: every tick at the base point
+		hit.is_periodic = true
+		deliver_hit(hurtbox, hit)
 
 
 func get_param(key: StringName, default_value: float) -> float:

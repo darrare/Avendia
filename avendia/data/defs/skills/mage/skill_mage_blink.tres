@@ -1,21 +1,24 @@
 [gd_resource type="Resource" script_class="SkillDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_t0u5y"]
+[ext_resource type="Script" path="res://data/defs/SkillDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_t0u5y")
+script = ExtResource("1_def")
 id = &"skill_mage_blink"
 display_name = "Phase Blink"
-description = "Instant 280 px teleport in the held direction, passing through one-way platforms and enemies. Arcane sparks deal 105% INT Magical at origin and destination."
+description = "Instant 280 px teleport in the held direction, passing through one-way platforms and enemies. Arcane sparks deal 105% ATK Magical at origin and destination."
 resource_delta = -15.0
 cooldown = 5.5
 damage_coeff = 1.05
 damage_type = &"MAGICAL"
-hitbox_size = Vector2(140, 140)
-hitbox_offset = Vector2(0, -48)
-modifier_node_ids = Array[StringName]([&"mod_blink_free", &"mod_blink_blast"])
+hitbox_size = Vector2(140.0, 140.0)
+hitbox_offset = Vector2(0.0, -48.0)
+modifier_node_ids = Array[StringName]([&"mod_blink_free", &"mod_blink_blast", &"mod_blink_decoy"])
+lock_duration = 0.0
+strike_time = 0.0
 hud_glyph = "PB"
-hud_color = Color(0.8, 0.55, 1, 1)
+hud_color = Color(0.8, 0.55, 1.0, 1.0)
 params = Dictionary[StringName, float]({
-&"blink_distance": 280.0
+&"blink_distance": 280.0,
+&"mobility": 1.0
 })

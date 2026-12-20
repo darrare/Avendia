@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mile_war_fury"
+display_name = "Unbridled Fury"
+description = "Deal +30% increased Physical Damage at or above 33 Rage, but deal 15% less damage below 33 Rage."
+node_type = &"MILESTONE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_war_tempo_08", &"node_war_surv_08", &"node_war_surv_05", &"node_war_surv_06"])
+graph_pos = Vector2(6.322, 0.0)
+ability_tag_unlocks = Array[StringName]([&"UNBRIDLED_FURY"])
+max_rank = 1
+params = Dictionary[StringName, float]({
+&"rage_threshold": 33.0,
+&"bonus": 0.3,
+&"penalty": -0.15
+})

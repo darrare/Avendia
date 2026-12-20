@@ -15,11 +15,12 @@ var _cost: Label
 var _timer: Label
 var _charges: Label
 var _has_cooldown: bool = false
+var _empty: bool = false
 
 
 func _init() -> void:
 	custom_minimum_size = SLOT_SIZE
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS  # tooltips need hover events
 	_background = _rect(Color(0.12, 0.13, 0.2, 0.85))
 	_cooldown = _rect(Color(0.0, 0.0, 0.05, 0.7))
 	_glyph = _label(32, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
@@ -32,7 +33,8 @@ func _init() -> void:
 
 
 ## `resource_delta` is the effective value (SkillController.get_resource_delta()).
-func setup(skill: SkillDef, key_text: String, resource_color: Color, resource_delta: float) -> void:
+func setup(skill: SkillDef, key_text: String, resource_color: Color, resource_delta: float, tooltip: String = "") -> void:
+	_empty = false
 	_background.color = Color(skill.hud_color.darkened(0.55), 0.9)
 	_glyph.text = skill.hud_glyph
 	_key.text = key_text
@@ -43,19 +45,36 @@ func setup(skill: SkillDef, key_text: String, resource_color: Color, resource_de
 		_cost.text = "+%d" % roundi(resource_delta)
 	else:
 		_cost.text = ""
-	tooltip_text = "%s\n%s" % [skill.display_name, skill.description]
+	tooltip_text = tooltip if tooltip != "" else "%s\n%s" % [skill.display_name, skill.description]
 	# Spenders are gated by resource + attack speed only: no cooldown overlay at all.
 	_has_cooldown = skill.cooldown > 0.0
 	_cooldown.visible = _has_cooldown
 	_timer.visible = false
 
 
+## An unfilled hotbar slot (every class starts with 4 until the Job Web unlocks skills).
+func setup_empty(key_text: String) -> void:
+	_empty = true
+	_background.color = Color(0.1, 0.1, 0.14, 0.55)
+	_glyph.text = ""
+	_key.text = key_text
+	_cost.text = ""
+	_charges.text = ""
+	_cooldown.visible = false
+	_timer.visible = false
+	tooltip_text = "Empty slot: unlock a skill in the Job Web (K), then equip it here."
+
+
 ## Shows the available charge count only for skills with more than 1 charge.
 func set_charges(current: int, maximum: int) -> void:
+	if _empty:
+		return
 	_charges.text = str(current) if maximum > 1 else ""
 
 
 func update_state(cooldown_ratio: float, cooldown_remaining: float, affordable: bool) -> void:
+	if _empty:
+		return
 	var cooling: bool = _has_cooldown and cooldown_remaining > 0.0
 	_cooldown.position = Vector2.ZERO
 	_cooldown.size = Vector2(SLOT_SIZE.x, SLOT_SIZE.y * (clampf(cooldown_ratio, 0.0, 1.0) if cooling else 0.0))

@@ -1,6 +1,7 @@
 class_name RecipeCatalog
 extends RefCounted
-## Loads every BrewRecipeDef under res://data/defs/recipes/ (new recipes = new .tres).
+## Loads every BrewRecipeDef under res://data/defs/recipes/ (new recipes = new .tres):
+## Cauldron brews / transmutations and Crafting Bench synthesis recipes.
 
 const RECIPES_DIR: String = "res://data/defs/recipes/"
 
@@ -19,6 +20,14 @@ static func get_all() -> Array[BrewRecipeDef]:
 	var result: Array[BrewRecipeDef] = []
 	for id: StringName in _order:
 		result.append(_recipes[id])
+	return result
+
+
+static func get_by_station(station: StringName) -> Array[BrewRecipeDef]:
+	var result: Array[BrewRecipeDef] = []
+	for recipe: BrewRecipeDef in get_all():
+		if recipe.station == station:
+			result.append(recipe)
 	return result
 
 

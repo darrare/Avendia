@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"KILL"
+target_id = &"enemy_z0_crawler"
+target_count = 5
+description = "Defeat 5 Ridge Crawlers"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o1"]
+script = ExtResource("2_obj")
+objective_type = &"SPEND_SKILL_POINT"
+target_id = &""
+target_count = 1
+description = "Spend a Skill Point in the Skill Tree"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o2"]
+script = ExtResource("2_obj")
+objective_type = &"AUTO_SECONDS"
+target_id = &""
+target_count = 10
+description = "Keep Auto Mode on for 10 seconds"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z0_o4"
+title = "Ascent Ridge"
+description = "Pathfinder: the exit portal is high above, where my Apprentice waits. Climb up and report to the Apprentice. Open the Skill Tree (K) and spend a point, then switch on Auto Mode (T) while you climb: it only attacks from the target's platform. Gear that drops can be equipped from the Bag (I)."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_z0_pathfinder"
+turn_in_id = &"npc_z0_apprentice"
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 1
+prerequisite_quest_id = &"quest_z0_o3b"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0"), SubResource("Resource_o1"), SubResource("Resource_o2")])
+reward_exp = 60
+reward_gold = 30
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([&"UNLOCK_BAG", &"UNLOCK_SKILL_TREE", &"UNLOCK_AUTO_MODE"])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0.0
+coming_soon = false

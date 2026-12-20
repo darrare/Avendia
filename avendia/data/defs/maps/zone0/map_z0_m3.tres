@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z0_m3"
+zone_id = &"zone_tutorial"
+display_name = "Quiet Clearing"
+scene_path = "res://maps/zone0/m3/map_z0_m3.tscn"
+recommended_level = 1
+level_range = "Gathering"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z0_m2", &"map_z0_m4"])
+enemy_spawns = Array[Dictionary]([])
+gather_node_ids = Array[StringName]([&"node_z0_herb", &"node_z0_tree", &"node_z0_ore"])
+gate_map_id = &"map_z0_m2"
+gate_kills = 10
+requires_visited_id = &"map_z0_m2"
+requires_quest_id = &"quest_z0_o2"
+world_map_position = Vector2(0.5, 0.5)
+sort_index = 3
+boss_id = &""
+feature_ids = Array[StringName]([])
+npc_ids = Array[StringName]([&"npc_z0_gatherer"])

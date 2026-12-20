@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AffixDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"leg_univ_first_strike"
+display_name = "Opening Momentum"
+is_legendary_efficiency = true
+description = "Hits against enemies above 80% HP grant +20% Move Speed and +15% Attack/Cast Speed for 3.0s (3.0s ICD)."
+params = Dictionary[StringName, float]({
+&"move_speed": 0.2,
+&"attack_speed": 0.15,
+&"duration": 3.0,
+&"icd": 3.0,
+&"hp_threshold": 0.8
+})

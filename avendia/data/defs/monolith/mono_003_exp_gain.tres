@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MonolithRewardDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MonolithRewardDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mono_003_exp_gain"
+display_name = "+3% EXP Gain"
+points_required = 3
+stat_key = &"EXP_GAIN"
+value = 0.03
+description = "Unlocks at 3 Monolith Points: +3% EXP Gain (account-wide)."

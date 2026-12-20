@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_war_cleave"
+display_name = "Earthshatter"
+description = "Unlocks Earthshatter for the hotbar. 220x100 px frontal shockwave for 210% ATK Physical + 35% knockback. Cast mid-air to fast-fall straight down (1400 px/s) and slam on landing."
+node_type = &"ACTIVE_SKILL"
+job_tier = 1
+unlocks_skill_id = &"skill_warrior_cleave"
+prerequisites = Array[StringName]([&"root_war_basic"])
+graph_pos = Vector2(6.322, 5.5)
+max_rank = 1

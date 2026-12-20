@@ -10,7 +10,7 @@ const MILESTONE_REAGENTS: int = 10
 const REROLL_GOLD: int = 200
 ## Zone 2-4 reagents/catalysts are placeholders until those zones ship (FUTURE_EXPANSION).
 const ZONE_REAGENTS: Array[StringName] = [&"", &"mat_z2_reagent", &"mat_z3_reagent", &"mat_z4_reagent"]
-const ZONE_CATALYSTS: Array[StringName] = [&"cat_verdant_essence", &"cat_z2_catalyst", &"cat_z3_catalyst", &"cat_z4_catalyst"]
+const ZONE_CATALYSTS: Array[StringName] = [&"ess_z1_verdant", &"cat_z2_catalyst", &"cat_z3_catalyst", &"cat_z4_catalyst"]
 
 
 ## Zone tier (1..4) whose materials a target level uses.

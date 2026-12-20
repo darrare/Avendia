@@ -20,13 +20,13 @@ func bind(player: Player, popup: TutorialPopup) -> void:
 
 ## Shows `tip_id` once per account.
 func trigger(tip_id: StringName) -> void:
-	if _popup == null or AccountManager.data.quests.has_seen_tutorial(tip_id):
+	if _popup == null or AccountManager.data.quest_store.has_seen_tutorial(tip_id):
 		return
 	_popup.queue_tip(tip_id)
 
 
 func on_map_entered(map: MapDef) -> void:
-	if map.id == MapCatalog.FIRST_MAP_ID:
+	if map.id == MapCatalog.ZONE_0_FIRST_MAP_ID:
 		trigger(&"talk_npc")
 	if map.is_town:
 		trigger(&"town_arrive")
@@ -35,7 +35,7 @@ func on_map_entered(map: MapDef) -> void:
 
 
 func _on_tip_shown(tip_id: StringName) -> void:
-	AccountManager.data.quests.mark_tutorial_seen(tip_id)
+	AccountManager.data.quest_store.mark_tutorial_seen(tip_id)
 
 
 func _process(delta: float) -> void:
@@ -46,13 +46,13 @@ func _process(delta: float) -> void:
 	var account: AccountData = AccountManager.data
 	if not account.bag.gear.is_empty() and AccountManager.has_flag(UnlockFlags.BAG):
 		trigger(&"gear_drop")
-	if not account.quests.pinned.is_empty():
+	if not account.active_quest_log.pinned.is_empty():
 		trigger(&"quest_tracker")
 	if AccountManager.has_flag(UnlockFlags.BAG):
 		for stack_id: StringName in account.bag.stacks:
 			if ItemCatalog.is_potion(stack_id) and account.bag.get_stack_count(stack_id) > 0:
 				trigger(&"first_potion")
-		if not account.storage.counts.is_empty():
+		if not account.material_storage.counts.is_empty():
 			trigger(&"first_material")
 	if AccountManager.has_flag(UnlockFlags.SKILL_TREE) and _player.character.get_unspent_skill_points() > 0:
 		trigger(&"skill_point")

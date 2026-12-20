@@ -72,7 +72,7 @@ func _refresh() -> void:
 	var shown: int = 0
 	var ready: Array[QuestDef] = QuestGiverRules.get_ready(_giver_id, account, character)
 	for def: QuestDef in ready:
-		_add_quest_card(def, "Turn In", account, character, Color(1.0, 0.9, 0.25))
+		_add_quest_card(def, "Turn In", account, character, QuestDef.get_type_color(def.quest_type))
 		shown += 1
 	for def: QuestDef in QuestGiverRules.get_offers(_giver_id, account, character):
 		_add_quest_card(def, "Accept", account, character, Color(1.0, 0.6, 0.15))
@@ -105,6 +105,18 @@ func _idle_line() -> String:
 			return "Something stirs at the end of the Hive Overlook... but not yet."
 		&"npc_elm":
 			return "The Grove Wardens thank you for your service."
+		&"npc_z0_instructor":
+			return "Take the east portal to the Slime Paddock when you are ready."
+		&"npc_z0_healer":
+			return "Slimes first, then the Quiet Clearing lies to the east."
+		&"npc_z0_gatherer":
+			return "Head east to Ascent Ridge when you have your fill of herbs, logs and ore."
+		&"npc_z0_pathfinder":
+			return "Climb to the top of the ridge: my Apprentice is waiting by the exit portal."
+		&"npc_z0_apprentice":
+			return "The Guardian's Hollow lies through the portal beside me."
+		&"npc_z0_herald":
+			return "Greenhollow Village awaits, hero."
 	return "Nothing for you right now."
 
 

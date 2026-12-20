@@ -1,18 +1,18 @@
 [gd_resource type="Resource" script_class="AffixDef" format=3]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_r2klu"]
+[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_def"]
 
 [resource]
-script = ExtResource("1_r2klu")
+script = ExtResource("1_def")
 id = &"leg_war_rage_dump"
 display_name = "Seismic Overdrive"
 is_legendary_efficiency = true
-description = "Warrior: spending 50+ Rage within 3.0s triggers a 180x90 px shockwave dealing 120% Physical."
+description = "Warrior: spending 50+ Rage within 3.0s triggers a 180x90 px shockwave for 120% ATK Physical."
 required_archetype = &"class_warrior"
 params = Dictionary[StringName, float]({
-&"damage_coeff": 1.2,
-&"height": 90.0,
 &"rage_threshold": 50.0,
+&"window": 3.0,
 &"width": 180.0,
-&"window": 3.0
+&"height": 90.0,
+&"damage_coeff": 1.2
 })

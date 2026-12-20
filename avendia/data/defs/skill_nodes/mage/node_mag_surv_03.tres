@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillNodeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/SkillNodeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"node_mag_surv_03"
+display_name = "Opening Gambit"
+description = "+8% Damage vs >80% HP"
+node_type = &"STAT_BRIDGE"
+job_tier = 1
+prerequisites = Array[StringName]([&"node_mag_tempo_03", &"node_mag_tempo_04"])
+graph_pos = Vector2(1.692, 5.32)
+stat_modifiers_per_rank = Dictionary[StringName, float]({
+&"FIRST_STRIKE_DMG": 0.08
+})
+max_rank = 1
