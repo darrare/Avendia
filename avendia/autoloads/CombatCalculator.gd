@@ -14,7 +14,7 @@ const BASE_HP: float = 100.0
 const HP_PER_LEVEL: float = 10.0
 const HP_PER_VIT: float = 15.0
 
-## Placeholder attack until a Main-Hand weapon (WEAPON_ATK, Phase 3) is equipped.
+## Every character's own attack (level-scaled). Weapon ATK and flat ATK bonuses are added on top.
 const UNARMED_ATTACK: float = 10.0
 const UNARMED_ATTACK_PER_LEVEL: float = 2.0
 
@@ -41,6 +41,14 @@ const MEGA_CRIT_BONUS: float = 1.0 ## +100% flat crit damage on Mega-Crit
 const ARMOR_RATING_K: float = 300.0
 const MAGIC_RES_RATING_K: float = 300.0
 const HASTE_RATING_K: float = 300.0
+
+## Out-of-combat HP regeneration: nothing for REGEN_DELAY seconds after the last hit taken,
+## then it ramps from REGEN_MIN_RATE to REGEN_MAX_RATE (fraction of Max HP per second)
+## over REGEN_RAMP_SECONDS.
+const REGEN_DELAY: float = 4.0
+const REGEN_RAMP_SECONDS: float = 6.0
+const REGEN_MIN_RATE: float = 0.01
+const REGEN_MAX_RATE: float = 0.05
 
 ## Outgoing damage spread (MapleStory-style damage range).
 const DAMAGE_VARIANCE_MIN: float = 0.9
@@ -94,9 +102,8 @@ func compute_derived_stats(core: CoreStats, level: int, modifiers: StatModifiers
 	var hp: float = BASE_HP + HP_PER_LEVEL * level_offset + HP_PER_VIT * float(stats.vitality)
 	stats.max_hp = maxi(1, roundi(hp * (1.0 + modifiers.get_value(StatIds.MAX_HP_PCT))))
 
-	var weapon_attack: float = modifiers.get_value(StatIds.WEAPON_ATK)
-	stats.base_attack = weapon_attack if weapon_attack > 0.0 else UNARMED_ATTACK + UNARMED_ATTACK_PER_LEVEL * level_offset
-	stats.base_attack += modifiers.get_value(StatIds.FLAT_ATK)
+	stats.base_attack = UNARMED_ATTACK + UNARMED_ATTACK_PER_LEVEL * level_offset
+	stats.base_attack += modifiers.get_value(StatIds.WEAPON_ATK) + modifiers.get_value(StatIds.FLAT_ATK)
 
 	# STR: Physical Damage & Armor % + Gathering Yield %
 	stats.physical_damage_mult = 1.0 + PHYSICAL_DMG_PER_STR * float(stats.strength) + modifiers.get_value(StatIds.PHYSICAL_DMG_PCT)
@@ -123,7 +130,26 @@ func compute_derived_stats(core: CoreStats, level: int, modifiers: StatModifiers
 	stats.magic_resist = combine_multiplicative(rating_to_percent(modifiers.get_value(StatIds.MAGIC_RES), MAGIC_RES_RATING_K), modifiers.get_value(StatIds.MAGIC_RES_PCT))
 	stats.damage_reduction = modifiers.get_value(StatIds.DAMAGE_REDUCTION)
 	stats.move_speed_mult = maxf(0.1, 1.0 + modifiers.get_value(StatIds.MOVE_SPEED))
+	stats.power_rating = compute_power_rating(stats)
 	return stats
+
+
+## Expected damage per second (reference 1 hit/s at 100% coefficient): base attack x the
+## better of Physical/Magical multipliers x (1 + attack speed) x expected Crit/Mega-Crit.
+func compute_power_rating(stats: DerivedStats) -> float:
+	var crit_p: float = clampf(stats.crit_chance, 0.0, 1.0)
+	var mega_p: float = clampf(stats.crit_chance - 1.0, 0.0, 1.0)
+	var crit_mult: float = (1.0 - crit_p) + crit_p * (stats.crit_damage + mega_p * MEGA_CRIT_BONUS)
+	var damage_mult: float = maxf(stats.physical_damage_mult, stats.magical_damage_mult)
+	return stats.base_attack * damage_mult * (1.0 + maxf(stats.attack_speed, -0.9)) * crit_mult
+
+
+## Fraction of Max HP regenerated per second `seconds_since_damage` after the last hit taken.
+func out_of_combat_regen_rate(seconds_since_damage: float) -> float:
+	if seconds_since_damage < REGEN_DELAY:
+		return 0.0
+	var ramp: float = clampf((seconds_since_damage - REGEN_DELAY) / REGEN_RAMP_SECONDS, 0.0, 1.0)
+	return lerpf(REGEN_MIN_RATE, REGEN_MAX_RATE, ramp)
 
 
 # --- Outgoing hits & crits -------------------------------------------------
@@ -133,6 +159,7 @@ func compute_derived_stats(core: CoreStats, level: int, modifiers: StatModifiers
 func roll_hit(stats: DerivedStats, damage_coeff: float, damage_type: StringName, extra_multiplier: float = 1.0) -> HitData:
 	var hit: HitData = HitData.new()
 	hit.damage_type = damage_type
+	hit.power_rating = stats.power_rating
 	hit.crit_tier = roll_crit_tier(stats.crit_chance)
 	var variance: float = randf_range(DAMAGE_VARIANCE_MIN, DAMAGE_VARIANCE_MAX)
 	var raw: float = stats.base_attack * damage_coeff * stats.get_damage_mult(damage_type) * extra_multiplier * variance

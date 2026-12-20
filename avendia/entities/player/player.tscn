@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://entities/player/player_visuals.gd" id="2_visuals"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://entities/player/states/player_fall_state.gd" id="8_fall"]
 [ext_resource type="Script" path="res://entities/player/states/player_climb_state.gd" id="9_climb"]
 [ext_resource type="Script" path="res://entities/player/states/player_attack_state.gd" id="10_attack"]
+[ext_resource type="Script" path="res://entities/player/states/player_gather_state.gd" id="11_gather"]
+[ext_resource type="Script" path="res://entities/player/auto_controller.gd" id="12_auto"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(40, 90)
@@ -131,5 +133,11 @@ script = ExtResource("9_climb")
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("10_attack")
 
+[node name="Gather" type="Node" parent="StateMachine"]
+script = ExtResource("11_gather")
+
 [node name="SkillController" type="Node" parent="."]
 script = ExtResource("3_skills")
+
+[node name="AutoController" type="Node" parent="."]
+script = ExtResource("12_auto")

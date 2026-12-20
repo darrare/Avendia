@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"BREW"
+target_id = &"mat_herbal_resin"
+target_count = 4
+description = "Brew 4 Herbal Resins in the Cauldron"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_o6"
+title = "Bubbling Beginnings"
+description = "Mira has a spare set of Brewing Cauldrons for you. Brew Herbal Resin from Sunpetal and Slime Gel, then finish the quest at the Cauldron itself."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_mira"
+turn_in_id = &"station_cauldron"
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 5
+prerequisite_quest_id = &"quest_z1_o5"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 300
+reward_gold = 120
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([&"UNLOCK_CAULDRON_1"])
+reward_unlock_flags = Array[StringName]([&"UNLOCK_SKILL_4", &"UNLOCK_CAULDRON_TUTORIAL_DONE"])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

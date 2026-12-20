@@ -4,6 +4,9 @@ extends Area2D
 
 signal hit_received(hit: HitData)
 
+## Enemy hurtboxes join this group so the Auto-AI can find targets.
+const ENEMY_GROUP: StringName = &"enemy_hurtboxes"
+
 ## Bosses ignore crowd control such as Vortex Blade pulls.
 @export var is_boss: bool = false
 ## Owner's current HP fraction (0..1), kept up to date by the owner so attackers

@@ -16,6 +16,9 @@ var _bag_cells: Array[ItemCell] = []
 var _bag_title: Label
 var _summary: Label
 var _belt_hint: Label
+var _heal_label: Label
+var _heal_slider: HSlider
+var _character: CharacterData
 
 
 func _init() -> void:
@@ -23,8 +26,17 @@ func _init() -> void:
 	_build()
 
 
+func _on_heal_threshold_changed(value: float) -> void:
+	_heal_label.text = "Auto-heal below %d%% HP" % roundi(value)
+	if _character != null:
+		_character.auto_heal_threshold = value / 100.0
+
+
 func refresh(account: AccountData, player: Player, selected_key: String) -> void:
 	var character: CharacterData = player.character
+	_character = character
+	_heal_slider.set_value_no_signal(character.auto_heal_threshold * 100.0)
+	_heal_label.text = "Auto-heal below %d%% HP" % roundi(character.auto_heal_threshold * 100.0)
 	for slot: StringName in EquipmentSlots.ALL:
 		var cell: ItemCell = _slot_cells[slot]
 		var item: ItemInstance = character.get_equipped(slot)
@@ -46,8 +58,8 @@ func refresh(account: AccountData, player: Player, selected_key: String) -> void
 			cell.set_custom("%s\nx%d  %s" % [ItemCatalog.get_stack_name(slot_data.potion_id), slot_data.count, timer], Color(0.6, 0.85, 1.0))
 		cell.set_selected(cell.key == selected_key)
 
-	var bag: SharedBag = account.bag
-	_bag_title.text = "Shared Account Bag   %d / %d" % [bag.get_used_slots(), bag.capacity]
+	var bag: ItemBag = account.bag
+	_bag_title.text = "Bag: %s   %d / %d" % [player.character.display_name, bag.get_used_slots(), bag.capacity]
 	_ensure_bag_cells(bag.capacity)
 	var index: int = 0
 	for item: ItemInstance in bag.gear:
@@ -66,7 +78,7 @@ func refresh(account: AccountData, player: Player, selected_key: String) -> void
 	_summary.text = _build_summary(player)
 
 
-func _sorted_stacks(bag: SharedBag) -> Array[StringName]:
+func _sorted_stacks(bag: ItemBag) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	ids.assign(bag.stacks.keys())
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool:
@@ -92,6 +104,7 @@ func _build_summary(player: Player) -> String:
 	lines.append("Crit %d%%" % roundi(stats.crit_chance * 100.0))
 	lines.append("Haste %d%%" % roundi(stats.haste * 100.0))
 	lines.append("Luck %d" % roundi(combat.modifiers.get_value(StatIds.LUCK)))
+	lines.append("Pickup Radius %d" % roundi(GroundDrop.BASE_PICKUP_RADIUS + combat.modifiers.get_value(StatIds.PICKUP_RADIUS)))
 	if combat.shield > 0.0:
 		lines.append("Shield %d" % floori(combat.shield))
 	for legendary_id: StringName in combat.equipment.legendary_ids:
@@ -160,6 +173,19 @@ func _build() -> void:
 	doll_column.add_child(belt)
 	_belt_hint = UiKit.label("Select a potion in the bag, then Add to Belt.\nA new dose is drunk automatically when one ends.", 16, Color(0.6, 0.65, 0.78))
 	doll_column.add_child(_belt_hint)
+	var threshold_row: HBoxContainer = HBoxContainer.new()
+	threshold_row.add_theme_constant_override(&"separation", 12)
+	_heal_label = UiKit.label("Auto-heal below 35% HP", 17, Color(0.6, 0.85, 1.0))
+	_heal_label.custom_minimum_size.x = 250.0
+	threshold_row.add_child(_heal_label)
+	_heal_slider = HSlider.new()
+	_heal_slider.min_value = 10.0
+	_heal_slider.max_value = 90.0
+	_heal_slider.step = 5.0
+	_heal_slider.custom_minimum_size = Vector2(240.0, 32.0)
+	_heal_slider.value_changed.connect(_on_heal_threshold_changed)
+	threshold_row.add_child(_heal_slider)
+	doll_column.add_child(threshold_row)
 
 	var bag_column: VBoxContainer = VBoxContainer.new()
 	bag_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL

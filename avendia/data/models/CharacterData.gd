@@ -5,7 +5,8 @@ extends RefCounted
 
 ## v2: skill ranks moved into spec_loadouts; unspent points are derived.
 ## v3: equipment (10-slot paper doll) and the Auto-Potion Belt.
-const SCHEMA_VERSION: int = 3
+## v4: Auto Mode settings and the per-character offline clock (last_active_utc).
+const SCHEMA_VERSION: int = 5
 ## Free Spec Loadout Slots every character gets (MASTER_SPEC §3).
 const SPEC_LOADOUT_SLOTS: int = 2
 ## Auto-Potion Belt: 2 free slots, the 3rd is unlockable.
@@ -29,6 +30,35 @@ var equipment: Dictionary[StringName, ItemInstance] = {}
 ## Always BELT_SLOTS_MAX entries; only the first belt_slots_unlocked are usable.
 var potion_belt: Array[PotionBeltSlot] = []
 var belt_slots_unlocked: int = BELT_SLOTS_FREE
+## A Healing Draught on the belt fires when HP falls below this fraction of Max HP.
+var auto_heal_threshold: float = 0.35
+## Auto Mode (Phase 4B). The focus is the character's last MANUAL activity and
+## decides what it does while Auto and while offline: monster hunting (COMBAT) or
+## endless harvesting (GATHER). Set by AutoController.record_activity().
+var auto_enabled: bool = false
+## This character's own bag and gold (items move between characters through the Account Bank).
+var bag: ItemBag = ItemBag.new()
+var gold: int = 0
+var auto_focus: StringName = AutoWorkflow.FOCUS_COMBAT
+## GatherTable node id harvested in Gather Mode ("" = nearest / default node).
+var gather_node_id: StringName = &""
+## Player-authored workflows per focus; null falls back to the class preset.
+var custom_combat_workflow: AutoWorkflow = null
+var custom_gather_workflow: AutoWorkflow = null
+## Unix UTC seconds of the last moment this character was the one being played
+## (or last collected offline gains). Offline time banks from here (GameClock).
+## 0 = never stamped (new character): no offline time.
+var last_active_utc: int = 0
+## Zone 1 progression (Phase 5A). Each character remembers its own map and must
+## clear every map itself (kills per map) before the next opens for it.
+var map_id: StringName = &"map_z1_m1"
+## Maps this character has entered (Greenhollow Village must be seen before Dewcap Glade).
+var visited_maps: Array[StringName] = []
+## Runtime copy of AccountData.legacy_skill_points (Teal quest rewards), set by AccountManager.
+var account_skill_points: int = 0
+var map_kills: Dictionary[StringName, int] = {}
+## Yellow one-time side quests are per character.
+var yellow: QuestProgressStore = QuestProgressStore.new()
 
 
 func _init() -> void:
@@ -52,7 +82,7 @@ static func create_new(new_id: String, new_name: String, class_def: ClassJobDef)
 
 ## 1 skill point per level after the first, plus bonus (quest) points.
 func get_total_skill_points() -> int:
-	return maxi(0, level - 1) + bonus_skill_points
+	return maxi(0, level - 1) + bonus_skill_points + account_skill_points
 
 
 func get_active_loadout() -> SpecLoadout:
@@ -83,6 +113,18 @@ func to_dict() -> Dictionary:
 		"equipment": _equipment_to_dict(),
 		"potion_belt": _belt_to_array(),
 		"belt_slots_unlocked": belt_slots_unlocked,
+		"auto_heal_threshold": auto_heal_threshold,
+		"bag": bag.to_dict(),
+		"gold": gold,
+		"auto_focus": String(auto_focus),
+		"gather_node_id": String(gather_node_id),
+		"custom_combat_workflow": custom_combat_workflow.to_dict() if custom_combat_workflow != null else {},
+		"custom_gather_workflow": custom_gather_workflow.to_dict() if custom_gather_workflow != null else {},
+		"last_active_utc": last_active_utc,
+		"map_id": String(map_id),
+		"visited_maps": _visited_to_array(),
+		"map_kills": SerializationUtil.count_map_to_dict(map_kills),
+		"yellow": yellow.to_dict(),
 	}
 
 
@@ -91,6 +133,13 @@ func _equipment_to_dict() -> Dictionary:
 	for slot: StringName in equipment:
 		out[String(slot)] = equipment[slot].to_dict()
 	return out
+
+
+func _visited_to_array() -> Array[String]:
+	var names: Array[String] = []
+	for visited: StringName in visited_maps:
+		names.append(String(visited))
+	return names
 
 
 func _belt_to_array() -> Array[Dictionary]:
@@ -140,7 +189,27 @@ static func from_dict(data: Dictionary) -> CharacterData:
 			character.potion_belt.append(PotionBeltSlot.from_dict(slot_dict))
 	character._ensure_belt()
 	character.belt_slots_unlocked = clampi(SerializationUtil.get_int(data, "belt_slots_unlocked", BELT_SLOTS_FREE), BELT_SLOTS_FREE, BELT_SLOTS_MAX)
+
+	character.auto_heal_threshold = clampf(SerializationUtil.get_float(data, "auto_heal_threshold", 0.35), 0.1, 0.9)
+	character.bag = ItemBag.from_dict(SerializationUtil.get_dict(data, "bag"))
+	character.gold = maxi(0, SerializationUtil.get_int(data, "gold", 0))
+	var saved_focus: StringName = StringName(SerializationUtil.get_string(data, "auto_focus", "COMBAT"))
+	character.auto_focus = saved_focus if saved_focus == AutoWorkflow.FOCUS_GATHER else AutoWorkflow.FOCUS_COMBAT
+	var saved_node: StringName = StringName(SerializationUtil.get_string(data, "gather_node_id", ""))
+	character.gather_node_id = saved_node if GatherTable.is_valid(saved_node) else &""
+	character.custom_combat_workflow = _workflow_from(SerializationUtil.get_dict(data, "custom_combat_workflow"))
+	character.custom_gather_workflow = _workflow_from(SerializationUtil.get_dict(data, "custom_gather_workflow"))
+	character.last_active_utc = maxi(0, SerializationUtil.get_int(data, "last_active_utc", 0))
+	character.map_id = StringName(SerializationUtil.get_string(data, "map_id", "map_z1_m1"))
+	for entry: Variant in SerializationUtil.get_array(data, "visited_maps"):
+		character.visited_maps.append(StringName(str(entry)))
+	character.map_kills = SerializationUtil.get_count_map(data, "map_kills")
+	character.yellow = QuestProgressStore.from_dict(SerializationUtil.get_dict(data, "yellow"))
 	return character
+
+
+static func _workflow_from(data: Dictionary) -> AutoWorkflow:
+	return null if data.is_empty() else AutoWorkflow.from_dict(data)
 
 
 func _ensure_belt() -> void:

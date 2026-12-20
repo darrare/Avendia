@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"BREW"
+target_id = &"pot_heal_t1"
+target_count = 3
+description = "Brew 3 Healing Draughts"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_y2"
+title = "Healing Remedy"
+description = "Herbalist Mira wants to see you can brew. Make three Healing Draughts at the Cauldron."
+quest_type = &"YELLOW_SIDE"
+giver_id = &"npc_mira"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 5
+prerequisite_quest_id = &"quest_z1_o6"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 150
+reward_gold = 80
+reward_items = Dictionary[StringName, int]({
+&"mat_slime_gel": 10
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

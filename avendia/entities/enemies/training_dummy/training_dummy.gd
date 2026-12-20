@@ -5,6 +5,8 @@ extends Node2D
 signal defeated(dummy: TrainingDummy)
 signal respawned(dummy: TrainingDummy)
 
+const GROUP: StringName = &"training_dummies"
+
 @export var max_health: int = 600
 @export var respawn_delay: float = 3.0
 
@@ -25,7 +27,9 @@ var _number_stack: DamageNumberStack = DamageNumberStack.new()
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	current_health = max_health
+	hurtbox.add_to_group(Hurtbox.ENEMY_GROUP)
 	hurtbox.hit_received.connect(_on_hit_received)
 	respawn_timer.one_shot = true
 	respawn_timer.timeout.connect(_respawn)

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Expanded: one portrait per roster slot (click = switch instantly, "+" = create).
 ## Collapsed: a single portrait of the active character; clicking it expands the
 ## bar. The bar collapses automatically during active combat and re-expands after.
-## Keys 1-4 swap directly; F4 cycles.
+## Switching is click-only (no hotkeys), so a stray keypress never swaps characters.
 
 signal create_requested
 
@@ -43,6 +43,7 @@ func _ready() -> void:
 	_toggle.pressed.connect(toggle_collapsed)
 	_row.add_child(_toggle)
 	AccountManager.roster_changed.connect(refresh)
+	AccountManager.unlocks_changed.connect(refresh)
 	AccountManager.active_character_changed.connect(func(_character: CharacterData) -> void: refresh())
 	manual_collapsed = AccountManager.get_setting("roster_bar_collapsed", false) == true
 	refresh()
@@ -58,17 +59,6 @@ func _process(_delta: float) -> void:
 		_peek = false
 	if is_collapsed() != _shown_collapsed:
 		refresh()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	for i: int in RosterData.MAX_SLOTS:
-		if event.is_action_pressed(StringName("roster_slot_%d" % (i + 1))):
-			quick_swap(i)
-			get_viewport().set_input_as_handled()
-			return
-	if event.is_action_pressed(&"roster_next"):
-		AccountManager.switch_to_next()
-		get_viewport().set_input_as_handled()
 
 
 ## Effective state: manual preference, or auto-collapse during combat.
@@ -98,7 +88,7 @@ func refresh() -> void:
 	var roster: RosterData = AccountManager.roster
 	var collapsed: bool = is_collapsed()
 	_shown_collapsed = collapsed
-	visible = not roster.is_empty()
+	visible = not roster.is_empty() and AccountManager.has_flag(UnlockFlags.ROSTER_SLOT_2)
 	for portrait: RosterPortrait in _portraits:
 		var i: int = portrait.slot_index
 		var character: CharacterData = roster.get_character(i)

@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/world/map_portal.gd" id="1_portal"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(150, 230)
+
+[sub_resource type="LabelSettings" id="LabelSettings_portal"]
+font_size = 24
+font_color = Color(1, 0.95, 0.7, 1)
+outline_size = 8
+outline_color = Color(0.1, 0.1, 0.15, 1)
+
+[node name="MapPortal" type="Area2D"]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_portal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -115)
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Arch" type="Polygon2D" parent="Visuals"]
+color = Color(0.55, 0.38, 0.22, 1)
+polygon = PackedVector2Array(-62, 0, -62, -190, -30, -230, 30, -230, 62, -190, 62, 0, 40, 0, 40, -180, 22, -205, -22, -205, -40, -180, -40, 0)
+
+[node name="Glow" type="Polygon2D" parent="Visuals"]
+color = Color(0.7, 0.95, 1, 0.45)
+polygon = PackedVector2Array(-40, 0, -40, -180, -22, -205, 22, -205, 40, -180, 40, 0)
+
+[node name="Nameplate" type="Label" parent="Visuals"]
+offset_left = -200.0
+offset_top = -282.0
+offset_right = 200.0
+offset_bottom = -244.0
+mouse_filter = 2
+text = "Portal"
+label_settings = SubResource("LabelSettings_portal")
+horizontal_alignment = 1

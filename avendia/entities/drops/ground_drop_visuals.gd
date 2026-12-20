@@ -9,6 +9,13 @@ var _landed: bool = false
 var _base_y: float = 0.0
 
 
+## Pickup flight: `progress` 0..1 shrinks and fades the drop on its way to the player.
+func set_collect_progress(progress: float) -> void:
+	var fade: float = clampf((progress - 0.7) / 0.3, 0.0, 1.0)
+	scale = Vector2.ONE * lerpf(1.0, 0.4, clampf(progress, 0.0, 1.0))
+	modulate.a = 1.0 - 0.6 * fade
+
+
 func setup(label_text: String, color: Color, kind: LootPayload.Kind, rarity: StringName) -> void:
 	var rarity_index: int = ItemInstance.get_rarity_index(rarity)
 	if kind == LootPayload.Kind.GEAR and rarity_index >= 3:

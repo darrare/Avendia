@@ -88,26 +88,36 @@ func set_active(index: int) -> bool:
 	return true
 
 
-## Gear and potions are account-bound: a deleted character's equipment and belt
-## stacks return to the Shared Bag. Refused if the bag can't hold them, or if it
-## is the only character.
+## A deleted character's equipment, belt, bag contents and gold move to the Account Bank.
+## Refused if the bank can't hold them, or if it is the only character.
 func delete_character(index: int, account: AccountData) -> String:
 	var character: CharacterData = get_character(index)
 	if character == null:
 		return "No character in that slot"
 	if characters.size() <= 1:
 		return "You need at least one character"
-	var needed: int = character.equipment.size()
-	for slot: PotionBeltSlot in character.potion_belt:
-		if slot.potion_id != &"" and slot.count > 0 and account.bag.get_stack_count(slot.potion_id) <= 0:
-			needed += 1
-	if account.bag.get_free_slots() < needed:
-		return "Free %d bag slot%s first (equipped gear returns to the Shared Bag)" % [needed, "" if needed == 1 else "s"]
-	for slot_id: StringName in character.equipment:
-		account.bag.add_item(character.equipment[slot_id])
+	var needed: int = character.equipment.size() + character.bag.gear.size()
+	var new_stacks: Dictionary[StringName, bool] = {}
+	for stack_id: StringName in character.bag.stacks:
+		new_stacks[stack_id] = true
 	for slot: PotionBeltSlot in character.potion_belt:
 		if slot.potion_id != &"" and slot.count > 0:
-			account.bag.add_stack(slot.potion_id, slot.count)
+			new_stacks[slot.potion_id] = true
+	for stack_id: StringName in new_stacks:
+		if account.bank.get_stack_count(stack_id) <= 0:
+			needed += 1
+	if account.bank.get_free_slots() < needed:
+		return "Free %d bank slot%s first (a deleted character's items move to the Account Bank)" % [needed, "" if needed == 1 else "s"]
+	for slot_id: StringName in character.equipment:
+		account.bank.add_item(character.equipment[slot_id])
+	for item: ItemInstance in character.bag.gear:
+		account.bank.add_item(item)
+	for stack_id: StringName in character.bag.stacks:
+		account.bank.add_stack(stack_id, character.bag.stacks[stack_id])
+	for slot: PotionBeltSlot in character.potion_belt:
+		if slot.potion_id != &"" and slot.count > 0:
+			account.bank.add_stack(slot.potion_id, slot.count)
+	account.bank_gold += character.gold
 	characters.remove_at(index)
 	if active_index >= characters.size() or index < active_index:
 		active_index = maxi(0, active_index - 1)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_m5"
+display_name = "Amber Hive Overlook"
+scene_path = "res://maps/zone1/m5/map_z1_m5.tscn"
+recommended_level = 15
+level_range = "Lv. 15-18"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m4"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z1_hornet", "max_count": 9}])
+gather_node_ids = Array[StringName]([&"node_z1_dewcap", &"node_z1_copper"])
+previous_map_id = &"map_z1_m4"
+kills_to_unlock = 90
+requires_visited_id = &""
+world_map_position = Vector2(0.92, 0.34)
+sort_index = 6

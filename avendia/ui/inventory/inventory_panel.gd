@@ -57,6 +57,12 @@ func toggle(tab: Tab = Tab.EQUIPMENT) -> void:
 
 
 func open_tab(tab: Tab) -> void:
+	if not AccountManager.has_flag(UnlockFlags.BAG):
+		AccountManager.notify_blocked("Your Bag unlocks after \"Welcome to Greenhollow\"")
+		return
+	if tab == Tab.ANVIL and not AccountManager.has_flag(UnlockFlags.ANVIL):
+		AccountManager.notify_blocked("The Anvil is broken: help Blacksmith Hal with \"Mending the Anvil\"")
+		return
 	current_tab = tab
 	set_open(true)
 	_refresh()
@@ -75,7 +81,10 @@ func set_open(open: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_inventory"):
-		toggle(current_tab if visible else Tab.EQUIPMENT)
+		if visible or AccountManager.has_flag(UnlockFlags.BAG):
+			toggle(current_tab if visible else Tab.EQUIPMENT)
+		else:
+			AccountManager.notify_blocked("Your Bag unlocks after \"Welcome to Greenhollow\"")
 		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed(&"ui_cancel"):
 		set_open(false)
@@ -153,6 +162,7 @@ func craft_recipe(def_id: StringName) -> ItemInstance:
 		return null
 	var luck: float = _player.combat.modifiers.get_value(StatIds.LUCK)
 	var item: ItemInstance = CraftingRules.craft(get_account(), def, luck, _player.combat.stats.rare_drop_chance)
+	AccountManager.report_progress(QuestObjectiveDef.CRAFT, def.slot_type, 1)
 	_finish("", "Crafted %s %s (%s percentile)" % [String(item.rarity).capitalize(), def.display_name, ItemText.ordinal(roundi(item.base_percentile * 100.0))])
 	return item
 
@@ -163,6 +173,10 @@ func masterwork_item(uuid: String) -> String:
 		return _finish("Item not found", "")
 	var reason: String = MasterworkRules.masterwork(get_account(), item)
 	var spike: String = " · Milestone spike!" if reason == "" and MasterworkRules.is_milestone(item.masterwork_level) else ""
+	if reason == "":
+		var item_def: ItemDef = ItemCatalog.get_item(item.def_id)
+		if item_def != null:
+			AccountManager.report_progress(QuestObjectiveDef.MASTERWORK, item_def.slot_type, item.masterwork_level, true)
 	return _finish(reason, "Masterworked to +%d%s" % [item.masterwork_level, spike])
 
 
@@ -253,7 +267,7 @@ func _refresh() -> void:
 	_gold_label.text = "Gold %d" % account.gold
 	for i: int in _tabs.size():
 		_tabs[i].visible = i == current_tab
-		_tab_buttons[i].disabled = i == current_tab
+		_tab_buttons[i].disabled = i == current_tab or (i == Tab.ANVIL and not AccountManager.has_flag(UnlockFlags.ANVIL))
 	var key: String = selection.get_key()
 	match current_tab:
 		Tab.EQUIPMENT:

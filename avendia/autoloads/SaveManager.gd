@@ -55,6 +55,7 @@ func has_save() -> bool:
 
 ## Writes the current account. Returns true on success.
 func save_game() -> bool:
+	GameClock.stamp()
 	var json: String = JSON.stringify(AccountManager.build_save().to_dict(), "\t")
 	var temp_path: String = save_path + ".tmp"
 	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
@@ -82,6 +83,11 @@ func load_game() -> bool:
 		var data: Dictionary = _read_json(path)
 		if data.is_empty():
 			continue
+		if SerializationUtil.get_int(data, "save_version", 0) < AccountSaveData.SAVE_VERSION:
+			push_warning("SaveManager: pre-Phase-5A save discarded; starting a new game")
+			delete_save()
+			loaded.emit(false)
+			return false
 		AccountManager.apply_save(AccountSaveData.from_dict(data))
 		if path != save_path:
 			push_warning("SaveManager: main save unreadable, restored from backup")

@@ -1,4 +1,5 @@
-"""Generates res://maps/training_grounds/training_grounds.tscn (Phase 1 graybox).
+"""Generates res://maps/training_grounds/training_grounds.tscn (Phase 1 graybox, now the debug map
+reachable from the World Map; world content only: Player/HUD live in GameWorld).
 
 Usage (from anywhere):
     python tools/gen_map.py                 # writes the training map in place
@@ -26,17 +27,10 @@ CEIL_Y = 900  # top of the playable space (map bounds start here)
 
 ext = [
     ("Script", "res://maps/training_grounds/training_grounds.gd", "1_map"),
-    ("PackedScene", "res://entities/player/player.tscn", "2_player"),
     ("PackedScene", "res://entities/enemies/training_dummy/training_dummy.tscn", "3_dummy"),
     ("PackedScene", "res://entities/nodes/gather_node_placeholder.tscn", "4_gather"),
-    ("PackedScene", "res://ui/hud/sandbox_hud.tscn", "5_hud"),
     ("Script", "res://entities/world/ladder.gd", "6_ladder"),
-    ("PackedScene", "res://ui/hud/game_hud.tscn", "7_game_hud"),
-    ("PackedScene", "res://ui/hud/touch_controls/touch_controls.tscn", "8_touch"),
-    ("PackedScene", "res://ui/skill_tree/skill_tree_panel.tscn", "9_skill_tree"),
-    ("PackedScene", "res://ui/inventory/inventory_panel.tscn", "10_inventory"),
-    ("PackedScene", "res://ui/roster/roster_bar.tscn", "11_roster_bar"),
-    ("PackedScene", "res://ui/roster/roster_panel.tscn", "12_roster_panel"),
+    ("PackedScene", "res://entities/world/map_portal.tscn", "13_portal"),
 ]
 subs = []
 nodes = []
@@ -140,7 +134,7 @@ def sign(parent, name, x, y, text, size=26, col=(1, 1, 1)):
 
 
 # ---- Root ----
-node_root = '[node name="TrainingGrounds" type="Node2D"]\nscript = ExtResource("1_map")\n'
+node_root = '[node name="TrainingGrounds" type="Node2D"]\nscript = ExtResource("1_map")\nmap_id = &"map_debug_training"\n'
 
 # Background (visual only)
 node("Background", "Node2D", ".", {"z_index": "-20"})
@@ -194,15 +188,13 @@ sign("Signs", "StepSign", 3700, GROUND_Y - 130, "Solid block: no drop-through", 
 sign("Signs", "LadderSign", 2000, GROUND_Y - 60, "Up / Down to climb", 22)
 sign("Signs", "SummitSign", 1900, T4 - 260, "Summit Dummy", 24)
 
-node("SpawnPoint", "Marker2D", ".", {"position": v(260, 1978)})
-node("Player", None, ".", {"position": v(260, 1978)}, instance="2_player")
-node("SandboxHud", None, ".", instance="5_hud")
-node("GameHud", None, ".", instance="7_game_hud")
-node("TouchControls", None, ".", instance="8_touch")
-node("SkillTreePanel", None, ".", instance="9_skill_tree")
-node("InventoryPanel", None, ".", instance="10_inventory")
-node("RosterBar", None, ".", instance="11_roster_bar")
-node("RosterPanel", None, ".", instance="12_roster_panel")
+node("Spawns", "Node2D", ".")
+node("default", "Marker2D", "Spawns", {"position": v(260, 1978)})
+node("from_west", "Marker2D", "Spawns", {"position": v(260, 1978)})
+node("from_east", "Marker2D", "Spawns", {"position": v(260, 1978)})
+node("Portals", "Node2D", ".")
+node("ToVillage", None, "Portals", {"position": v(120, GROUND_Y), "target_map_id": '&"map_z1_town"', "target_spawn_id": '&"default"',
+     "display_name": '"Back to Greenhollow Village"'}, instance="13_portal")
 
 with open(OUT, "w", encoding="utf-8", newline="\n") as f:
     f.write("[gd_scene format=3]\n\n")

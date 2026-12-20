@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"REACH_LEVEL"
+target_id = &""
+target_count = 3
+description = "Reach Lv. 3"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o1"]
+script = ExtResource("2_obj")
+objective_type = &"SPEND_SKILL_POINT"
+target_id = &""
+target_count = 1
+description = "Spend a Skill Point in the Skill Tree"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_o3"
+title = "Roots & Branches"
+description = "Every adventurer grows. Level up and spend your first Skill Point in the Skill Tree (K)."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_wren"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 2
+prerequisite_quest_id = &"quest_z1_o2"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0"), SubResource("Resource_o1")])
+reward_exp = 80
+reward_gold = 50
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([&"UNLOCK_SKILL_2", &"UNLOCK_WORLD_MAP"])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

@@ -1,12 +1,20 @@
-class_name SharedBag
+class_name ItemBag
 extends RefCounted
-## Shared Account Bag: picked-up gear and stacks (materials, potions) land here
+## Item bag (one per character, plus the 96-slot Account Bank): picked-up gear and stacks (materials, potions) land here
 ## first so players see what they earned. Each gear piece and each distinct stack
 ## uses one of `capacity` slots; adding to an existing stack never needs room.
 
 signal changed
 
 const DEFAULT_CAPACITY: int = 48
+const BANK_CAPACITY: int = 96
+
+
+static func create(new_capacity: int) -> ItemBag:
+	var bag: ItemBag = ItemBag.new()
+	bag.capacity = new_capacity
+	return bag
+
 
 var capacity: int = DEFAULT_CAPACITY
 var gear: Array[ItemInstance] = []
@@ -85,8 +93,8 @@ func to_dict() -> Dictionary:
 	return {"capacity": capacity, "gear": gear_data, "stacks": SerializationUtil.count_map_to_dict(stacks)}
 
 
-static func from_dict(data: Dictionary) -> SharedBag:
-	var bag: SharedBag = SharedBag.new()
+static func from_dict(data: Dictionary) -> ItemBag:
+	var bag: ItemBag = ItemBag.new()
 	bag.capacity = maxi(1, SerializationUtil.get_int(data, "capacity", DEFAULT_CAPACITY))
 	for entry: Variant in SerializationUtil.get_array(data, "gear"):
 		if entry is Dictionary:

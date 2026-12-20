@@ -21,6 +21,7 @@ var _slot_buttons: Array[TouchScreenButton] = []
 var _right_cluster: Array[TouchScreenButton] = []
 var _right_offsets: Array[Vector2] = []
 var _joystick_offset: Vector2 = Vector2.ZERO
+var _heal_button: TouchScreenButton
 
 @onready var joystick: TouchJoystick = $Joystick
 @onready var jump_button: TouchScreenButton = $Jump
@@ -30,6 +31,13 @@ func _ready() -> void:
 	_slot_buttons = [$Basic as TouchScreenButton, $Skill1 as TouchScreenButton, $Skill2 as TouchScreenButton, $Skill3 as TouchScreenButton, $Skill4 as TouchScreenButton]
 	_right_cluster = _slot_buttons.duplicate()
 	_right_cluster.append(jump_button)
+	# Quick-heal (Healing Draught on the belt): a duplicate of the Jump button above it.
+	_heal_button = jump_button.duplicate() as TouchScreenButton
+	_heal_button.name = "Heal"
+	_heal_button.action = "quick_heal"
+	_heal_button.position = jump_button.position + Vector2(0.0, -150.0)
+	add_child(_heal_button)
+	_right_cluster.append(_heal_button)
 	# Authored positions are for 1920x1080: remember them relative to the anchoring corner.
 	for button: TouchScreenButton in _right_cluster:
 		_right_offsets.append(button.position - DESIGN_SIZE)
@@ -39,6 +47,10 @@ func _ready() -> void:
 		button.released.connect(visuals.set_pressed.bind(false))
 	_joystick_offset = Vector2(joystick.position.x, joystick.position.y - DESIGN_SIZE.y)
 	get_viewport().size_changed.connect(_layout)
+	AccountManager.unlocks_changed.connect(_refresh_glyphs)
+	var heal_visuals: TouchButtonVisuals = _get_visuals(_heal_button)
+	heal_visuals.set_glyph("HEAL", Color(0.3, 0.7, 0.4))
+	heal_visuals.set_has_cooldown(false)
 	_layout()
 	_refresh_visibility()
 
@@ -73,6 +85,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not visible or _skills == null:
 		return
+	var combat: PlayerCombatState = _skills.player.combat if _skills.player != null else null
+	_heal_button.visible = combat != null and combat.has_heal_potion()
 	for slot: int in _slot_buttons.size():
 		var visuals: TouchButtonVisuals = _get_visuals(_slot_buttons[slot])
 		visuals.set_cooldown(_skills.get_cooldown_ratio(slot), _skills.get_cooldown_remaining(slot))
@@ -99,6 +113,7 @@ func _refresh_glyphs() -> void:
 	if _skills == null:
 		return
 	for slot: int in _slot_buttons.size():
+		_slot_buttons[slot].visible = AccountManager.is_skill_slot_unlocked(slot)
 		var skill: SkillDef = _skills.get_skill(slot)
 		if skill != null:
 			var visuals: TouchButtonVisuals = _get_visuals(_slot_buttons[slot])

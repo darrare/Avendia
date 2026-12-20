@@ -9,6 +9,8 @@ var raw_amount: float = 0.0
 ## Final damage after the receiver's mitigation (what floating numbers show).
 var amount: int = 0
 var damage_type: StringName = StatIds.PHYSICAL
+## Attacker's DerivedStats.power_rating (0 for non-player hits); Multi-Kill uses it.
+var power_rating: float = 0.0
 var crit_tier: CritTier = CritTier.NORMAL
 var is_damaging: bool = true
 var source_skill_id: StringName = &""

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_town"
+display_name = "Greenhollow Village"
+scene_path = "res://maps/zone1/town/map_z1_town.tscn"
+recommended_level = 1
+level_range = "Town"
+is_town = true
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m2", &"map_z1_m3"])
+enemy_spawns = Array[Dictionary]([])
+gather_node_ids = Array[StringName]([])
+previous_map_id = &"map_z1_m2"
+kills_to_unlock = 20
+requires_visited_id = &""
+world_map_position = Vector2(0.46, 0.6)
+sort_index = 3

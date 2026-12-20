@@ -1,6 +1,6 @@
 # 9-Phase Vertical-Slice Implementation Plan (`PHASED_PROMPTS.md`)
 
-**Instructions**: All specs live in `docs/`. Run each prompt below **one phase at a time**, testing each playable build in Godot before moving to the next phase. Feed the modular `docs/CONTENT_*.md` packs only in the phases indicated. **Phases 1, 2A, 2B, 3, and 4A are already implemented**; next up is **Phase 4B**.
+**Instructions**: All specs live in `docs/`. Run each prompt below **one phase at a time**, testing each playable build in Godot before moving to the next phase. Feed the modular `docs/CONTENT_*.md` packs only in the phases indicated. **Phases 1, 2A, 2B, 3, 4A, and 4B are already implemented**; next up is **Phase 5A**.
 
 ---
 
@@ -20,7 +20,7 @@
 ---
 
 ## Phase 3 — 10-Slot Gear, GW2 Material Storage, Auto-Potion Belt, Masterworking & Salvage *(Done)*
-> Read `docs/MASTER_SPEC.md` and `docs/CONTENT_ITEMS_AFFIXES.md`. Build Phase 3: implement immutable `ItemDef`, `AffixDef`, and `PotionDef` resources plus mutable `ItemInstance` models (with explicit `to_dict()` / `from_dict()` JSON serialization) inside `AccountManager`. Add physical ground drops rolling base stats on a Luck-adjusted right-skewed bell curve plus up to 5 stat affixes and 1 Legendary Efficiency Affix. Build the symmetrical 10-slot Character Paper-Doll (`4 Left / 4 Right / 2 Bottom`), the **2-slot Auto-Potion Belt** (with 3rd unlockable slot), Shared Account Bag with a **1-click "Deposit All Materials"** button into a categorized **Material Storage Bank**, the unified Crafting Anvil (capped at 75th percentile until Boss Crafting Augments raise the ceiling to 100th), exponential Masterworking (`+1` to `+20` with `+5/+10/+15/+20` affix spikes using `cat_verdant_essence` and non-refundable milestone reroll catalysts), and 75%–100% base-material Salvage refunds.
+> Read `docs/MASTER_SPEC.md` and `docs/CONTENT_ITEMS_AFFIXES.md`. Build Phase 3: implement immutable `ItemDef`, `AffixDef`, and `PotionDef` resources plus mutable `ItemInstance` models (with explicit `to_dict()` / `from_dict()` JSON serialization) inside `AccountManager`. Add physical ground drops rolling base stats on a Luck-adjusted right-skewed bell curve plus up to 5 stat affixes and 1 drop-only Legendary Efficiency Affix. Build the symmetrical 10-slot Character Paper-Doll (`4 Left / 4 Right / 2 Bottom`), the **2-slot Auto-Potion Belt** (with 3rd unlockable slot), Shared Account Bag with a **1-click "Deposit All Materials"** button into a categorized **Material Storage Bank**, the unified Crafting Anvil (capped at 75th percentile until Boss Crafting Augments raise the ceiling to 100th), exponential Masterworking (`+1` to `+20` with `+5/+10/+15/+20` affix spikes using `cat_verdant_essence` and milestone reassignment), and 75%–100% base-material Salvage refunds.
 
 ---
 
@@ -29,13 +29,16 @@
 
 ---
 
-## Phase 4B — Rule-Evaluator Auto-AI & Offline Login Loot Fountain
-> Read `docs/MASTER_SPEC.md`. Build Phase 4B: implement the modular `Condition -> Action` Rule-Evaluator AI (~75% efficiency, auto-hides mobile `TouchScreenButton` controls when active) with class default presets and a dedicated **Combat Mode vs. Gather Mode** toggle (endless *IdleOn*-style harvesting on safe-platform nodes). Implement `GameClock.gd` offline AFK progression (`10%` base rate, 24h cap, `last_verified_utc` clamping, and 60-second chunked simulation that also auto-consumes equipped Auto-Potion Belt stacks) that triggers a physical **Loot Fountain** drop burst and summary banner whenever logging into a character with banked offline time.
+## Phase 4B — Rule-Evaluator Auto-AI & Offline Login Loot Fountain *(Done)*
+> Read `docs/MASTER_SPEC.md`. Build Phase 4B: implement the modular `Condition -> Action` Rule-Evaluator AI (~75% efficiency, auto-hides mobile `TouchScreenButton` controls when active) with class default presets and a **last-activity focus** (Combat vs. Gather follows what the character last did manually; no toggle; endless *IdleOn*-style harvesting on safe-platform nodes). Implement `GameClock.gd` offline AFK progression (`10%` base rate, 24h cap, `last_verified_utc` clamping, and 60-second chunked simulation that also auto-consumes equipped Auto-Potion Belt stacks) that triggers a physical **Loot Fountain** drop burst and summary banner whenever logging into a character with banked offline time.
 
 ---
 
-## Phase 5A — Zone 1: Greenhollow Meadows (Town, 5 Maps, Quests, Overkill & Cauldrons)
-> Read `docs/MASTER_SPEC.md` and `docs/CONTENT_ZONE1.md`. Build Phase 5A: implement **Zone 1: Greenhollow Meadows** (`Greenhollow Village Town -> Maps 1..5`: Sunlit Pasture, Whispering Orchard, Dewcap Glade, Bramblewood Hollow, Amber Hive Overlook) with World Map Quick-Teleport, the diegetic Lv. 1–10 linear onboarding quest chain (gradually unlocking HUD features and roster slot 2 via `quest_z1_o5`), **Orange/Yellow/Blue quests**, **Overkill / Multi-Kill** drop scaling, safe-platform Herbalism & Logging nodes (`node_z1_sunpetal`, `node_z1_orchard`, `node_z1_dewcap`), and upgradeable **Greenhollow Brewing Cauldrons** in town (including tiered Rank I/II potions and upward material transmutation).
+## Phase 5A — Zone 1: Greenhollow Meadows, Deterministic Anvil Catalysts & Cauldrons
+> Read `docs/MASTER_SPEC.md`, `docs/CONTENT_ITEMS_AFFIXES.md`, and `docs/CONTENT_ZONE1.md`. Build Phase 5A:
+> 1. **Zone 1 World & Quests**: Implement **Zone 1: Greenhollow Meadows** (`Greenhollow Village Town -> Maps 1..5`: Sunlit Pasture, Whispering Orchard, Dewcap Glade, Bramblewood Hollow, Amber Hive Overlook) with World Map Quick-Teleport, the diegetic Lv. 1–10 linear onboarding quest chain (gradually unlocking HUD features, Tier I Monster Catalyst synthesis, and roster slot 2 via `quest_z1_o5`), **Orange/Yellow/Blue quests**, **Overkill / Multi-Kill** drop scaling, and safe-platform Herbalism & Logging nodes (`node_z1_sunpetal`, `node_z1_orchard`, `node_z1_dewcap`).
+> 2. **Individual Per-Cauldron Exponential Upgrades**: Implement **Greenhollow Brewing Cauldrons** in town (`3` bays) where **each individual Cauldron bay** has its own independent 5-rank exponential upgrade ladder (`10 -> 100 -> 1,000 -> 10,000 -> 100,000` materials) unlocking Rank II potions, upward material transmutation, Mastery EXP bonuses, and auto-refill.
+> 3. **Deterministic Anvil Crafting, 5-Tier Catalysts & Craftsmanship Mastery**: Extend the Unified Anvil (`Lv. 1–5`) to synthesize **5-Tier Monster Catalysts** (`10 -> 100 -> 1,000 -> 10,000 -> 100,000` raw monster drops) and slot up to **3 Catalysts per craft** (`1x`, `2x`, and `5x` escalating Catalyst costs) to deterministically target affixes, raise roll floors, and apply `catalyst_power_mult` (`1.0x–3.0x`). Add **deterministic Masterwork milestone affix selection** (`+5/+10/+15/+20`), the **Gem Socketing** framework (`ItemInstance.socketed_gem_ids` + free swapping), and the linear account-wide **Craftsmanship Mastery** bar (`Lv. 1–20+`), persisting all new progression fields cleanly in `AccountSaveData` (`to_dict()` / `from_dict()`).
 
 ---
 
@@ -48,4 +51,4 @@
 ---
 
 ## Phase 5C — Zone 1 Core Gatekeeper Boss: Sylvanus & Vertical Slice Polish
-> Read `docs/MASTER_SPEC.md` and `docs/CONTENT_ZONE1.md`. Build Phase 5C: implement Zone 1's **Core Gatekeeper Boss: Sylvanus, Corrupted Grove Guardian** at the end of Map 5 (`boss_z1_core`) using curated pixel-art sprites inside its `Visuals` node, telegraphed 2D platformer mechanics (*Overgrowth Surge*, *Sunbeam Sweep*, *Heartwood Exposed* `<30%` HP phase), curated target-farm loot table, **Zone 1 Crafting Augment** drop (raising the Anvil ceiling from 75th to 100th percentile), and the Zone 2 Mountain Pass unlock flag. Verify end-to-end playthrough from Lv. 1 tutorial to defeating Sylvanus across both Warrior and Mage.
+> Read `docs/MASTER_SPEC.md` and `docs/CONTENT_ZONE1.md`. Build Phase 5C: implement Zone 1's **Core Gatekeeper Boss: Sylvanus, Corrupted Grove Guardian** at the end of Map 5 (`boss_z1_core`) using curated pixel-art sprites inside its `Visuals` node, telegraphed 2D platformer mechanics (*Overgrowth Surge*, *Sunbeam Sweep*, *Heartwood Exposed* `<30%` HP phase), curated target-farm loot table, **Zone 1 Crafting Augment** drop (`aug_zone1_greenhollow`, raising the Anvil ceiling from 75th to 100th percentile), and the Zone 2 Mountain Pass unlock flag. Verify end-to-end playthrough from Lv. 1 tutorial to defeating Sylvanus across both Warrior and Mage.

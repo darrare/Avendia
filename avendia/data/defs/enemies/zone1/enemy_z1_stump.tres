@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/EnemyDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"enemy_z1_stump"
+display_name = "Mossy Stumpkin"
+level_min = 7
+level_max = 10
+max_hp = 180
+atk = 18
+exp_reward = 16
+gold_min = 18
+gold_max = 32
+signature_drop_id = &"mat_orchard_log"
+signature_chance = 0.6
+secondary_drop_id = &"mat_pollen_dust"
+secondary_chance = 0.12
+gear_chance = 0.1
+gear_rarities = Array[StringName]([&"UNCOMMON", &"RARE"])
+gear_slot_filter = &""
+catalyst_chance = 0.0
+move_speed = 60.0
+body_size = Vector2(90, 110)
+tint = Color(0.5, 0.36, 0.2, 1)
+shape_kind = &"stump"

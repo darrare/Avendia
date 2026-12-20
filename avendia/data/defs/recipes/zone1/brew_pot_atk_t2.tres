@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brew_pot_atk_t2"
+display_name = "Concentrated Sunpetal Elixir (Rank II)"
+category = &"POTION"
+inputs = Dictionary[StringName, int]({
+&"mat_sunpetal": 150,
+&"mat_pollen_dust": 20,
+&"mat_copper_flux": 5
+})
+output_id = &"pot_atk_t2"
+output_count = 1
+required_tier = 2

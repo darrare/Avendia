@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_m1"
+display_name = "Sunlit Pasture"
+scene_path = "res://maps/zone1/m1/map_z1_m1.tscn"
+recommended_level = 1
+level_range = "Lv. 1-3"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m2"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z1_slime", "max_count": 9}])
+gather_node_ids = Array[StringName]([&"node_z1_sunpetal"])
+previous_map_id = &""
+kills_to_unlock = 0
+requires_visited_id = &""
+world_map_position = Vector2(0.1, 0.62)
+sort_index = 1

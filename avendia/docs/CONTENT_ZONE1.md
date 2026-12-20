@@ -4,7 +4,7 @@
 * **Theme & Atmosphere**: Bright, lighthearted *Henesys*-inspired sunlit meadows, rolling green hills, timber windmills, flower glades, and ancient grove ruins centered around **Greenhollow Village**, a cozy starter hub famed for its herbalists and alchemists.
 * **Vertical Slice Level Range**: **Lv. 1–20** (Maps 1–3 form the curated 30-minute Lv. 1–10 linear onboarding arc; Maps 4–5 and the Core Gatekeeper Boss carry players to Lv. 20 and the mountain pass into **Zone 2: Ironpeak Crags**).
 * **Map Progression Topology (1 Town + 5 Maps + 1 Core Boss)**:
-  * **Hub Town**: `map_z1_town` (**Greenhollow Village**) — Sunlit town square with wooden jumping platforms, Unified Anvil, Material Storage Bank, Quest Board, and **Greenhollow Brewing Cauldrons**.
+  * **Hub Town**: `map_z1_town` (**Greenhollow Village**) — Sunlit town square with wooden jumping platforms, Unified Anvil (with Catalyst Synthesis & Socketing), Material Storage Bank, Quest Board, and **Greenhollow Brewing Cauldrons**.
   * **Linear Combat Maps**:
     1. `map_z1_m1` (**Sunlit Pasture** — Lv. 1–3): Breezy multi-tier grassy hills and wooden fences; introduces movement, basic attacks, and Skill 1.
     2. `map_z1_m2` (**Whispering Orchard** — Lv. 4–6): Stacked apple/pine tree canopies + ladders; unlocks first **Sunpetal Herb Patch** safe-platform gather node, Auto-Potion Belt, and Auto Mode.
@@ -15,23 +15,25 @@
 ---
 
 ## 2. Town Facility: Greenhollow Brewing Cauldrons (`facility_z1_cauldrons`)
-* **Core Loop**: Brews gathered herbs (`mat_sunpetal`, `mat_dewcap_shroom`) and monster drops (`mat_slime_gel`, `mat_pollen_dust`, `mat_amber_honey`) into **Crafting/Masterwork Reagents**, **Upward Material Transmutations**, and **Auto-Potion Belt** stacks.
-* **Cauldron Queue Slots**: **3 Upgradeable Cauldron Bays** (Bay 1 unlocked via Orange Quest at Lv. 7; Bay 2 & Bay 3 unlocked with Gold + Monster Drops).
+* **Core Loop**: Brews gathered herbs (`mat_sunpetal`, `mat_dewcap_shroom`) and monster drops (`mat_slime_gel`, `mat_pollen_dust`, `mat_amber_honey`) into **Crafting/Masterwork Reagents**, **Upward Material Transmutations**, and **Auto-Potion Belt** stacks. *(Monster Catalysts Tiers I–V are synthesized directly at the Unified Anvil.)*
+* **Cauldron Queue Slots**: **3 Individual Cauldron Bays** (Bay 1 unlocked via Orange Quest at Lv. 7; Bay 2 & Bay 3 unlocked with Gold + Monster Drops).
 
-### Cauldron Upgrade Tiers
+### Individual Per-Cauldron Exponential Upgrade Ladder (`10 -> 100 -> 1,000 -> 10,000 -> 100,000`)
+* **Independent Bay Progression**: Each individual Cauldron bay (`Bay 1`, `Bay 2`, `Bay 3`) maintains its own 5-rank upgrade track (matching the per-Furnace upgrade structure in Zone 2 Ironpeak Crags), giving players long-term exponential material sinks as their roster farms across zones.
 
-| Upgrade Tier | Unlock Cost | Brew Speed Multiplier | Double-Brew Proc Chance | Capacity per Queue |
-| :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Copper Kettle)** | Quest Unlock (Lv. 7) | `1.0x` (`10s` per brew) | `0%` | `100` items |
-| **Tier 2 (Bubbling Alembic)** | `500 Gold` + `25 Slime Gel` | `1.5x` (`6.7s` per brew) | `10%` | `500` items |
-| **Tier 3 (Alchemist's Vat)** | `2,000 Gold` + `60 Pollen Dust` | `2.2x` (`4.5s` per brew) | `20%` | `2,500` items |
-| **Tier 4 (Astral Distillery)** | `6,000 Gold` + `5 Verdant Essences` | `3.0x` (`3.3s` per brew) | `35%` | `10,000` items |
+| Bay Rank | Material Cost (Per Individual Bay) | Gold Cost | Brew Speed | Double-Brew Proc | Queue Capacity | Bay Milestone Unlock |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Rank 1 (Copper Kettle)** | Quest Unlock (Bay 1) / `10` Sunpetal (Bays 2–3) | `0` / `100` | `1.0x` (`10.0s`) | `0%` | `100` items | Standard Rank I Potions & Reagents |
+| **Rank 2 (Bubbling Alembic)** | `100` Sunpetal + `10` Slime Gel | `500` | `1.5x` (`6.7s`) | `10%` | `500` items | Unlocks **Rank II Potions** on this bay |
+| **Rank 3 (Alchemist's Vat)** | `1,000` Dewcap Mushroom + `100` Pollen Dust | `2,500` | `2.2x` (`4.5s`) | `20%` | `2,500` items | Unlocks **Upward Transmutation** on this bay |
+| **Rank 4 (Runic Distiller)** | `10,000` Orchard Log + `1,000` Amber Honey | `15,000` | `3.2x` (`3.1s`) | `35%` | `10,000` items | `+10%` Craftsmanship Mastery EXP from this bay |
+| **Rank 5 (Astral Crucible)** | `100,000` Sunpetal + `10,000` Amber Honey | `100,000` | `5.0x` (`2.0s`) | `50%` | `50,000` items | **Auto-Refill Queue** from Material Bank |
 
 ### Zone 1 Brewing & Transmutation Recipes
 * **Crafting & Masterwork Reagents**:
   * `mat_herbal_resin` (**Herbal Resin**): `4x Sunpetal` + `2x Slime Gel` -> Used in T1 Anvil crafting & `+1..+4` Masterworking.
   * `mat_treated_plank` (**Treated Orchard Plank**): `4x Orchard Log` + `2x Dewcap Mushroom` -> Used in T1 Anvil weapons/armor & `+1..+4` Masterworking.
-  * `cat_verdant_essence` (**Verdant Essence — Z1 Catalyst**): `25x Dewcap Mushroom` + `15x Amber Honey` -> Used for `+5` Masterwork milestone spikes and milestone rerolls.
+  * `cat_verdant_essence` (**Verdant Essence — Z1 Masterwork Catalyst**): `25x Dewcap Mushroom` + `15x Amber Honey` -> Used for `+5` Masterwork milestone spikes, milestone reassignment, and Anvil upgrades.
 * **Upward Material Transmutation (Forever-Useful Early Materials)**:
   * `transmute_dewcap`: `15x Sunpetal` -> `1x Dewcap Mushroom`
   * `transmute_verdant`: `50x Dewcap Mushroom` -> `1x Verdant Essence`
@@ -47,26 +49,26 @@
 ## 3. Safe-Platform Gathering Nodes (`node_z1_*`)
 *Located on elevated, monster-free sanctuary platforms inside Maps 2–5 so characters in **Gather Mode** farm uninterrupted.*
 
-| Node ID | Name | Location | Gather Skill | Base Tick Time | Yield & Drops |
+| Node ID | Name | Location | Gather Skill | Base Tick Time | Yield & Rare Drops |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `node_z1_sunpetal` | **Sunpetal Patch** | Map 2, Map 4 | Herbalism (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.0s` (`~30/min` base) | `1–2 Sunpetal` (`8%` chance for `1 Dewcap Mushroom`) |
 | `node_z1_orchard` | **Orchard Pine Tree** | Map 3, Map 4 | Logging (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.5s` | `1–2 Orchard Log` (`5%` chance for `1 Amber Sap` *(reserved for future recipes)*) |
 | `node_z1_dewcap` | **Glowing Toadstool** | Map 3, Map 5 | Herbalism (`STR` Yield / `DEX` Speed / `INT` Rare / `WIS` Double) | `2.5s` | `1–2 Dewcap Mushroom` (`4%` chance for `1 Verdant Essence`) |
-| `node_z1_dormant_mine` | **Mossy Copper Vein** *(Dormant)* | Map 3, Map 5 | Mining *(Unlocked in Zone 2 Ironpeak Crags)* | `3.5s` | Retroactively activates once Zone 2 Ironpeak Smelting Furnaces are built. |
+| `node_z1_dormant_mine` | **Mossy Copper Vein** *(Dormant)* | Map 3, Map 5 | Mining *(Unlocked in Zone 2 Ironpeak Crags)* | `3.5s` | Retroactively activates once Zone 2 Ironpeak Smelting Furnaces are built; drops Copper Ore + rare **Uncut Rough Gems** (`gem_rough_*`). |
 | `node_z1_dormant_hunt` | **Meadow Stag Trail** *(Dormant)* | Map 4 | Hunting *(Unlocked in Zone 3 Skywatch Highlands)* | `4.0s` | Retroactively activates once Zone 3 Skywatch Tanning Racks are built. |
 
 ---
 
-## 4. Zone 1 Monsters & Overkill / Multi-Kill Scaling (`enemy_z1_*`)
-* **Overkill / Multi-Kill Formula**: When a single hit deals damage `>= 2.0x` a regular monster's Max HP, it triggers a **Multi-Kill** (`floor(Damage / MaxHP)` kills credited simultaneously, capped at `5x` in Zone 1), multiplying EXP, Gold, and monster material drops.
+## 4. Zone 1 Monsters, Catalyst Drops & Multi-Kill Scaling (`enemy_z1_*`)
+* **Overkill / Multi-Kill Formula**: When a single hit deals damage `>= 2.0x` a regular monster's Max HP, it triggers a **Multi-Kill** (`floor(Damage / MaxHP)` kills credited simultaneously, capped at `5x` in Zone 1), multiplying EXP, Gold, and monster material drops (feeding `10 -> 100 -> 1,000 -> 10,000 -> 100,000` Anvil Catalyst synthesis).
 
-| Enemy ID | Name | Map | Lv. | Max HP | ATK | Signature Drop (`Chance`) | Gear / Catalyst Drop |
+| Enemy ID | Name | Map | Lv. | Max HP | ATK | Signature Drop (`Chance`) -> Anvil Catalyst | Gear / Catalyst Drop |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `enemy_z1_slime` | **Green Meadow Slime** | Map 1 | `1–3` | `45` | `6` | `mat_slime_gel` (`65%`) | White/Green T1 Armor (`8%`) |
-| `enemy_z1_shroom` | **Bouncy Shroomling** | Map 2 | `4–6` | `95` | `11` | `mat_dewcap_shroom` (`55%`) | Green/Blue T1 Weapons (`8%`) |
-| `enemy_z1_stump` | **Mossy Stumpkin** | Map 3 | `7–10` | `180` | `18` | `mat_orchard_log` (`60%`) | Green/Blue T1 Gear (`10%`) |
-| `enemy_z1_sprite` | **Pollen Flutter-Sprite** | Map 4 | `11–14` | `320` | `28` | `mat_pollen_dust` (`55%`) | Blue/Purple T1 Gear (`10%`) |
-| `enemy_z1_hornet` | **Amber Guard Hornet** | Map 5 | `15–18` | `520` | `40` | `mat_amber_honey` (`55%`) | Purple T1 Gear (`10%`), `cat_verdant_essence` (`3%`) |
+| `enemy_z1_slime` | **Green Meadow Slime** | Map 1 | `1–3` | `45` | `6` | `mat_slime_gel` (`65%`) -> **Gelatinous Catalyst** | White/Green T1 Armor (`8%`) |
+| `enemy_z1_shroom` | **Bouncy Shroomling** | Map 2 | `4–6` | `95` | `11` | `mat_dewcap_shroom` (`55%`) -> **Spore Catalyst** | Green/Blue T1 Weapons (`8%`) |
+| `enemy_z1_stump` | **Mossy Stumpkin** | Map 3 | `7–10` | `180` | `18` | `mat_orchard_log` (`60%`) -> **Heartwood Catalyst** | Green/Blue T1 Gear (`10%`) |
+| `enemy_z1_sprite` | **Pollen Flutter-Sprite** | Map 4 | `11–14` | `320` | `28` | `mat_pollen_dust` (`55%`) -> **Aether-Pollen Catalyst** | Blue/Purple T1 Gear (`10%`) |
+| `enemy_z1_hornet` | **Amber Guard Hornet** | Map 5 | `15–18` | `520` | `40` | `mat_amber_honey` (`55%`) -> **Royal Amber Catalyst** | Purple T1 Gear (`10%`), `cat_verdant_essence` (`3%`) |
 
 ---
 
@@ -80,11 +82,11 @@
 3. `quest_z1_o3` (**Harmony with Nature** — *Lv. 4*): Harvest `10` Sunpetals from the safe platform in Whispering Orchard (Map 2), then toggle **Auto Mode** for `15` seconds.
    * *Unlocks*: **Auto-Combat / Auto-Gather Toggle**, **Auto-Potion Belt (2 Slots)**, & **Skill 3** slot.
 4. `quest_z1_o4` (**Bubbling Beginnings** — *Lv. 7*): Gather `8` Orchard Logs in Dewcap Glade (Map 3) and brew `4` Herbal Resins in Greenhollow's Cauldron.
-   * *Unlocks*: **Greenhollow Cauldron Bay 1**, **Unified Crafting Anvil**, & **Skill 4** slot.
-5. `quest_z1_o5` (**Artisan's Touch** — *Lv. 9*): Craft `1` T1 Weapon at the Anvil and Masterwork it to **`+2`**.
+   * *Unlocks*: **Greenhollow Cauldron Bay 1**, **Unified Crafting Anvil** (with Tier I Monster Catalysts), & **Skill 4** slot.
+5. `quest_z1_o5` (**Artisan's Touch** — *Lv. 9*): Synthesize `1` Tier I Monster Catalyst (`10` Slime Gel), craft `1` T1 Weapon at the Anvil, and Masterwork it to **`+2`**.
    * *Unlocks*: **2nd Character Roster Slot** (`RosterData.DEFAULT_SLOTS_UNLOCKED = 1`; every extra slot is unlocked via progression/quests) & Quick-Swap Roster Bar.
 6. `quest_z1_o6` (**Guardian of the Pass** — *Lv. 18*): Defeat **Sylvanus, Corrupted Grove Guardian** (Zone 1 Core Gatekeeper Boss).
-   * *Unlocks*: **Zone 1 Crafting Augment** (raises Anvil ceiling from 75th to 100th percentile) & the **Zone 2: Ironpeak Crags Mountain Pass**.
+   * *Unlocks*: **Zone 1 Crafting Augment** (`aug_zone1_greenhollow`, raising Anvil ceiling from 75th to 100th percentile) & the **Zone 2: Ironpeak Crags Mountain Pass**.
 
 ### Yellow One-Time Side Quests (Permanent Account & Build Rewards)
 * `quest_z1_y1` (**Toadstool Terrace Ambush** — *Map 3*): Clear the upper canopy ambush (`15` Mossy Stumpkins). -> **Reward**: `+1 Skill Point` (Account-wide) + `150 Gold`.
@@ -108,7 +110,7 @@
   * *Heartwood Exposed (`<30% HP`)*: Takes `+25%` increased damage while shedding glowing Verdant Orbs.
 * **Curated Loot Table & Unlocks**:
   * **First Kill Unlocks**: `aug_zone1_greenhollow` (**Zone 1 Crafting Augment**: raises Anvil ceiling from 75th to 100th percentile) & **Zone 2 (Ironpeak Crags) Mountain Pass**.
-  * **Target Drops**: All T1 Weapons, Off-Hands, and Armor (Epic `45%`, Legendary `18%`), `2–3x cat_verdant_essence`, and `500–800 Gold`.
+  * **Target Drops**: All T1 Weapons, Off-Hands, and Armor (Epic `45%`, Legendary `18%` with drop-only Legendary Efficiency Affixes), `2–3x cat_verdant_essence`, and `500–800 Gold`.
 
 ---
 

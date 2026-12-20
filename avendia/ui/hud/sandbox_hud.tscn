@@ -48,6 +48,7 @@ text = "Move Arrows  Jump Alt  Air jump: Jump again (Up = double jump)
 Down+Jump drop · Up/Down ladders
 Basic Shift · Main Ctrl · Dash X · Skills A / D · hold to repeat
 K skill tree · I inventory · F6 level up · F7 boss fight (locks respec) · F8 loot burst
+T auto mode (continues your last activity) · E at a node (or click it) toggles gathering · F9 bank 2h offline
 F1 touch controls · F2 overcrit · F3 take 30 dmg (from nearest dummy) · F4 next character · 1-4 roster slots"
 label_settings = SubResource("LabelSettings_body")
 

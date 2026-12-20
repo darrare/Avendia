@@ -4,7 +4,8 @@ extends RefCounted
 ## Storage, augments), the character roster (every CharacterData with its
 ## equipment, Auto-Potion Belt and spec loadouts) and small UI preferences.
 
-const SAVE_VERSION: int = 1
+## v4: per-character bags and gold, account bank. v2 (Phase 5A): quests, cauldrons, maps. Older saves are discarded on load.
+const SAVE_VERSION: int = 4
 
 var save_version: int = SAVE_VERSION
 ## Unix seconds (UTC) when written. Phase 4B uses it with last_verified_utc.
@@ -27,7 +28,7 @@ func to_dict() -> Dictionary:
 
 static func from_dict(data: Dictionary) -> AccountSaveData:
 	var save: AccountSaveData = AccountSaveData.new()
-	save.save_version = SerializationUtil.get_int(data, "save_version", SAVE_VERSION)
+	save.save_version = SerializationUtil.get_int(data, "save_version", 0)
 	save.saved_utc = SerializationUtil.get_int(data, "saved_utc", 0)
 	save.account = AccountData.from_dict(SerializationUtil.get_dict(data, "account"))
 	save.roster = RosterData.from_dict(SerializationUtil.get_dict(data, "roster"))

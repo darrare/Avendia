@@ -53,9 +53,10 @@ static func format_materials(materials: Dictionary[StringName, int], account: Ac
 	for material_id: StringName in materials:
 		var text: String = "%dx %s" % [materials[material_id], ItemCatalog.get_stack_name(material_id)]
 		if account != null:
+			# "Copper Ore 4/4": white when owned in full, muted red when short (never a rarity color).
 			var have: int = account.get_material_count(material_id)
-			var color: String = "8ef08e" if have >= materials[material_id] else "ff8a7a"
-			text = "[color=#%s]%s (%d)[/color]" % [color, text, have]
+			var color: String = "f2f4ff" if have >= materials[material_id] else "d9777a"
+			text = "[color=#%s]%s %d/%d%s[/color]" % [color, ItemCatalog.get_stack_name(material_id), have, materials[material_id], " ✔" if have >= materials[material_id] else ""]
 		parts.append(text)
 	return ", ".join(parts) if not parts.is_empty() else "nothing"
 

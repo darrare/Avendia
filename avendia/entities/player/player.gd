@@ -7,6 +7,8 @@ extends CharacterBody2D
 signal character_changed
 signal defeated
 signal boss_fight_changed(active: bool)
+## Harvesting started/stopped (PlayerGatherState).
+signal gather_toggled(active: bool)
 
 const DROP_THROUGH_OFFSET: float = 2.0
 const DROP_THROUGH_DURATION: float = 0.15
@@ -54,27 +56,48 @@ var gravity_suspend_timer: float = 0.0
 ## True while an active boss fight is running: free respecs and spec-loadout swaps
 ## are locked (MASTER_SPEC §3). World state, so it survives character swaps.
 var boss_fight_active: bool = false
+## True while in the Gather state (toggle-gathering).
+var gathering: bool = false
+## Node id being harvested (valid while `gathering`; read by the AutoController).
+var current_gather_node_id: StringName = &""
+
+## Every movement/skill/interact read goes through this so the Auto-AI can drive
+## the same states and skills as a human (see PlayerInput).
+var input: PlayerInput = PlayerInput.new()
+## While true (death popup) the character ignores all movement, skill and interact input.
+var controls_locked: bool = false:
+	set(value):
+		controls_locked = value
+		input.locked = value
+		if value:
+			input.clear_virtual()
 
 ## Assigned by setup_character(). Null until a character is loaded.
 var character: CharacterData
 var class_def: ClassJobDef
 var combat: PlayerCombatState
+## Click/tap-to-interact walker (created in _ready).
+var interact_walker: InteractWalker
 
 @onready var visuals: PlayerVisuals = $Visuals
 @onready var ladder_sensor: Area2D = $LadderSensor
 @onready var projectile_origin: Marker2D = $ProjectileOrigin
 @onready var camera: Camera2D = $Camera2D
+@onready var auto_controller: AutoController = $AutoController
 
 
 func _ready() -> void:
 	add_to_group(&"player")
+	interact_walker = InteractWalker.new()
+	interact_walker.name = "InteractWalker"
+	add_child(interact_walker)
 	air_jumps_remaining = max_air_jumps
 	set_facing(facing)
 
 
 ## Runs before the StateMachine child each physics frame (parent-first order).
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed(&"jump"):
+	if input.is_just_pressed(&"jump"):
 		jump_buffer_timer = jump_buffer_time
 	else:
 		jump_buffer_timer = maxf(0.0, jump_buffer_timer - delta)
@@ -164,11 +187,11 @@ func _on_combat_defeated() -> void:
 # --- Input -----------------------------------------------------------------
 
 func get_input_x() -> float:
-	return Input.get_axis(&"move_left", &"move_right")
+	return input.get_axis_x()
 
 
 func get_input_y() -> float:
-	return Input.get_axis(&"move_up", &"move_down")
+	return input.get_axis_y()
 
 
 func consume_jump_buffer() -> bool:
@@ -270,7 +293,7 @@ func do_air_jump() -> void:
 	var input_x: float = get_input_x()
 	if input_x != 0.0:
 		set_facing(input_x)
-	if Input.is_action_pressed(&"move_up"):
+	if input.is_held(&"move_up"):
 		velocity.y = -double_jump_velocity * get_jump_scale()
 		velocity.x = input_x * get_run_speed()
 		visuals.play_air_jump(false)
@@ -292,6 +315,23 @@ func try_drop_through() -> bool:
 	standing_on_one_way = false
 	_refresh_one_way_mask()
 	return true
+
+
+# --- Gathering -------------------------------------------------------------
+
+## Nearest gather node whose stand range covers the player's feet.
+func find_gather_node() -> GatherNode:
+	var best: GatherNode = null
+	var best_distance: float = INF
+	for node: Node in get_tree().get_nodes_in_group(GatherNode.GROUP):
+		var gather_node: GatherNode = node as GatherNode
+		if gather_node == null or not gather_node.is_in_range(global_position):
+			continue
+		var distance: float = absf(gather_node.global_position.x - global_position.x)
+		if distance < best_distance:
+			best_distance = distance
+			best = gather_node
+	return best
 
 
 # --- Ladders ---------------------------------------------------------------

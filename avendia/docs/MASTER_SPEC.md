@@ -7,7 +7,7 @@
 * **Genre & Setting**: 2D side-scrolling action-RPG platformer (*MapleStory* combat/movement feel) blended with roster-based semi-idle progression (*IdleOn* multi-character management) in a lighthearted D&D-inspired high-fantasy setting.
 * **Multiplayer Scope**: **Single-Player Core + Async Social Architecture**. All progression runs locally with serialized JSON save files (`save_data.json`). Game state must remain strictly decoupled from UI/rendering so future Steamworks/PlayFab integrations (leaderboards, shareable JSON Auto-Workflow scripts, async Mercenary snapshots) plug in cleanly without rewriting core logic.
 * **Modular Content Architecture**:
-  * **Vertical Slice / Demo Scope**: `CONTENT_CLASSES.md` (Warrior & Mage, 12-node trees), `CONTENT_ITEMS_AFFIXES.md` (T1 Greenhollow gear, Auto-Potion Belt, Masterworking), and `CONTENT_ZONE1.md` (Greenhollow Village, Maps 1–5, Core Boss Sylvanus).
+  * **Vertical Slice / Demo Scope**: `CONTENT_CLASSES.md` (Warrior & Mage, 12-node trees), `CONTENT_ITEMS_AFFIXES.md` (T1 Greenhollow gear, 5-tier Monster Catalysts, Linear Craftsmanship Mastery, Auto-Potion Belt, Masterworking), and `CONTENT_ZONE1.md` (Greenhollow Village, Maps 1–5, Per-Cauldron exponential upgrades, Core Boss Sylvanus).
   * **Future Expansion Roadmap**: `../Future/FUTURE_EXPANSION.md` (Rogue, Archer, Acolyte, 26-node tree expansions, Side Bosses, Challenge Dungeons, and Zones 2–4; stored outside `avendia/`).
 
 ---
@@ -17,7 +17,7 @@
    * Crisp *MapleStory*-style 2D platformer movement: snappy jump arcs, double/flash-jump mobility, one-way platform drop-through (`Down + Jump` via `position.y += 2.0` + brief `0.15s` one-way mask timer), ladders/ropes, and generous hitboxes.
 2. **Auto-Combat / Auto-Gather Mode (~75% Efficiency)**:
    * Toggling "Auto" engages a modular **Rule/Behavior Evaluator AI**.
-   * **Dedicated Focus Toggle**: Players set a character's activity toggle to either **Combat Mode** (100% monster hunting/EXP) or **Gather Mode** (100% endless *IdleOn*-style harvesting of unlocked nodes located on safe platforms within maps—no mandatory gathering minigames).
+   * **Last-Activity Focus**: There is no manual toggle. Auto Mode and offline gains continue whatever the character last did by hand: casting skills = **Combat Mode** (100% monster hunting/EXP), harvesting a node = **Gather Mode** (100% endless *IdleOn*-style harvesting of unlocked nodes located on safe platforms within maps—no mandatory gathering minigames). Auto play never changes its own focus.
    * *Future-Ready Architecture*: Build the AI around an array of `Condition -> Action` rules (each class ships with a default preset) so players can later edit and share custom "Auto Workflows" via JSON.
 3. **Offline / AFK Gains (10% Base Rate)**:
    * Calculated per character via real-world UTC timestamps (`Time.get_unix_time_from_system()`), clamped to `[0, max_offline_cap_seconds]` against a `last_verified_utc` high-water mark, and simulated in **60-second chunked ticks** so drops, Auto-Potion Belt consumption, inventory limits, and EXP level-ups resolve accurately without freezing the main thread.
@@ -28,7 +28,7 @@
 ---
 
 ## 3. Roster, Launch Archetypes & Skill Trees
-* **100% Account-Bound Economy**: All characters share a **Shared Account Bag**, **Material Storage Bank**, currency pool, and account-wide upgrades. No soulbound gear locks.
+* **100% Account-Bound Economy**: All characters share a **Shared Account Bag**, **Material Storage Bank**, currency pool, **Unified Anvil**, **Craftsmanship Mastery**, and **Town Facility upgrades**. No soulbound gear locks.
 * **Roster Slot Unlocking**: Fresh accounts start with **`1` unlocked roster slot**; **every additional slot** is unlocked through progression/quests (e.g., `quest_z1_o5` unlocks slot 2).
 * **Fast Roster Switching**: Include a 1-click **Quick-Swap Roster Bar** (collapsible into a single portrait button during active combat) so switching between characters is instantaneous.
 * **Roster Structure**:
@@ -81,17 +81,21 @@
 * **Physical Loot Visibility**: Picked-up items and materials land in the **Shared Account Bag** first so players see what they earned.
 * **1-Click "Deposit All Materials"**: A prominent button in the Shared Bag transfers all stackable crafting, gathering, and monster materials into a categorized **Account Material Storage Bank** (Herbs & Essences, Timber & Planks, Ores & Bars, Hides & Trophies, Monster Drops, Catalysts).
 
-### Dynamic Loot, Masterworking (+5 to +20) & Salvage
+### Deterministic Crafting, 5-Tier Catalysts, Linear Mastery & Masterworking
 * **Immutable Skewed Bell-Curve Base Rolls**: Gear drops with a locked base stat value rolled on a right-skewed bell curve. Higher **Luck** shifts the curve upward.
-* **Affix Structure**: Up to **5 standard stat affixes + 1 separate Legendary Efficiency Affix** available on **all 10 gear slots**.
-* **Unified Crafting Anvil & Boss Augments**:
-  * Free-will crafting limited only by materials (no time-gated crafting charges).
-  * Standard crafted items cap at the **75th percentile** of the base-stat bell curve (`[0.25, 0.75]`). **Bosses drop rare Crafting Augments / Blueprints** that permanently raise the Anvil ceiling to the **100th percentile** (`[0.25, 1.00]`).
+* **Affix Structure**: Up to **5 standard stat affixes + 1 drop-only Legendary Efficiency Affix** available on **all 10 gear slots** (Legendary items drop exclusively from combat/bosses).
+* **Unified Crafting Anvil (`Lv. 1–5`), 5-Tier Monster Catalysts & Boss Augments**:
+  * Free-will crafting limited only by materials and gold (zero time-gated crafting charges).
+  * **5-Tier Monster Catalysts (`10 -> 100 -> 1,000 -> 10,000 -> 100,000` raw monster drops)**: Synthesized directly at the Anvil to deterministically guarantee specific affixes, narrow roll floors, raise base item roll floors, and apply multiplicative affix power scalars (`1.0x` to `3.0x`). Up to **3 Catalyst Slots** unlock across Anvil levels (`1x`, `2x`, and `5x` escalating Catalyst costs per craft).
+  * Standard crafted items cap at the **75th percentile** of the base-stat bell curve (`[0.25, 0.75]`). **Core Gatekeeper Bosses drop permanent Crafting Augments** (`aug_zone1_greenhollow`) that raise that zone's Anvil ceiling to the **100th percentile** (`1.00`).
+* **Linear Craftsmanship Mastery (Account-Wide)**:
+  * Every item crafted, brewed, smelted, or salvaged grants **Craftsmanship Mastery EXP** toward a single linear account-wide track (`Lv. 1–20+`), unlocking permanent roster-wide bonuses (`+All Core Stats %`, `+Gathering Speed %`, free `+1/+2` starting Masterwork levels on crafted gear, and `75% -> 100%` salvage refunds).
+* **Rare Mining Gems & Socketing**:
+  * Mining nodes (starting in Zone 2 and retroactive Zone 1 Copper Veins) rarely drop **Uncut / Rough Gems** (`+STR`, `+DEX`, `+INT`, `+WIS`, `+VIT`, `+ALL STATS`) that socket freely into Amulets, Rings, and Anvil Lv. 3+ gear for personal character power, and fuse into Cut Gems in Zone 4.
 * **Masterworking (`+1` to `+20` Max)**:
   * 100% success rate upgrades using exponential materials (`1, 2, 4, 8...`, resetting back to `1` at the next material tier).
-  * **Zone-Tiered Milestones (`+5, +10, +15, +20`)**: Each 5th level grants a major **+20% spike to one random affix** on that item and requires rare catalysts from the corresponding zone (`+5` = Zone 1 `cat_verdant_essence`, `+10` = Zone 2, `+15` = Zone 3, `+20` = Zone 4).
-  * **Non-Refundable Milestone Rerolls**: Players can spend rare zone catalysts at the Anvil to **reroll** which affix received a `+5/+10/+15/+20` spike without trashing a high base-roll item. Reroll catalysts are **not refunded** on salvage.
-* **Salvage Refund**: Dismantling upgraded gear refunds **75%–100%** of invested base upgrade/crafting materials, while milestone reroll catalysts remain consumed. Salvaging duplicate Legendary gear yields `1` Zone Catalyst.
+  * **Deterministic Zone-Tiered Milestones (`+5, +10, +15, +20`)**: Each 5th level grants a major **+20% additive spike to one player-selected affix** on that item and requires rare catalysts from the corresponding zone (`+5` = Zone 1 `cat_verdant_essence`, `+10` = Zone 2, `+15` = Zone 3, `+20` = Zone 4). Players can reassign a milestone spike to another affix at the Anvil for `1` Zone Catalyst + `200 Gold`.
+* **Salvage Refund**: Dismantling upgraded gear refunds **75%–100%** (via Craftsmanship Mastery) of invested base upgrade/crafting materials, while milestone and synthesis catalysts remain consumed. Salvaging duplicate Legendary gear yields `1` Zone Catalyst.
 
 ---
 
@@ -101,29 +105,30 @@
 * Zone 1 Maps 1–3 form a curated, hands-on **30-minute linear onboarding arc** taught via **Orange Mainline Quests**:
   * **Lv. 1–2**: Movement, Basic Attack, Skill 1, Shared Bag & "Deposit All Materials".
   * **Lv. 3–5**: Cluster Skill Tree, Auto-Potion Belt, & Auto-Combat/Gather Mode Toggle.
-  * **Lv. 6–10**: Greenhollow Brewing Cauldrons, Masterworking (`+2`), & 2nd Character Roster Slot.
-  * **Zone 1 Core Boss**: **Sylvanus, Corrupted Grove Guardian** (unlocks Zone 2 Mountain Pass).
+  * **Lv. 6–10**: Greenhollow Brewing Cauldrons, Anvil Tier I Monster Catalyst synthesis, Masterworking (`+2`), & 2nd Character Roster Slot.
+  * **Zone 1 Core Boss**: **Sylvanus, Corrupted Grove Guardian** (unlocks Zone 1 Crafting Augment & Zone 2 Mountain Pass).
 
 ### Color-Coded Quests
 * **Orange Quests (Mainline & Tutorial)**: Linear zone progression; unlocks maps, UI systems, Town Facilities, and Core Gatekeeper Bosses.
-* **Yellow Quests (One-Time Side Quests)**: Zone adventures and permanent account rewards (skill points, boss crafting augments, roster slots).
+* **Yellow Quests (One-Time Side Quests)**: Zone adventures and permanent account rewards (skill points, auto-potion belt slots, roster slots).
 * **Blue Quests (Unlimited Repeatables)**: Infinite fast turn-in and monster-kill quests for steady EXP, gold, and Town Upgrade materials.
 
-### World Zones Overview
-1. **Zone 1: Greenhollow Meadows** *(Vertical Slice — Town: **Greenhollow Village**; Upgradeable Brewing Cauldrons; Herbalism & Logging nodes; `+5` Masterwork tier)*
-2. **Zone 2: Ironpeak Crags** *(Future — Town: **Ironpeak**; Smelting Furnaces; Mining nodes; `+10` Masterwork tier)*
-3. **Zone 3: Skywatch Highlands** *(Future — Town: **Skywatch**; Tanning Racks & Trophy Hall; Hunting nodes; `+15` Masterwork tier)*
-4. **Zone 4: The Shattered Reach** *(Future — Town: **Astral Spire**; Runic Anvil & Gem Cutters; Arcane Siphoning nodes; `+20` Masterwork tier)*
+### World Zones & Per-Station Exponential Facility Upgrades (`10 -> 100 -> 1,000...`)
+* Each individual Cauldron bay, Smelting Furnace bay, Tanning Rack, and Runic Loom maintains its own independent 5-rank exponential material upgrade ladder (`10 -> 100 -> 1,000 -> 10,000 -> 100,000`):
+  1. **Zone 1: Greenhollow Meadows** *(Vertical Slice — Town: **Greenhollow Village**; Individual Brewing Cauldrons; Herbalism & Logging nodes; `+5` Masterwork tier)*
+  2. **Zone 2: Ironpeak Crags** *(Future — Town: **Ironpeak**; Individual Smelting Furnaces; Mining nodes + Uncut Rough Gems; `+10` Masterwork tier)*
+  3. **Zone 3: Skywatch Highlands** *(Future — Town: **Skywatch**; Individual Tanning Racks; Hunting nodes; `+15` Masterwork tier)*
+  4. **Zone 4: The Shattered Reach** *(Future — Town: **Astral Spire**; Individual Runic Looms & Gem Cutters; Arcane Siphoning nodes; `+20` Masterwork tier)*
 
 ---
 
 ## 6. Critical Technical Guardrails for Claude
 1. **Strict Folder Structure**:
-   * `res://autoloads/` (`AccountManager.gd`, `CombatCalculator.gd`, `SaveManager.gd`; `GameClock.gd` planned in Phase 4B)
+   * `res://autoloads/` (`AccountManager.gd`, `CombatCalculator.gd`, `SaveManager.gd`; `GameClock.gd`)
    * `res://data/defs/` (Immutable static `Resource` definitions: `ClassJobDef`, `SkillDef`, `SkillNodeDef`, `ItemDef`, `AffixDef`, `PotionDef`, `MaterialDef`; `EnemyDef`, `MapDef`, `QuestDef` planned in Phase 5)
    * `res://data/models/` (Mutable runtime `RefCounted` models with explicit JSON serialization: `AccountData`, `AccountSaveData`, `CharacterData`, `CoreStats`, `ItemInstance`, `MaterialStorage`, `PotionBeltSlot`, `RosterData`, `SharedBag`, `SpecLoadout`)
    * `res://entities/` (`player/`, `enemies/`, `bosses/`, `drops/`, `effects/`, `nodes/`, `world/`)
-   * `res://systems/` (`ai_workflow/`, `combat/`, `core/`, `crafting/`, `items/`, `offline_gains/`, `progression/`, `town_facilities/`)
+   * `res://systems/` (`ai_workflow/` (Rule-Evaluator: `AutoCondition`/`AutoAction`/`AutoRule`/`AutoWorkflow`, `AutoPresets`, `AutoNavigator`), `combat/`, `core/`, `crafting/`, `items/` (incl. `GatherTable`), `offline_gains/` (`OfflineSimulator`, `OfflineReport`), `progression/` (incl. `ExperienceRules`), `town_facilities/`)
    * `res://ui/` (`hud/`, `inventory/`, `roster/`, `skill_tree/`, `world_map/`, `quest_log/`)
 2. **Immutable `Resource` Definitions vs. Explicit JSON Serialization**:
    * `.tres` files in `res://data/defs/` are **strictly read-only templates** loaded at boot. Never mutate `.tres` resources at runtime.

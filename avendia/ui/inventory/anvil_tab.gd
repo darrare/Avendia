@@ -69,7 +69,7 @@ func refresh(account: AccountData, player: Player, selected_key: String) -> void
 		cell.custom_minimum_size = Vector2(450.0, 76.0)
 		cell.key = InventorySelection.make_key(InventorySelection.Kind.RECIPE, String(def.id))
 		var can_make: bool = CraftingRules.can_craft(account, def) == ""
-		cell.set_custom("%s · %s" % [def.display_name, EquipmentSlots.get_display_name(def.slot_type)], Color(0.55, 1.0, 0.6) if can_make else Color(0.7, 0.72, 0.8))
+		cell.set_recipe("%s · %s" % [def.display_name, EquipmentSlots.get_display_name(def.slot_type)], can_make)
 		cell.set_selected(cell.key == selected_key)
 		var cell_key: String = cell.key
 		cell.pressed.connect(func() -> void: cell_pressed.emit(cell_key))
@@ -84,7 +84,7 @@ func refresh(account: AccountData, player: Player, selected_key: String) -> void
 	for item: ItemInstance in account.bag.gear:
 		_add_gear_cell(InventorySelection.make_key(InventorySelection.Kind.BAG_ITEM, item.uuid), item, "", selected_key)
 	if _gear_flow.get_child_count() == 0:
-		_gear_flow.add_child(UiKit.label("No gear yet: defeat dummies, craft, or press F8 for a debug loot burst.", 18, Color(0.6, 0.65, 0.78)))
+		_gear_flow.add_child(UiKit.label("No gear yet: defeat dummies, craft, or use the debug panel (F4) for a loot burst.", 18, Color(0.6, 0.65, 0.78)))
 
 
 func _add_gear_cell(cell_key: String, item: ItemInstance, caption: String, selected_key: String) -> void:

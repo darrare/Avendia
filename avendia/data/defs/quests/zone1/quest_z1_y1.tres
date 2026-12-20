@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"KILL"
+target_id = &"enemy_z1_shroom"
+target_count = 10
+description = "Defeat 10 Bouncy Shroomlings"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_y1"
+title = "Orchard Pest Control"
+description = "Bouncy Shroomlings keep trampling the orchard. Clear out ten of them."
+quest_type = &"YELLOW_SIDE"
+giver_id = &"npc_wren"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 4
+prerequisite_quest_id = &""
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 100
+reward_gold = 60
+reward_items = Dictionary[StringName, int]({
+&"pot_heal_t1": 3
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

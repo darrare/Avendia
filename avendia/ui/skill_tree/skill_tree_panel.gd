@@ -60,7 +60,10 @@ func set_open(open: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_skill_tree"):
-		toggle()
+		if visible or AccountManager.has_flag(UnlockFlags.SKILL_TREE):
+			toggle()
+		else:
+			AccountManager.notify_blocked("The Skill Tree unlocks after \"Welcome to Greenhollow\"")
 		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed(&"ui_cancel"):
 		set_open(false)

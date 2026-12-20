@@ -75,6 +75,16 @@ func set_custom(caption: String, color: Color) -> void:
 	_apply_style()
 
 
+## Crafting-recipe cell: neutral name (rarity colors are for items only); a gold border
+## and "CRAFTABLE" badge show when the materials and gold are in hand.
+func set_recipe(caption: String, craftable: bool) -> void:
+	text = ("%s\n★ CRAFTABLE" % caption) if craftable else caption
+	add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.3) if craftable else Color(0.85, 0.87, 0.95))
+	_border_color = Color(1.0, 0.8, 0.2) if craftable else Color(0.3, 0.33, 0.45)
+	_style.bg_color = Color(0.2, 0.17, 0.07) if craftable else Color(0.11, 0.12, 0.17)
+	_apply_style()
+
+
 func set_selected(selected: bool) -> void:
 	_selected = selected
 	_apply_style()

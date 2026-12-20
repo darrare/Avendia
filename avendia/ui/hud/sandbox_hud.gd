@@ -42,6 +42,13 @@ func _progression_line() -> String:
 	return line
 
 
+func _power_line(s: DerivedStats) -> String:
+	var enemy: EnemyDef = MapCatalog.get_primary_enemy(_player.character.map_id) if _player.character != null else null
+	if enemy == null:
+		return "Power %.0f" % s.power_rating
+	return "Power %.0f   Multi-Kill x%d vs %s" % [s.power_rating, OverkillRules.get_kill_count(s.power_rating, enemy.max_hp), enemy.display_name]
+
+
 func _process(_delta: float) -> void:
 	if not body.visible or _player == null or _state_machine == null or _player.combat == null:
 		return
@@ -55,6 +62,7 @@ func _process(_delta: float) -> void:
 		"Atk Spd +%.1f%%  Haste %.1f%%  Regen +%.1f%%" % [s.attack_speed * 100.0, s.haste * 100.0, s.resource_regen * 100.0],
 		"Crit %.1f%%  Crit Dmg %.0f%%%s" % [s.crit_chance * 100.0, s.crit_damage * 100.0, "  (OVERCRIT)" if _player.combat.debug_overcrit else ""],
 		"Gather: Yield +%.0f%%  Speed +%.0f%%  Rare +%.1f%%  Proc %.1f%%" % [s.gather_yield * 100.0, s.gather_speed * 100.0, s.rare_drop_chance * 100.0, s.bonus_gather_proc * 100.0],
+		_power_line(s),
 		_progression_line(),
 	])
 	status_label.text = "\n".join(lines)

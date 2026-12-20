@@ -11,6 +11,8 @@ signal defeated
 signal progression_changed
 ## Gear or potion belt changed (paper doll, belt HUD).
 signal equipment_changed
+## EXP gained or a level reached (HUD EXP bar and level-up toast).
+signal experience_changed(levels_gained: int)
 ## Seismic Overdrive (leg_war_rage_dump): the player should emit its shockwave.
 signal shockwave_requested(size: Vector2, damage_coeff: float)
 
@@ -32,12 +34,17 @@ var current_hp: int = 1
 var current_resource: float = 0.0
 var buffs: Array[TimedBuff] = []
 var debug_overcrit: bool = false
+## Output efficiency of this character's actions: 1.0 manual, EfficiencyRates.AUTO
+## (0.75) under Auto Mode. Scales outgoing damage; gathering uses it for tick time.
+var efficiency: float = EfficiencyRates.MANUAL
 
 var _cooldowns: Dictionary[StringName, float] = {}
 var _cooldown_totals: Dictionary[StringName, float] = {}
 ## Charges spent and still recharging, for skills with more than 1 charge.
 var _charges_used: Dictionary[StringName, int] = {}
 var _time_since_combat: float = 999.0
+var _time_since_damage: float = 999.0
+var _regen_carry: float = 0.0
 var _damage_resource_cooldown: float = 0.0
 ## Combat-state clock for legendary internal cooldowns and windows.
 var _clock: float = 0.0
@@ -135,12 +142,31 @@ func tick(delta: float) -> void:
 		stats_changed.emit()
 
 	_time_since_combat += delta
+	_time_since_damage += delta
+	_tick_heal_slots(delta)
+	_tick_regen(delta)
 	_damage_resource_cooldown = maxf(0.0, _damage_resource_cooldown - delta)
 	if class_def.passive_regen_per_sec > 0.0:
 		gain_resource(class_def.passive_regen_per_sec * delta)
 	if class_def.decay_per_sec > 0.0 and _time_since_combat >= class_def.decay_delay:
 		current_resource = maxf(0.0, current_resource - class_def.decay_per_sec * delta)
 	character.current_resource = current_resource
+
+
+## Out-of-combat HP regeneration: starts after REGEN_DELAY seconds without taking damage
+## and ramps up (CombatCalculator.out_of_combat_regen_rate).
+func _tick_regen(delta: float) -> void:
+	if current_hp <= 0 or current_hp >= stats.max_hp:
+		_regen_carry = 0.0
+		return
+	var rate: float = CombatCalculator.out_of_combat_regen_rate(_time_since_damage)
+	if rate <= 0.0:
+		return
+	_regen_carry += float(stats.max_hp) * rate * delta
+	if _regen_carry >= 1.0:
+		var whole: int = floori(_regen_carry)
+		_regen_carry -= float(whole)
+		heal(whole)
 
 
 # --- Gear, potions & legendary affixes ---------------------------------------------
@@ -167,9 +193,16 @@ func get_active_potion_bonuses() -> Array[Dictionary]:
 	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
 		var slot: PotionBeltSlot = character.potion_belt[i]
 		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id) if slot.is_active() else null
-		if potion != null:
+		if potion != null and potion.kind == PotionDef.KIND_BUFF:
 			result.append(potion.stat_bonuses)
 	return result
+
+
+## Advances every unlocked belt slot by `delta` seconds (0 just starts a dose that
+## is due), consuming the next potion whenever a dose expires. Used by the offline
+## simulation. Returns true when bonuses changed (call recalculate()).
+func advance_potion_belt(delta: float) -> bool:
+	return _tick_potion_belt(delta)
 
 
 ## Starts and expires potion doses. Returns true when bonuses changed.
@@ -178,9 +211,62 @@ func _tick_potion_belt(delta: float) -> bool:
 	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
 		var slot: PotionBeltSlot = character.potion_belt[i]
 		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id)
-		if potion != null and slot.advance(delta, potion.duration_seconds):
+		if potion != null and potion.kind == PotionDef.KIND_BUFF and slot.advance(delta, potion.duration_seconds):
 			changed = true
 	return changed
+
+
+## Heal slots: `remaining` is the cooldown. Fires automatically below the character's
+## auto-heal threshold (online play only; the offline simulation never takes damage).
+func _tick_heal_slots(delta: float) -> void:
+	var auto_fire: bool = current_hp > 0 and float(current_hp) < float(stats.max_hp) * character.auto_heal_threshold
+	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
+		var slot: PotionBeltSlot = character.potion_belt[i]
+		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id)
+		if potion == null or potion.kind != PotionDef.KIND_HEAL:
+			continue
+		slot.remaining = maxf(0.0, slot.remaining - delta)
+		if slot.count <= 0 and slot.remaining <= 0.0:
+			slot.clear()
+			equipment_changed.emit()
+	if auto_fire:
+		use_heal_potion()
+
+
+## Drinks a Healing Draught from the belt. Returns false when none is ready (empty,
+## cooling down) or HP is already full.
+func use_heal_potion() -> bool:
+	if current_hp <= 0 or current_hp >= stats.max_hp:
+		return false
+	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
+		var slot: PotionBeltSlot = character.potion_belt[i]
+		var potion: PotionDef = ItemCatalog.get_potion(slot.potion_id)
+		if potion == null or potion.kind != PotionDef.KIND_HEAL or slot.count <= 0 or slot.remaining > 0.0:
+			continue
+		slot.count -= 1
+		slot.remaining = potion.heal_cooldown
+		heal(potion.heal_amount)
+		equipment_changed.emit()
+		return true
+	return false
+
+
+## True when a Healing Draught sits on an unlocked belt slot (HUD button visibility).
+func has_heal_potion() -> bool:
+	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
+		var potion: PotionDef = ItemCatalog.get_potion(character.potion_belt[i].potion_id)
+		if potion != null and potion.kind == PotionDef.KIND_HEAL:
+			return true
+	return false
+
+
+func get_heal_potion_count() -> int:
+	var total: int = 0
+	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
+		var potion: PotionDef = ItemCatalog.get_potion(character.potion_belt[i].potion_id)
+		if potion != null and potion.kind == PotionDef.KIND_HEAL:
+			total += character.potion_belt[i].count
+	return total
 
 
 ## Called by SkillController before a cast spends its cost.
@@ -278,6 +364,7 @@ func learn_node(node_id: StringName) -> SkillTreeRules.Result:
 	var result: SkillTreeRules.Result = SkillTreeRules.rank_up(class_def, character, character.get_active_loadout(), node_id)
 	if result == SkillTreeRules.Result.OK:
 		refresh_progression()
+		AccountManager.report_progress(QuestObjectiveDef.SPEND_SKILL_POINT, &"", 1)
 	return result
 
 
@@ -302,6 +389,24 @@ func switch_loadout(index: int, respec_locked: bool) -> SkillTreeRules.Result:
 	if result == SkillTreeRules.Result.OK:
 		refresh_progression()
 	return result
+
+
+## Awards EXP (scaled by the EXP Gain stat) and levels up as it pays for.
+func add_experience(base_amount: int) -> void:
+	var scaled: int = roundi(float(base_amount) * (1.0 + maxf(modifiers.get_value(StatIds.EXP_GAIN), 0.0)))
+	var gained: int = ExperienceRules.add_experience(character, scaled)
+	if gained > 0:
+		set_level(character.level)
+	experience_changed.emit(gained)
+
+
+## An offline simulation changed the character behind this state's back (level,
+## EXP, potion belt): rebuild everything derived from it.
+func refresh_after_offline() -> void:
+	refresh_progression()
+	refresh_equipment()
+	restore_full_health()
+	experience_changed.emit(0)
 
 
 ## Level changes add HP/attack and skill points; levelling up also fully heals.
@@ -435,7 +540,7 @@ func roll_hit(damage_coeff: float, damage_type: StringName, extra_multiplier: fl
 	var bloodlust: float = get_bloodlust_bonus()
 	if damage_type == StatIds.PHYSICAL and bloodlust > 0.0 and stats.physical_damage_mult > 0.0:
 		multiplier *= (stats.physical_damage_mult + bloodlust) / stats.physical_damage_mult
-	return CombatCalculator.roll_hit(stats, damage_coeff, damage_type, multiplier)
+	return CombatCalculator.roll_hit(stats, damage_coeff, damage_type, multiplier * efficiency)
 
 
 ## Called by skills for every hit they deliver (combat activity + Life on Hit).
@@ -480,6 +585,7 @@ func take_damage(raw_damage: float, damage_type: StringName) -> int:
 		shield -= float(absorbed)
 		amount -= absorbed
 	current_hp = maxi(0, current_hp - amount)
+	_time_since_damage = 0.0
 	register_combat_activity()
 	if class_def.resource_on_damage_taken > 0.0 and _damage_resource_cooldown <= 0.0:
 		gain_resource(class_def.resource_on_damage_taken)

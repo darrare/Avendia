@@ -1,17 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5iwgpiwp03mp"]
 
-[ext_resource type="Script" path="res://maps/training_grounds/training_grounds.gd" id="1_map"]
-[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://yt7lel4g2d5r" path="res://maps/training_grounds/training_grounds.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://entities/enemies/training_dummy/training_dummy.tscn" id="3_dummy"]
 [ext_resource type="PackedScene" path="res://entities/nodes/gather_node_placeholder.tscn" id="4_gather"]
-[ext_resource type="PackedScene" path="res://ui/hud/sandbox_hud.tscn" id="5_hud"]
-[ext_resource type="Script" path="res://entities/world/ladder.gd" id="6_ladder"]
-[ext_resource type="PackedScene" path="res://ui/hud/game_hud.tscn" id="7_game_hud"]
-[ext_resource type="PackedScene" path="res://ui/hud/touch_controls/touch_controls.tscn" id="8_touch"]
-[ext_resource type="PackedScene" path="res://ui/skill_tree/skill_tree_panel.tscn" id="9_skill_tree"]
-[ext_resource type="PackedScene" path="res://ui/inventory/inventory_panel.tscn" id="10_inventory"]
-[ext_resource type="PackedScene" path="res://ui/roster/roster_bar.tscn" id="11_roster_bar"]
-[ext_resource type="PackedScene" path="res://ui/roster/roster_panel.tscn" id="12_roster_panel"]
+[ext_resource type="Script" uid="uid://358wou7w7xq8" path="res://entities/world/ladder.gd" id="6_ladder"]
+[ext_resource type="PackedScene" path="res://entities/world/map_portal.tscn" id="13_portal"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Ground"]
 size = Vector2(4240, 380)
@@ -66,242 +59,240 @@ outline_color = Color(0.1, 0.12, 0.1, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_StepSign"]
 font_size = 22
-font_color = Color(1, 1, 1, 1)
 outline_size = 8
 outline_color = Color(0.1, 0.12, 0.1, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_LadderSign"]
 font_size = 22
-font_color = Color(1, 1, 1, 1)
 outline_size = 8
 outline_color = Color(0.1, 0.12, 0.1, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_SummitSign"]
 font_size = 24
-font_color = Color(1, 1, 1, 1)
 outline_size = 8
 outline_color = Color(0.1, 0.12, 0.1, 1)
 
-[node name="TrainingGrounds" type="Node2D"]
+[node name="TrainingGrounds" type="Node2D" unique_id=1304516219]
 script = ExtResource("1_map")
+map_id = &"map_debug_training"
 
-[node name="Background" type="Node2D" parent="."]
+[node name="Background" type="Node2D" parent="." unique_id=1149889124]
 z_index = -20
 
-[node name="Sky" type="Polygon2D" parent="Background"]
+[node name="Sky" type="Polygon2D" parent="Background" unique_id=485529828]
 color = Color(0.56, 0.78, 0.96, 1)
 polygon = PackedVector2Array(-400, -400, 4240, -400, 4240, 2560, -400, 2560)
 
-[node name="FarHills" type="Polygon2D" parent="Background"]
+[node name="FarHills" type="Polygon2D" parent="Background" unique_id=875971179]
 color = Color(0.62, 0.82, 0.62, 1)
 polygon = PackedVector2Array(-400, 1500, 300, 1250, 900, 1420, 1600, 1180, 2300, 1400, 3000, 1150, 3700, 1380, 4240, 1260, 4240, 2560, -400, 2560)
 
-[node name="NearHills" type="Polygon2D" parent="Background"]
+[node name="NearHills" type="Polygon2D" parent="Background" unique_id=1397735295]
 color = Color(0.5, 0.72, 0.48, 1)
 polygon = PackedVector2Array(-400, 1750, 500, 1600, 1200, 1760, 2000, 1580, 2800, 1740, 3500, 1600, 4240, 1700, 4240, 2560, -400, 2560)
 
-[node name="World" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="." unique_id=1196450086]
 
-[node name="Ground" type="StaticBody2D" parent="World"]
+[node name="Ground" type="StaticBody2D" parent="World" unique_id=2106058064]
 position = Vector2(1920, 2170)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ground" unique_id=1479494095]
 shape = SubResource("RectangleShape2D_Ground")
 
-[node name="Visuals" type="Node2D" parent="World/Ground"]
+[node name="Visuals" type="Node2D" parent="World/Ground" unique_id=919108880]
 
-[node name="Fill" type="Polygon2D" parent="World/Ground/Visuals"]
+[node name="Fill" type="Polygon2D" parent="World/Ground/Visuals" unique_id=1744659275]
 color = Color(0.45, 0.32, 0.2, 1)
 polygon = PackedVector2Array(-2120, -190, 2120, -190, 2120, 190, -2120, 190)
 
-[node name="Turf" type="Polygon2D" parent="World/Ground/Visuals"]
+[node name="Turf" type="Polygon2D" parent="World/Ground/Visuals" unique_id=615695518]
 color = Color(0.36, 0.66, 0.3, 1)
 polygon = PackedVector2Array(-2120, -190, 2120, -190, 2120, -172, -2120, -172)
 
-[node name="WallLeft" type="StaticBody2D" parent="World"]
+[node name="WallLeft" type="StaticBody2D" parent="World" unique_id=1058456930]
 position = Vector2(-100, 1240)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/WallLeft"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/WallLeft" unique_id=640619560]
 shape = SubResource("RectangleShape2D_WallLeft")
 
-[node name="Visuals" type="Node2D" parent="World/WallLeft"]
+[node name="Visuals" type="Node2D" parent="World/WallLeft" unique_id=459011889]
 
-[node name="Fill" type="Polygon2D" parent="World/WallLeft/Visuals"]
+[node name="Fill" type="Polygon2D" parent="World/WallLeft/Visuals" unique_id=1147009568]
 color = Color(0.32, 0.3, 0.34, 1)
 polygon = PackedVector2Array(-100, -740, 100, -740, 100, 740, -100, 740)
 
-[node name="WallRight" type="StaticBody2D" parent="World"]
+[node name="WallRight" type="StaticBody2D" parent="World" unique_id=1784036074]
 position = Vector2(3940, 1240)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/WallRight"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/WallRight" unique_id=1253410962]
 shape = SubResource("RectangleShape2D_WallRight")
 
-[node name="Visuals" type="Node2D" parent="World/WallRight"]
+[node name="Visuals" type="Node2D" parent="World/WallRight" unique_id=1746794749]
 
-[node name="Fill" type="Polygon2D" parent="World/WallRight/Visuals"]
+[node name="Fill" type="Polygon2D" parent="World/WallRight/Visuals" unique_id=529615531]
 color = Color(0.32, 0.3, 0.34, 1)
 polygon = PackedVector2Array(-100, -740, 100, -740, 100, 740, -100, 740)
 
-[node name="Ceiling" type="StaticBody2D" parent="World"]
+[node name="Ceiling" type="StaticBody2D" parent="World" unique_id=1904126659]
 position = Vector2(1920, 700)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ceiling" unique_id=814363572]
 shape = SubResource("RectangleShape2D_Ceiling")
 
-[node name="Visuals" type="Node2D" parent="World/Ceiling"]
+[node name="Visuals" type="Node2D" parent="World/Ceiling" unique_id=233498003]
 
-[node name="Fill" type="Polygon2D" parent="World/Ceiling/Visuals"]
+[node name="Fill" type="Polygon2D" parent="World/Ceiling/Visuals" unique_id=1316939386]
 color = Color(0.32, 0.3, 0.34, 1)
 polygon = PackedVector2Array(-1920, -200, 1920, -200, 1920, 200, -1920, 200)
 
-[node name="SolidStep" type="StaticBody2D" parent="World"]
+[node name="SolidStep" type="StaticBody2D" parent="World" unique_id=124376334]
 position = Vector2(3700, 1940)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/SolidStep"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/SolidStep" unique_id=1646317674]
 shape = SubResource("RectangleShape2D_SolidStep")
 
-[node name="Visuals" type="Node2D" parent="World/SolidStep"]
+[node name="Visuals" type="Node2D" parent="World/SolidStep" unique_id=1825003138]
 
-[node name="Fill" type="Polygon2D" parent="World/SolidStep/Visuals"]
+[node name="Fill" type="Polygon2D" parent="World/SolidStep/Visuals" unique_id=1894307619]
 color = Color(0.5, 0.48, 0.52, 1)
 polygon = PackedVector2Array(-140, -40, 140, -40, 140, 40, -140, 40)
 
-[node name="Turf" type="Polygon2D" parent="World/SolidStep/Visuals"]
+[node name="Turf" type="Polygon2D" parent="World/SolidStep/Visuals" unique_id=1114009185]
 color = Color(0.62, 0.6, 0.66, 1)
 polygon = PackedVector2Array(-140, -40, 140, -40, 140, -22, -140, -22)
 
-[node name="Platforms" type="Node2D" parent="World"]
+[node name="Platforms" type="Node2D" parent="World" unique_id=900998010]
 
-[node name="Tier1West" type="StaticBody2D" parent="World/Platforms"]
+[node name="Tier1West" type="StaticBody2D" parent="World/Platforms" unique_id=1991500003]
 position = Vector2(900, 1830)
 collision_layer = 2
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier1West"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier1West" unique_id=364855183]
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_Tier1West")
 one_way_collision = true
 
-[node name="Visuals" type="Node2D" parent="World/Platforms/Tier1West"]
+[node name="Visuals" type="Node2D" parent="World/Platforms/Tier1West" unique_id=1798106448]
 
-[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier1West/Visuals"]
+[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier1West/Visuals" unique_id=1023847503]
 color = Color(0.56, 0.4, 0.24, 1)
 polygon = PackedVector2Array(-600, 0, 600, 0, 590, 28, -590, 28)
 
-[node name="Top" type="Polygon2D" parent="World/Platforms/Tier1West/Visuals"]
+[node name="Top" type="Polygon2D" parent="World/Platforms/Tier1West/Visuals" unique_id=571842091]
 color = Color(0.46, 0.74, 0.34, 1)
 polygon = PackedVector2Array(-600, 0, 600, 0, 600, 8, -600, 8)
 
-[node name="Tier1East" type="StaticBody2D" parent="World/Platforms"]
+[node name="Tier1East" type="StaticBody2D" parent="World/Platforms" unique_id=1761289216]
 position = Vector2(2900, 1830)
 collision_layer = 2
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier1East"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier1East" unique_id=520903895]
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_Tier1East")
 one_way_collision = true
 
-[node name="Visuals" type="Node2D" parent="World/Platforms/Tier1East"]
+[node name="Visuals" type="Node2D" parent="World/Platforms/Tier1East" unique_id=1407213183]
 
-[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier1East/Visuals"]
+[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier1East/Visuals" unique_id=1008921718]
 color = Color(0.56, 0.4, 0.24, 1)
 polygon = PackedVector2Array(-600, 0, 600, 0, 590, 28, -590, 28)
 
-[node name="Top" type="Polygon2D" parent="World/Platforms/Tier1East/Visuals"]
+[node name="Top" type="Polygon2D" parent="World/Platforms/Tier1East/Visuals" unique_id=1243013391]
 color = Color(0.46, 0.74, 0.34, 1)
 polygon = PackedVector2Array(-600, 0, 600, 0, 600, 8, -600, 8)
 
-[node name="Tier2Bridge" type="StaticBody2D" parent="World/Platforms"]
+[node name="Tier2Bridge" type="StaticBody2D" parent="World/Platforms" unique_id=2063325398]
 position = Vector2(1900, 1680)
 collision_layer = 2
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier2Bridge"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier2Bridge" unique_id=869297836]
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_Tier2Bridge")
 one_way_collision = true
 
-[node name="Visuals" type="Node2D" parent="World/Platforms/Tier2Bridge"]
+[node name="Visuals" type="Node2D" parent="World/Platforms/Tier2Bridge" unique_id=1443113194]
 
-[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier2Bridge/Visuals"]
+[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier2Bridge/Visuals" unique_id=1594718286]
 color = Color(0.56, 0.4, 0.24, 1)
 polygon = PackedVector2Array(-1000, 0, 1000, 0, 990, 28, -990, 28)
 
-[node name="Top" type="Polygon2D" parent="World/Platforms/Tier2Bridge/Visuals"]
+[node name="Top" type="Polygon2D" parent="World/Platforms/Tier2Bridge/Visuals" unique_id=1729888143]
 color = Color(0.46, 0.74, 0.34, 1)
 polygon = PackedVector2Array(-1000, 0, 1000, 0, 1000, 8, -1000, 8)
 
-[node name="Tier3SafeWest" type="StaticBody2D" parent="World/Platforms"]
+[node name="Tier3SafeWest" type="StaticBody2D" parent="World/Platforms" unique_id=1114801379]
 position = Vector2(580, 1530)
 collision_layer = 2
 collision_mask = 0
 metadata/safe_platform = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier3SafeWest"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier3SafeWest" unique_id=928855660]
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_Tier3SafeWest")
 one_way_collision = true
 
-[node name="Visuals" type="Node2D" parent="World/Platforms/Tier3SafeWest"]
+[node name="Visuals" type="Node2D" parent="World/Platforms/Tier3SafeWest" unique_id=2064893253]
 
-[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier3SafeWest/Visuals"]
+[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier3SafeWest/Visuals" unique_id=112507423]
 color = Color(0.56, 0.4, 0.24, 1)
 polygon = PackedVector2Array(-420, 0, 420, 0, 410, 28, -410, 28)
 
-[node name="Top" type="Polygon2D" parent="World/Platforms/Tier3SafeWest/Visuals"]
+[node name="Top" type="Polygon2D" parent="World/Platforms/Tier3SafeWest/Visuals" unique_id=772886606]
 color = Color(0.98, 0.86, 0.45, 1)
 polygon = PackedVector2Array(-420, 0, 420, 0, 420, 8, -420, 8)
 
-[node name="Tier3SafeEast" type="StaticBody2D" parent="World/Platforms"]
+[node name="Tier3SafeEast" type="StaticBody2D" parent="World/Platforms" unique_id=1305714502]
 position = Vector2(3265, 1530)
 collision_layer = 2
 collision_mask = 0
 metadata/safe_platform = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier3SafeEast"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier3SafeEast" unique_id=378810900]
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_Tier3SafeEast")
 one_way_collision = true
 
-[node name="Visuals" type="Node2D" parent="World/Platforms/Tier3SafeEast"]
+[node name="Visuals" type="Node2D" parent="World/Platforms/Tier3SafeEast" unique_id=1724088295]
 
-[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier3SafeEast/Visuals"]
+[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier3SafeEast/Visuals" unique_id=1329573095]
 color = Color(0.56, 0.4, 0.24, 1)
 polygon = PackedVector2Array(-415, 0, 415, 0, 405, 28, -405, 28)
 
-[node name="Top" type="Polygon2D" parent="World/Platforms/Tier3SafeEast/Visuals"]
+[node name="Top" type="Polygon2D" parent="World/Platforms/Tier3SafeEast/Visuals" unique_id=64636071]
 color = Color(0.98, 0.86, 0.45, 1)
 polygon = PackedVector2Array(-415, 0, 415, 0, 415, 8, -415, 8)
 
-[node name="Tier4Summit" type="StaticBody2D" parent="World/Platforms"]
+[node name="Tier4Summit" type="StaticBody2D" parent="World/Platforms" unique_id=73517421]
 position = Vector2(1900, 1380)
 collision_layer = 2
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier4Summit"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Platforms/Tier4Summit" unique_id=256034570]
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_Tier4Summit")
 one_way_collision = true
 
-[node name="Visuals" type="Node2D" parent="World/Platforms/Tier4Summit"]
+[node name="Visuals" type="Node2D" parent="World/Platforms/Tier4Summit" unique_id=1204896794]
 
-[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier4Summit/Visuals"]
+[node name="Plank" type="Polygon2D" parent="World/Platforms/Tier4Summit/Visuals" unique_id=660858217]
 color = Color(0.56, 0.4, 0.24, 1)
 polygon = PackedVector2Array(-500, 0, 500, 0, 490, 28, -490, 28)
 
-[node name="Top" type="Polygon2D" parent="World/Platforms/Tier4Summit/Visuals"]
+[node name="Top" type="Polygon2D" parent="World/Platforms/Tier4Summit/Visuals" unique_id=826979997]
 color = Color(0.46, 0.74, 0.34, 1)
 polygon = PackedVector2Array(-500, 0, 500, 0, 500, 8, -500, 8)
 
-[node name="Ladders" type="Node2D" parent="World"]
+[node name="Ladders" type="Node2D" parent="World" unique_id=716827812]
 
-[node name="LadderGroundToBridge" type="Area2D" parent="World/Ladders"]
+[node name="LadderGroundToBridge" type="Area2D" parent="World/Ladders" unique_id=1107025091]
 position = Vector2(2000, 1680)
 collision_layer = 64
 collision_mask = 0
@@ -309,58 +300,58 @@ monitoring = false
 script = ExtResource("6_ladder")
 climb_height = 300
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ladders/LadderGroundToBridge"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ladders/LadderGroundToBridge" unique_id=667547868]
 position = Vector2(0, 138)
 shape = SubResource("RectangleShape2D_LadderGroundToBridge")
 
-[node name="Visuals" type="Node2D" parent="World/Ladders/LadderGroundToBridge"]
+[node name="Visuals" type="Node2D" parent="World/Ladders/LadderGroundToBridge" unique_id=422164080]
 z_index = -1
 
-[node name="RailLeft" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="RailLeft" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=262658781]
 color = Color(0.5, 0.33, 0.18, 1)
 polygon = PackedVector2Array(-22, -10, -16, -10, -16, 300, -22, 300)
 
-[node name="RailRight" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="RailRight" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=307925953]
 color = Color(0.5, 0.33, 0.18, 1)
 polygon = PackedVector2Array(16, -10, 22, -10, 22, 300, 16, 300)
 
-[node name="Rung0" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung0" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=292973188]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 16, 16, 16, 16, 22, -16, 22)
 
-[node name="Rung1" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung1" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=289321736]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 50, 16, 50, 16, 56, -16, 56)
 
-[node name="Rung2" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung2" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=204512331]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 84, 16, 84, 16, 90, -16, 90)
 
-[node name="Rung3" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung3" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=997712451]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 118, 16, 118, 16, 124, -16, 124)
 
-[node name="Rung4" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung4" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=157579462]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 152, 16, 152, 16, 158, -16, 158)
 
-[node name="Rung5" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung5" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=559226216]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 186, 16, 186, 16, 192, -16, 192)
 
-[node name="Rung6" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung6" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=1166136621]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 220, 16, 220, 16, 226, -16, 226)
 
-[node name="Rung7" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung7" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=1972687419]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 254, 16, 254, 16, 260, -16, 260)
 
-[node name="Rung8" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals"]
+[node name="Rung8" type="Polygon2D" parent="World/Ladders/LadderGroundToBridge/Visuals" unique_id=532832101]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 288, 16, 288, 16, 294, -16, 294)
 
-[node name="LadderBridgeToSummit" type="Area2D" parent="World/Ladders"]
+[node name="LadderBridgeToSummit" type="Area2D" parent="World/Ladders" unique_id=7950286]
 position = Vector2(1550, 1380)
 collision_layer = 64
 collision_mask = 0
@@ -368,177 +359,168 @@ monitoring = false
 script = ExtResource("6_ladder")
 climb_height = 300
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ladders/LadderBridgeToSummit"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Ladders/LadderBridgeToSummit" unique_id=2069673143]
 position = Vector2(0, 138)
 shape = SubResource("RectangleShape2D_LadderBridgeToSummit")
 
-[node name="Visuals" type="Node2D" parent="World/Ladders/LadderBridgeToSummit"]
+[node name="Visuals" type="Node2D" parent="World/Ladders/LadderBridgeToSummit" unique_id=1205325086]
 z_index = -1
 
-[node name="RailLeft" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="RailLeft" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=1557004906]
 color = Color(0.5, 0.33, 0.18, 1)
 polygon = PackedVector2Array(-22, -10, -16, -10, -16, 300, -22, 300)
 
-[node name="RailRight" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="RailRight" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=777435742]
 color = Color(0.5, 0.33, 0.18, 1)
 polygon = PackedVector2Array(16, -10, 22, -10, 22, 300, 16, 300)
 
-[node name="Rung0" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung0" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=771968059]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 16, 16, 16, 16, 22, -16, 22)
 
-[node name="Rung1" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung1" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=1052111034]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 50, 16, 50, 16, 56, -16, 56)
 
-[node name="Rung2" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung2" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=1801872657]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 84, 16, 84, 16, 90, -16, 90)
 
-[node name="Rung3" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung3" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=943994130]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 118, 16, 118, 16, 124, -16, 124)
 
-[node name="Rung4" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung4" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=1600651445]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 152, 16, 152, 16, 158, -16, 158)
 
-[node name="Rung5" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung5" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=200628302]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 186, 16, 186, 16, 192, -16, 192)
 
-[node name="Rung6" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung6" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=607477296]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 220, 16, 220, 16, 226, -16, 226)
 
-[node name="Rung7" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung7" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=1036899585]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 254, 16, 254, 16, 260, -16, 260)
 
-[node name="Rung8" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals"]
+[node name="Rung8" type="Polygon2D" parent="World/Ladders/LadderBridgeToSummit/Visuals" unique_id=563391082]
 color = Color(0.68, 0.48, 0.28, 1)
 polygon = PackedVector2Array(-16, 288, 16, 288, 16, 294, -16, 294)
 
-[node name="GatherNodes" type="Node2D" parent="."]
+[node name="GatherNodes" type="Node2D" parent="." unique_id=1220903636]
 
-[node name="SunpetalWest" parent="GatherNodes" instance=ExtResource("4_gather")]
+[node name="SunpetalWest" parent="GatherNodes" unique_id=211316460 instance=ExtResource("4_gather")]
 position = Vector2(420, 1530)
-node_id = &"node_z1_sunpetal"
 display_name = "Sunpetal Patch (placeholder)"
 
-[node name="OrchardWest" parent="GatherNodes" instance=ExtResource("4_gather")]
+[node name="OrchardWest" parent="GatherNodes" unique_id=1970387636 instance=ExtResource("4_gather")]
 position = Vector2(760, 1530)
 node_id = &"node_z1_orchard"
 display_name = "Orchard Pine Tree (placeholder)"
 
-[node name="DewcapEast" parent="GatherNodes" instance=ExtResource("4_gather")]
+[node name="DewcapEast" parent="GatherNodes" unique_id=964264732 instance=ExtResource("4_gather")]
 position = Vector2(3120, 1530)
 node_id = &"node_z1_dewcap"
 display_name = "Glowing Toadstool (placeholder)"
 
-[node name="SunpetalEast" parent="GatherNodes" instance=ExtResource("4_gather")]
+[node name="SunpetalEast" parent="GatherNodes" unique_id=1009183991 instance=ExtResource("4_gather")]
 position = Vector2(3460, 1530)
-node_id = &"node_z1_sunpetal"
 display_name = "Sunpetal Patch (placeholder)"
 
-[node name="Dummies" type="Node2D" parent="."]
+[node name="Dummies" type="Node2D" parent="." unique_id=861480776]
 
-[node name="TrainingDummy0" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy0" parent="Dummies" unique_id=1582007193 instance=ExtResource("3_dummy")]
 position = Vector2(1700, 1980)
 
-[node name="TrainingDummy1" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy1" parent="Dummies" unique_id=1292547471 instance=ExtResource("3_dummy")]
 position = Vector2(2250, 1980)
 
-[node name="TrainingDummy2" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy2" parent="Dummies" unique_id=1083347674 instance=ExtResource("3_dummy")]
 position = Vector2(3530, 1980)
 
-[node name="TrainingDummy3" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy3" parent="Dummies" unique_id=922987541 instance=ExtResource("3_dummy")]
 position = Vector2(500, 1830)
 
-[node name="TrainingDummy4" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy4" parent="Dummies" unique_id=865559690 instance=ExtResource("3_dummy")]
 position = Vector2(800, 1830)
 
-[node name="TrainingDummy5" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy5" parent="Dummies" unique_id=1047153837 instance=ExtResource("3_dummy")]
 position = Vector2(3200, 1830)
 
-[node name="TrainingDummy6" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy6" parent="Dummies" unique_id=2091758929 instance=ExtResource("3_dummy")]
 position = Vector2(1300, 1680)
 
-[node name="TrainingDummy7" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy7" parent="Dummies" unique_id=1927353810 instance=ExtResource("3_dummy")]
 position = Vector2(2600, 1680)
 
-[node name="TrainingDummy8" parent="Dummies" instance=ExtResource("3_dummy")]
+[node name="TrainingDummy8" parent="Dummies" unique_id=1764277763 instance=ExtResource("3_dummy")]
 position = Vector2(1900, 1380)
 
-[node name="Signs" type="Node2D" parent="."]
+[node name="Signs" type="Node2D" parent="." unique_id=1544660460]
 
-[node name="SafeWestSign" type="Label" parent="Signs"]
-offset_left = 180
-offset_top = 1330
-offset_right = 980
-offset_bottom = 1372
-mouse_filter = 2
+[node name="SafeWestSign" type="Label" parent="Signs" unique_id=1900781999]
+offset_left = 180.0
+offset_top = 1330.0
+offset_right = 980.0
+offset_bottom = 1372.0
 text = "Safe Gathering Ledge"
 label_settings = SubResource("LabelSettings_SafeWestSign")
 horizontal_alignment = 1
 
-[node name="SafeEastSign" type="Label" parent="Signs"]
-offset_left = 2865
-offset_top = 1330
-offset_right = 3665
-offset_bottom = 1372
-mouse_filter = 2
+[node name="SafeEastSign" type="Label" parent="Signs" unique_id=858813426]
+offset_left = 2865.0
+offset_top = 1330.0
+offset_right = 3665.0
+offset_bottom = 1372.0
 text = "Safe Gathering Ledge"
 label_settings = SubResource("LabelSettings_SafeEastSign")
 horizontal_alignment = 1
 
-[node name="StepSign" type="Label" parent="Signs"]
-offset_left = 3300
-offset_top = 1850
-offset_right = 4100
-offset_bottom = 1883
-mouse_filter = 2
+[node name="StepSign" type="Label" parent="Signs" unique_id=405451784]
+offset_left = 3300.0
+offset_top = 1850.0
+offset_right = 4100.0
+offset_bottom = 1883.0
 text = "Solid block: no drop-through"
 label_settings = SubResource("LabelSettings_StepSign")
 horizontal_alignment = 1
 
-[node name="LadderSign" type="Label" parent="Signs"]
-offset_left = 1600
-offset_top = 1920
-offset_right = 2400
-offset_bottom = 1953
-mouse_filter = 2
+[node name="LadderSign" type="Label" parent="Signs" unique_id=568923116]
+offset_left = 1600.0
+offset_top = 1920.0
+offset_right = 2400.0
+offset_bottom = 1953.0
 text = "Up / Down to climb"
 label_settings = SubResource("LabelSettings_LadderSign")
 horizontal_alignment = 1
 
-[node name="SummitSign" type="Label" parent="Signs"]
-offset_left = 1500
-offset_top = 1120
-offset_right = 2300
-offset_bottom = 1156
-mouse_filter = 2
+[node name="SummitSign" type="Label" parent="Signs" unique_id=501400375]
+offset_left = 1500.0
+offset_top = 1120.0
+offset_right = 2300.0
+offset_bottom = 1156.0
 text = "Summit Dummy"
 label_settings = SubResource("LabelSettings_SummitSign")
 horizontal_alignment = 1
 
-[node name="SpawnPoint" type="Marker2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=627774441]
+
+[node name="default" type="Marker2D" parent="Spawns" unique_id=1404904063]
 position = Vector2(260, 1978)
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="from_west" type="Marker2D" parent="Spawns" unique_id=909654192]
 position = Vector2(260, 1978)
 
-[node name="SandboxHud" parent="." instance=ExtResource("5_hud")]
+[node name="from_east" type="Marker2D" parent="Spawns" unique_id=1551002807]
+position = Vector2(260, 1978)
 
-[node name="GameHud" parent="." instance=ExtResource("7_game_hud")]
+[node name="Portals" type="Node2D" parent="." unique_id=1668669944]
 
-[node name="TouchControls" parent="." instance=ExtResource("8_touch")]
-
-[node name="SkillTreePanel" parent="." instance=ExtResource("9_skill_tree")]
-
-[node name="InventoryPanel" parent="." instance=ExtResource("10_inventory")]
-
-[node name="RosterBar" parent="." instance=ExtResource("11_roster_bar")]
-
-[node name="RosterPanel" parent="." instance=ExtResource("12_roster_panel")]
-
+[node name="ToVillage" parent="Portals" unique_id=990253073 instance=ExtResource("13_portal")]
+position = Vector2(120, 1980)
+target_map_id = &"map_z1_town"
+target_spawn_id = &"default"
+display_name = "Back to Greenhollow Village"

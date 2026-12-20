@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="AffixDef" format=3]
+[gd_resource type="Resource" script_class="AffixDef" format=3 uid="uid://exflc70dapwe"]
 
-[ext_resource type="Script" path="res://data/defs/AffixDef.gd" id="1_wcsvv"]
+[ext_resource type="Script" uid="uid://npp8qlijvftt" path="res://data/defs/AffixDef.gd" id="1_wcsvv"]
 
 [resource]
 script = ExtResource("1_wcsvv")

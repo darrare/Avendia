@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/world/town_station.gd" id="1_station"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_station"]
+size = Vector2(220, 200)
+
+[sub_resource type="LabelSettings" id="LabelSettings_station"]
+font_size = 24
+font_color = Color(1, 0.95, 0.7, 1)
+outline_size = 8
+outline_color = Color(0.1, 0.1, 0.15, 1)
+
+[node name="TownStation" type="Area2D"]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_station")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -100)
+shape = SubResource("RectangleShape2D_station")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Base" type="Polygon2D" parent="Visuals"]
+color = Color(0.5, 0.35, 0.2, 1)
+polygon = PackedVector2Array(-70, 0, 70, 0, 60, -70, -60, -70)
+
+[node name="Top" type="Polygon2D" parent="Visuals"]
+color = Color(0.85, 0.7, 0.35, 1)
+polygon = PackedVector2Array(-50, -70, 50, -70, 36, -130, -36, -130)
+
+[node name="Nameplate" type="Label" parent="Visuals"]
+offset_left = -200.0
+offset_top = -184.0
+offset_right = 200.0
+offset_bottom = -146.0
+mouse_filter = 2
+text = "Station"
+label_settings = SubResource("LabelSettings_station")
+horizontal_alignment = 1

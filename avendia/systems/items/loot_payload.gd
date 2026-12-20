@@ -55,12 +55,24 @@ func get_color() -> Color:
 	return Color(1.0, 0.85, 0.25)
 
 
+## True if collect() would succeed right now (gold always can).
+func can_collect(account: AccountData) -> bool:
+	match kind:
+		Kind.GEAR:
+			return account.bag.get_free_slots() > 0
+		Kind.STACK:
+			return PotionBeltRules.can_stock(stack_id) or account.bag.can_add_stack(stack_id)
+	return true
+
+
 ## Moves the payload into the account. Returns false if the bag has no room.
 func collect(account: AccountData) -> bool:
 	match kind:
 		Kind.GEAR:
 			return account.bag.add_item(item)
 		Kind.STACK:
+			if PotionBeltRules.try_stock(stack_id, amount):
+				return true
 			return account.bag.add_stack(stack_id, amount)
 	account.add_gold(amount)
 	return true

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_sunpetal"
+target_count = 10
+description = "Harvest 10 Sunpetals"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o1"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_orchard_log"
+target_count = 8
+description = "Gather 8 Orchard Logs"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o2"]
+script = ExtResource("2_obj")
+objective_type = &"AUTO_SECONDS"
+target_id = &""
+target_count = 15
+description = "Keep Auto Mode on for 15 seconds"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_o4"
+title = "Harmony with Nature"
+description = "Climb to the safe ledge in Whispering Orchard. Harvest Sunpetals and Orchard Logs (click the node or press E), then let Auto Mode (T) run on its own."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_wren"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 4
+prerequisite_quest_id = &"quest_z1_o3"
+extra_prerequisite_ids = Array[StringName]([&"quest_z1_y1"])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0"), SubResource("Resource_o1"), SubResource("Resource_o2")])
+reward_exp = 150
+reward_gold = 80
+reward_items = Dictionary[StringName, int]({
+&"mat_sunpetal": 12
+})
+accept_unlock_flags = Array[StringName]([&"UNLOCK_AUTO_MODE"])
+reward_unlock_flags = Array[StringName]([&"UNLOCK_POTION_BELT", &"UNLOCK_SKILL_3"])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

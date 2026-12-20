@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BrewRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/BrewRecipeDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brew_pot_atk_t1"
+display_name = "Sunpetal Draught (Rank I)"
+category = &"POTION"
+inputs = Dictionary[StringName, int]({
+&"mat_sunpetal": 30,
+&"mat_slime_gel": 5
+})
+output_id = &"pot_atk_t1"
+output_count = 1
+required_tier = 1

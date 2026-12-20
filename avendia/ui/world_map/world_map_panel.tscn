@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/world_map/world_map_panel.gd" id="1_panel"]
+
+[node name="WorldMapPanel" type="CanvasLayer"]
+layer = 30
+visible = false
+script = ExtResource("1_panel")

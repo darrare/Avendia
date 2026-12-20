@@ -2,14 +2,21 @@ class_name GroundDrop
 extends Area2D
 ## Physical loot on the ground (gear, material/potion stacks, gold). Pops out in
 ## an arc, lands on solid floors or one-way platforms, then is collected when the
-## player walks over it (short arm delay plus a small magnet pull). Collected
-## loot goes into the Shared Account Bag through AccountManager.
+## player walks over it (short arm delay plus a small magnet pull), then flies to
+## the player's centre and is added to the character's bag on arrival.
 
 const GRAVITY: float = 2600.0
-const ARM_DELAY: float = 0.45
-const MAGNET_RADIUS: float = 140.0
-const MAGNET_SPEED: float = 900.0
+## After landing, a drop sits still this long before it can be collected.
+const LAND_SETTLE: float = 0.3
+## Magnet reach in px (from the player's body centre) at level 1: deliberately tiny.
+## StatIds.PICKUP_RADIUS adds to it for every character, manual or Auto.
+const BASE_PICKUP_RADIUS: float = 24.0
 const LIFETIME: float = 120.0
+const COLLECT_START_SPEED: float = 450.0
+const COLLECT_MAX_SPEED: float = 2600.0
+const COLLECT_ACCEL: float = 6500.0
+const COLLECT_ARRIVE_DIST: float = 20.0
+const COLLECT_TIMEOUT: float = 0.7
 const KILL_Y: float = 6000.0
 ## Nudge drops above the floor so the pickup area overlaps the player's body.
 const REST_OFFSET: float = 2.0
@@ -17,17 +24,25 @@ const REST_OFFSET: float = 2.0
 var payload: LootPayload
 var velocity: Vector2 = Vector2.ZERO
 var landed: bool = false
+## Loot Fountain drops (offline gains) never expire.
+var fountain: bool = false
 var _age: float = 0.0
-var _magnet_target: Node2D
+var _landed_age: float = 0.0
+var _magnet_target: Player
 var _blocked_notice_cooldown: float = 0.0
+## Pickup flight (MapleStory style): the drop is claimed and homes in on the player.
+var _collecting: bool = false
+var _collect_time: float = 0.0
+var _collect_speed: float = COLLECT_START_SPEED
 
 @onready var visuals: GroundDropVisuals = $Visuals
 
 
 ## Spawns a drop at `world_position` flying with `launch_velocity`.
-static func spawn(parent: Node, world_position: Vector2, new_payload: LootPayload, launch_velocity: Vector2) -> GroundDrop:
+static func spawn(parent: Node, world_position: Vector2, new_payload: LootPayload, launch_velocity: Vector2, from_fountain: bool = false) -> GroundDrop:
 	var scene: PackedScene = load("res://entities/drops/ground_drop.tscn")
 	var drop: GroundDrop = scene.instantiate() as GroundDrop
+	drop.fountain = from_fountain
 	drop.payload = new_payload
 	drop.velocity = launch_velocity
 	drop.position = world_position
@@ -57,24 +72,38 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_age += delta
 	_blocked_notice_cooldown = maxf(0.0, _blocked_notice_cooldown - delta)
-	if _age >= LIFETIME or global_position.y > KILL_Y:
+	if _collecting:
+		_fly_to_player(delta)
+		return
+	if (_age >= LIFETIME and not fountain) or global_position.y > KILL_Y:
 		queue_free()
 		return
-	if _age >= ARM_DELAY and _magnet_target == null:
-		_magnet_target = _find_player_nearby()
-	if _magnet_target != null and is_instance_valid(_magnet_target):
-		var target: Vector2 = _magnet_target.global_position + Vector2(0.0, -60.0)
-		global_position = global_position.move_toward(target, MAGNET_SPEED * delta)
-		if global_position.distance_to(target) < 40.0:
-			_try_collect()
-		return
+	if _magnet_target != null:
+		if not _magnet_valid(_magnet_target):
+			# Lost the player (out of reach, or the bag filled up): drop back to the floor.
+			_magnet_target = null
+			landed = false
+			_landed_age = 0.0
+			velocity = Vector2.ZERO
+		else:
+			_begin_collect(_magnet_target)
+			return
 	if not landed:
 		_fall(delta)
-	if _age >= ARM_DELAY:
-		for body: Node2D in get_overlapping_bodies():
-			if body is Player:
-				_try_collect()
-				return
+		return
+	_landed_age += delta
+	if _landed_age < LAND_SETTLE:
+		return
+	var player: Player = _find_player()
+	if player == null:
+		return
+	if not payload.can_collect(AccountManager.data):
+		# Full bag: the drop just sits there; remind the player now and then.
+		if _is_touching(player):
+			_notify_full()
+		return
+	if _is_touching(player) or _magnet_valid(player):
+		_begin_collect(player)
 
 
 func _fall(delta: float) -> void:
@@ -103,12 +132,53 @@ func _fall(delta: float) -> void:
 			velocity.y = 0.0
 
 
-func _find_player_nearby() -> Node2D:
+## Nearest controlled player, if any.
+func _find_player() -> Player:
 	for node: Node in get_tree().get_nodes_in_group(&"player"):
-		var player: Node2D = node as Node2D
-		if player != null and player.global_position.distance_to(global_position) <= MAGNET_RADIUS:
+		var player: Player = node as Player
+		if player != null and player.visible and player.combat != null:
 			return player
 	return null
+
+
+## Magnet reach: tiny base plus the PICKUP_RADIUS stat. Never pulls with a full bag.
+func _magnet_valid(player: Player) -> bool:
+	if not is_instance_valid(player) or player.combat == null or not payload.can_collect(AccountManager.data):
+		return false
+	var reach: float = BASE_PICKUP_RADIUS + player.combat.modifiers.get_value(StatIds.PICKUP_RADIUS)
+	return player.get_body_center().distance_to(global_position) <= reach
+
+
+func _is_touching(player: Player) -> bool:
+	return get_overlapping_bodies().has(player)
+
+
+func _begin_collect(player: Player) -> void:
+	_collecting = true
+	_collect_time = 0.0
+	_collect_speed = COLLECT_START_SPEED
+	_magnet_target = player
+
+
+func _fly_to_player(delta: float) -> void:
+	_collect_time += delta
+	var player: Player = _magnet_target
+	if not is_instance_valid(player) or player.combat == null:
+		_collecting = false
+		_magnet_target = null
+		landed = false
+		velocity = Vector2.ZERO
+		visuals.set_collect_progress(0.0)
+		return
+	# Aim so the gem itself (drawn ~15 px above the origin) ends on the body centre.
+	var target: Vector2 = player.get_body_center() + Vector2(0.0, 15.0)
+	_collect_speed = minf(_collect_speed + COLLECT_ACCEL * delta, COLLECT_MAX_SPEED)
+	global_position = global_position.move_toward(target, _collect_speed * delta)
+	var distance: float = global_position.distance_to(target)
+	visuals.set_collect_progress(clampf(_collect_time / COLLECT_TIMEOUT, 0.0, 1.0))
+	if distance <= COLLECT_ARRIVE_DIST or _collect_time >= COLLECT_TIMEOUT:
+		_collecting = false
+		_try_collect()
 
 
 func _try_collect() -> void:
@@ -116,10 +186,15 @@ func _try_collect() -> void:
 		AccountManager.notify_loot_collected(payload.get_label(), payload.get_color())
 		queue_free()
 		return
-	# Bag full: stay on the ground and stop magnetising.
 	_magnet_target = null
-	if not landed:
-		velocity = Vector2.ZERO
+	landed = false
+	_landed_age = 0.0
+	velocity = Vector2.ZERO
+	visuals.set_collect_progress(0.0)
+	_notify_full()
+
+
+func _notify_full() -> void:
 	if _blocked_notice_cooldown <= 0.0:
 		_blocked_notice_cooldown = 3.0
 		AccountManager.notify_blocked("Bag is full")

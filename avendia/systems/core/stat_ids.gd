@@ -62,6 +62,8 @@ const LUCK: StringName = &"LUCK"
 const EXP_GAIN: StringName = &"EXP_GAIN"
 const GOLD_FIND: StringName = &"GOLD_FIND"
 const JUMP_HEIGHT: StringName = &"JUMP_HEIGHT"
+## Flat px added to the loot magnet's tiny base pickup radius (see GroundDrop).
+const PICKUP_RADIUS: StringName = &"PICKUP_RADIUS"
 
 # Gathering / utility
 const GATHER_YIELD_PCT: StringName = &"GATHER_YIELD_PCT"

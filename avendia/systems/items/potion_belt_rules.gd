@@ -30,6 +30,31 @@ static func assign(account: AccountData, character: CharacterData, potion_id: St
 	return ""
 
 
+## Loot / rewards / purchases of a potion the active character already wears on the belt
+## go straight into that slot. Returns true when the whole amount was absorbed.
+static func try_stock(potion_id: StringName, amount: int) -> bool:
+	var character: CharacterData = AccountManager.get_active_character()
+	if character == null or amount <= 0 or not ItemCatalog.is_potion(potion_id):
+		return false
+	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
+		if character.potion_belt[i].potion_id == potion_id:
+			character.potion_belt[i].count += amount
+			AccountManager.data.changed.emit()
+			return true
+	return false
+
+
+## True when `try_stock` would take the potion (so a full bag does not block pickup).
+static func can_stock(potion_id: StringName) -> bool:
+	var character: CharacterData = AccountManager.get_active_character()
+	if character == null or not ItemCatalog.is_potion(potion_id):
+		return false
+	for i: int in mini(character.belt_slots_unlocked, character.potion_belt.size()):
+		if character.potion_belt[i].potion_id == potion_id:
+			return true
+	return false
+
+
 ## Returns the unopened potions to the bag; the active dose ends.
 static func remove(account: AccountData, character: CharacterData, belt_index: int) -> String:
 	if belt_index < 0 or belt_index >= character.potion_belt.size():

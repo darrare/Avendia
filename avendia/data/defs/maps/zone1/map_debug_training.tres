@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_debug_training"
+display_name = "Training Grounds (Debug)"
+scene_path = "res://maps/training_grounds/training_grounds.tscn"
+recommended_level = 1
+level_range = "Debug"
+is_town = false
+is_debug = true
+connected_map_ids = Array[StringName]([&"map_z1_town"])
+enemy_spawns = Array[Dictionary]([])
+gather_node_ids = Array[StringName]([&"node_z1_sunpetal", &"node_z1_orchard", &"node_z1_dewcap", &"node_z1_copper"])
+previous_map_id = &""
+kills_to_unlock = 0
+requires_visited_id = &""
+world_map_position = Vector2(0.06, 0.12)
+sort_index = 99

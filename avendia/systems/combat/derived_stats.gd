@@ -28,6 +28,10 @@ var gather_yield: float = 0.0
 var gather_speed: float = 0.0
 var rare_drop_chance: float = 0.0
 var bonus_gather_proc: float = 0.0
+## Effective damage per second of one 100%-coefficient basic attack per second: base attack x
+## best damage multiplier x attack speed x expected crit. Class-neutral, so fast low-damage
+## and slow heavy hitters rate the same. Drives Multi-Kill (OverkillRules).
+var power_rating: float = 0.0
 
 
 func get_damage_mult(damage_type: StringName) -> float:

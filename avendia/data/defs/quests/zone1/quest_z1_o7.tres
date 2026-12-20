@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_copper_ore"
+target_count = 6
+description = "Mine 6 Copper Ore in Dewcap Glade"
+consume_on_turn_in = false
+
+[sub_resource type="Resource" id="Resource_o1"]
+script = ExtResource("2_obj")
+objective_type = &"GATHER"
+target_id = &"mat_orchard_log"
+target_count = 10
+description = "Gather 10 Orchard Logs"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_o7"
+title = "Mending the Anvil"
+description = "The village Anvil is cracked and cold. Blacksmith Hal needs Copper Ore from Dewcap Glade and Orchard Logs for a new frame to bring it back to life."
+quest_type = &"ORANGE_MAIN"
+giver_id = &"npc_hal"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 7
+prerequisite_quest_id = &"quest_z1_o6"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0"), SubResource("Resource_o1")])
+reward_exp = 400
+reward_gold = 150
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([&"UNLOCK_ANVIL"])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

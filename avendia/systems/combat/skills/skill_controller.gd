@@ -93,7 +93,7 @@ func is_affordable(slot: int) -> bool:
 
 func is_slot_ready(slot: int, on_floor: bool) -> bool:
 	var skill: SkillDef = get_skill(slot)
-	if skill == null or player.combat == null:
+	if skill == null or player.combat == null or not AccountManager.is_skill_slot_unlocked(slot):
 		return false
 	var behavior: SkillBehavior = _behaviors[slot]
 	# A channel (e.g. Iron Tempest) can't be recast while it is still running;
@@ -114,7 +114,7 @@ func is_channeling() -> bool:
 ## the Attack state, which then calls begin_queued_cast().
 func try_cast_from_input(on_floor: bool, instant_only: bool = false) -> bool:
 	for slot: int in POLL_ORDER:
-		if not Input.is_action_pressed(SLOT_ACTIONS[slot]) or not is_slot_ready(slot, on_floor):
+		if not player.input.is_held(SLOT_ACTIONS[slot]) or not is_slot_ready(slot, on_floor):
 			continue
 		var behavior: SkillBehavior = _behaviors[slot]
 		if behavior.is_instant():

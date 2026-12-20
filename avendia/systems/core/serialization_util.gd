@@ -25,6 +25,14 @@ static func get_float(data: Dictionary, key: String, default_value: float) -> fl
 	return default_value
 
 
+static func get_bool(data: Dictionary, key: String, default_value: bool) -> bool:
+	var value: Variant = data.get(key, default_value)
+	if value is bool:
+		var flag: bool = value
+		return flag
+	return default_value
+
+
 static func get_string(data: Dictionary, key: String, default_value: String) -> String:
 	var value: Variant = data.get(key, default_value)
 	if value is String or value is StringName:

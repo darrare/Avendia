@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"KILL"
+target_id = &"enemy_z1_hornet"
+target_count = 12
+description = "Defeat 12 Amber Guard Hornets"
+consume_on_turn_in = false
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_t3"
+title = "Hive Warden's Oath"
+description = "Drive back the Amber Guard Hornets. The Grove Wardens will remember it: every hero of your account earns a Skill Point."
+quest_type = &"TEAL_LEGACY"
+giver_id = &"npc_elm"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &"grove_wardens_trial"
+chain_step = 3
+required_level = 15
+prerequisite_quest_id = &"quest_z1_t2"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 400
+reward_gold = 250
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 1
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false

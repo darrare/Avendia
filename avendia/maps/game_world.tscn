@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/game_world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/sandbox_hud.tscn" id="3_sandbox"]
+[ext_resource type="PackedScene" path="res://ui/hud/game_hud.tscn" id="4_game_hud"]
+[ext_resource type="PackedScene" path="res://ui/hud/touch_controls/touch_controls.tscn" id="5_touch"]
+[ext_resource type="PackedScene" path="res://ui/skill_tree/skill_tree_panel.tscn" id="6_skill_tree"]
+[ext_resource type="PackedScene" path="res://ui/inventory/inventory_panel.tscn" id="7_inventory"]
+[ext_resource type="PackedScene" path="res://ui/roster/roster_bar.tscn" id="8_roster_bar"]
+[ext_resource type="PackedScene" path="res://ui/roster/roster_panel.tscn" id="9_roster_panel"]
+[ext_resource type="PackedScene" path="res://ui/quest_log/quest_log_panel.tscn" id="10_quest_log"]
+[ext_resource type="PackedScene" path="res://ui/world_map/world_map_panel.tscn" id="11_world_map"]
+[ext_resource type="PackedScene" path="res://ui/town/cauldron_panel.tscn" id="12_cauldron"]
+
+[node name="GameWorld" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="MapRoot" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="SandboxHud" parent="." instance=ExtResource("3_sandbox")]
+
+[node name="GameHud" parent="." instance=ExtResource("4_game_hud")]
+
+[node name="TouchControls" parent="." instance=ExtResource("5_touch")]
+
+[node name="SkillTreePanel" parent="." instance=ExtResource("6_skill_tree")]
+
+[node name="InventoryPanel" parent="." instance=ExtResource("7_inventory")]
+
+[node name="RosterBar" parent="." instance=ExtResource("8_roster_bar")]
+
+[node name="RosterPanel" parent="." instance=ExtResource("9_roster_panel")]
+
+[node name="QuestLogPanel" parent="." instance=ExtResource("10_quest_log")]
+
+[node name="WorldMapPanel" parent="." instance=ExtResource("11_world_map")]
+
+[node name="CauldronPanel" parent="." instance=ExtResource("12_cauldron")]

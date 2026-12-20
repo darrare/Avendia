@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/MapDef.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"map_z1_m4"
+display_name = "Bramblewood Hollow"
+scene_path = "res://maps/zone1/m4/map_z1_m4.tscn"
+recommended_level = 11
+level_range = "Lv. 11-14"
+is_town = false
+is_debug = false
+connected_map_ids = Array[StringName]([&"map_z1_m3", &"map_z1_m5"])
+enemy_spawns = Array[Dictionary]([{"enemy_id": &"enemy_z1_sprite", "max_count": 9}])
+gather_node_ids = Array[StringName]([&"node_z1_sunpetal", &"node_z1_orchard"])
+previous_map_id = &"map_z1_m3"
+kills_to_unlock = 60
+requires_visited_id = &""
+world_map_position = Vector2(0.78, 0.64)
+sort_index = 5

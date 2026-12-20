@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/QuestDef.gd" id="1_def"]
+[ext_resource type="Script" path="res://data/defs/QuestObjectiveDef.gd" id="2_obj"]
+
+[sub_resource type="Resource" id="Resource_o0"]
+script = ExtResource("2_obj")
+objective_type = &"TURN_IN_ITEM"
+target_id = &"mat_copper_ore"
+target_count = 15
+description = "Turn in 15 Copper Ore"
+consume_on_turn_in = true
+
+[resource]
+script = ExtResource("1_def")
+id = &"quest_z1_b3"
+title = "Copper for the Forge"
+description = "Repeatable: Hal's forge runs on Copper Ore."
+quest_type = &"BLUE_REPEAT"
+giver_id = &"board_bounty"
+turn_in_id = &""
+discover_map_id = &""
+auto_accept = false
+chain_id = &""
+chain_step = 0
+required_level = 8
+prerequisite_quest_id = &"quest_z1_o8"
+extra_prerequisite_ids = Array[StringName]([])
+objectives = Array[ExtResource("2_obj")]([SubResource("Resource_o0")])
+reward_exp = 180
+reward_gold = 120
+reward_items = Dictionary[StringName, int]({
+})
+accept_unlock_flags = Array[StringName]([])
+reward_unlock_flags = Array[StringName]([])
+reward_skill_points = 0
+reward_belt_slot = false
+bonus_item_id = &""
+bonus_item_chance = 0
+coming_soon = false
